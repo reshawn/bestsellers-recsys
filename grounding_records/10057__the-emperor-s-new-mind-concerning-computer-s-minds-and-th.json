@@ -1,0 +1,421 @@
+{
+    "grounding": {
+        "generic": [
+            {
+                "url": "https://en.wikipedia.org/wiki/The_Emperor's_New_Mind",
+                "title": "The Emperor's New Mind",
+                "snippets": [
+                    "# The Emperor's New Mind\n***The Emperor's New Mind: Concerning Computers, Minds and The Laws of Physics*** is a 1989 book by the mathematical physicist Roger Penrose that posits a quantum mind theory.",
+                    "Penrose argues that human consciousness is non-algorithmic, and thus is not capable of being modeled by a conventional Turing machine, which includes a digital computer. Penrose hypothesizes that quantum mechanics plays an essential role in the understanding of human consciousness. The collapse of the quantum wavefunction is seen as playing an important role in brain function.",
+                    "Most of the book is spent reviewing, for the scientifically minded lay-reader, a plethora of interrelated subjects such as Newtonian physics, special and general relativity, the philosophy and limitations of mathematics, quantum physics, cosmology, and the nature of time. Penrose intermittently describes how each of these bears on his developing theme: that consciousness is not \"algorithmic\". Only the later portions of the book address the thesis directly.",
+                    "## Overview\nPenrose states that his ideas on the nature of consciousness are speculative, and his thesis is considered erroneous by some experts in the fields of philosophy, computer science, and robotics.",
+                    "*The Emperor's New Mind* attacks the claims of artificial intelligence using the physics of computing: Penrose notes that the present home of computing lies more in the tangible world of classical mechanics than in the imponderable realm of quantum mechanics. The modern computer is a deterministic system that for the most part simply executes algorithms. Penrose shows that, by reconfiguring the boundaries of a billiard table, one might make a computer in which the billiard balls act as message carriers and their interactions act as logical decisions."
+                ]
+            },
+            {
+                "url": "http://www-formal.stanford.edu/jmc/reviews/penrose1/penrose1.html",
+                "title": "REVIEW OF THE EMPEROR'S NEW MIND by Roger Penrose",
+                "snippets": [
+                    "# REVIEW OF THE EMPEROR'S NEW MIND by Roger Penrose\n### Abstract:\n1. Partial knowledge of both general phenomena and particular situations. The effect of spilling a bowl of hot soup on a table cloth is subject to laws governing absorption as well as to the equations of hydrodynamics. A computer program to predict who will jump out of the way needs facts about human motivation, human ability to observe and act as well as information about the physics. None of this information usefully takes the form of differential equations.",
+                    "It was consideration of how to make computers reason in common sense situations that led to pinning down and formalizing nonmonotonic reasoning",
+                    "Most of the book is expository, perhaps aimed at bringing a layman to the point of understanding the author's proposals and the reasons for them. The exposition is elegant, but I think a person who has to be told about complex numbers will miss much that is essential.",
+                    "While Penrose thinks that a machine relying on classical physics won't ever have human-level performance, he uses some of Searle's arguments that even if it did, it wouldn't really be thinking.",
+                    "He begins with the perennial problem of interpreting quantum mechanics physically. He prefers an interpretation using a U formalism and an R formalism. The U formalism is the Schrödinger equation and is deterministic and objective and reversible in time. The R formalism provides the theory of measurement and is probabilistic and also objective but not reversible.",
+                    "People have interpreted quantum mechanics in various ways; Penrose's point is to change it. His idea of what to change comes from thinking about quantum gravitation and especially about black holes. Penrose says that when matter enters a black hole, information is lost, and this violates Liouville's theorem about conservation of density in phase in Hamiltonian systems.",
+                    "He attributes the apparent ``collapse of the wave function'' when an observation occurs to conventional quantum mechanics being true only at a small scale."
+                ]
+            },
+            {
+                "url": "https://www.librarything.com/work/14982",
+                "title": "The Emperor's New Mind: Concerning Computers, Minds, and the Laws of Physics by Roger Penrose",
+                "snippets": [
+                    "# The Emperor's New Mind: Concerning Computers, Minds, and the Laws of Physics\n## Description\nFor decades, proponents of artificial intelligence have argued that computers will soon be doing everything that a human mind can do.  Can a computer eventually do everything a human mind can do? In this absorbing and frequently contentious book, Roger Penrose puts forward his view that there are some facets of human thinking that can never be emulated by a machine.",
+                    "The book's central show more concern is what philosophers call the \"mind-body problem.\" Penrose examines what physics and mathematics can tell us about how the mind works, what they can't, and what we need to know to understand the physical processes of consciousness. He is among a growing number of physicists who think Einstein wasn't being stubborn when he said his \"little finger\" told him that quantum mechanics is incomplete, and he concludes that laws even deeper than quantum mechanics are essential for the operation of a mind.",
+                    "## Member Reviews\nFascinating, accessible book, about maths, science and conciousness.  It's a slow read. He gives a good explanation of many physical and mathematical concepts, including for example, non-computability, entropy. He explains that the singularity of the big bang is different in nature to the singularity of the big crunch (if it happens), and that a new theory of quantum gravity should account for this.",
+                    "Il testo cerca di argomentare la tesi che la **coscienza**, trascende una concezione algoritmica. Deve essere qualcosa di più. Penrose guida il lettore passo a passo tra le basi fisiche e matematiche per riuscire a far luce su quello che è il suo pensiero, affrontato nell'ultimo capitolo del libro. Inizia la discussione con un'introduzione all' IA (Intelligenza Artificiale), passando in rassegna la storia e la filosofia che vi stanno dietro.",
+                    "It should have been well researched but it's bits of good science mixed with teleology and something that reads remarkably like Intelligent Design masquerading as debunking evolutionary theory whilst claiming to be a support of it. It ties together a few tricky things (how quantum events become \"classical\", is the brain restricted to algorithmic problem solving and why it probably isn't) and one pretty obvious one (the nervous system can react to quantum scale events - it reacts to photons) and claims there's something special and linking these."
+                ]
+            },
+            {
+                "url": "https://sobrief.com/books/the-emperors-new-mind-2",
+                "title": "The Emperor's New Mind",
+                "snippets": [
+                    "# The Emperor's New Mind\n## Key Takeaways\n### 1. Computers and Minds: Challenging Strong AI\n**The core debate.** The book challenges the core tenet of Strong AI, which posits that consciousness and mental processes are merely computational activities, suggesting that sufficiently advanced computers will inevitably achieve consciousness. Penrose argues that current scientific understanding, particularly in physics, is incomplete and that this incompleteness is the barrier to understanding the mind.",
+                    "## Review Summary\n**The Emperor's New Mind** receives mixed reviews. Many praise Penrose's deep exploration of physics, mathematics, and consciousness, finding it thought-provoking and insightful. Readers appreciate the book's ambitious scope and Penrose's creative thinking. However, some criticize its speculative nature, especially regarding quantum effects in the brain. The book's technical depth is both praised and seen as challenging. While some find Penrose's arguments against strong AI compelling, others remain unconvinced. Overall, readers value the book for stimulating ideas about consciousness, computation, and the nature of reality.",
+                    "## FAQ\n### What's The Emperor's New Mind about?\n- **Exploration of Consciousness**: Roger Penrose explores the nature of consciousness and its relationship with physics, particularly quantum mechanics. He questions whether consciousness can be replicated by machines.\n- **Critique of Strong AI**: Penrose argues against the notion that machines can achieve consciousness through computational power, presenting philosophical and scientific reasoning.\n- **Interdisciplinary Approach**: The book combines mathematics, physics, and philosophy, discussing complex topics like Gödel's theorem and the nature of reality.",
+                    "### Why should I read The Emperor's New Mind?\n- **Unique Perspective**: Penrose offers a distinctive viewpoint on consciousness that challenges mainstream beliefs about artificial intelligence.\n- **Engaging Writing Style**: His ability to explain complex scientific concepts in an accessible manner makes the book suitable for both lay readers and those with a scientific background.\n- **Stimulates Critical Thinking**: The book encourages readers to question the nature of consciousness and the limits of computational models, fostering deeper philosophical inquiry.",
+                    "### How does Roger Penrose define consciousness in The Emperor’s New Mind?\n- **Non-Computational Nature**: Penrose posits that consciousness involves processes that cannot be captured by algorithms or computational models.\n- **Role of Insight**: He emphasizes the importance of insight and understanding in human thought, which he believes cannot be replicated by machines.\n- **Connection to Physics**: Penrose theorizes that consciousness may be linked to fundamental physical laws that are not yet fully understood."
+                ]
+            },
+            {
+                "url": "https://www.latimes.com/archives/la-xpm-1989-10-29-bk-90-story.html",
+                "title": "The Physicist Against the Hackers : THE EMPEROR'S NEW MIND: On Computers, Minds, and the Laws of Physics <i> by Roger Penrose (Oxford University Press: $24.95; 428 pp.) </i> - Los Angeles Times",
+                "snippets": [
+                    "# The Physicist Against the Hackers : THE EMPEROR’S NEW MIND: On Computers, Minds, and the Laws of Physics  by Roger Penrose (Oxford University Press: $24.95; 428 pp.) \nAs its title suggests, “The Emperor’s New Mind” is Penrose’s attack on strong AI; it is based on recent research on quantum mechanics, quantum gravity, black holes, cosmology, fractals, quasicrystals and more, all as they relate to the question of algorithmic processing.",
+                    "Next, conscious beings seem to be able at times to recognize truths directly, apparently without deriving them by any algorithms. Thus, in his effort to understand consciousness, Penrose seeks properties of the physical world involving non-algorithmic behavior, aspects which biological brains might exploit.",
+                    "For Penrose, astounding complexity of behavior and chaos such as the billowing dust from a volcano will not suffice, since this could in principle be simulated in a very large computer.",
+                    "But, frankly, the book is disappointing--and at times frustrating--despite the clarity of the writing and the manifestly interesting topic.",
+                    "The greatest value in “The Emperor’s New Mind” is its clear descriptions of difficult but fascinating physics, material that will interest the lay reader even though it may have little direct relevance to the strong AI debate.",
+                    "The analyses of fundamental issues in quantum mechanics such as the “Schrodinger’s cat” conundrum, the origin of the “direction” of time (past to future), and the process surrounding the creation and destruction of black holes all are presented very well. The mathematics accompanying the explanations is illuminating, though rarely essential to an understanding."
+                ]
+            },
+            {
+                "url": "https://www.librarycat.org/lib/rtalcott/item/14164745",
+                "title": "The Emperor's New Mind : Concerning Computers,…",
+                "snippets": [
+                    "# The Emperor's New Mind : Concerning Computers, Minds, & the Laws of Physics\n## by Roger Penrose\n#### Description\nThe book's central concern is what philosophers call the \"mind-body problem.\"",
+                    "#### User reviews\nFor it's a scary thing for a mere mortal (with a decidedly ordinary bachelor's degree in the humanities) to say something like this about the one of the cleverest men on the planet, but I can't see any way around it: In this book Roger Penrose completely, totally, misses the point. Insofar as it's considered an entry on the Consciousness/AI debate, The Emperor's New Mind - all 583 pages of it - is all but worthless.",
+                    "I think the main aim of this book is to argue that consciousness is not just produced by a computer like mechanism, using just algorithms, but instead using something more complicated. It goes into topics like quantum mechanics to try and find examples of non computable things which could perhaps",
+                    "And here it's about as convincing as someone trying to tell you that creation is the literal truth.",
+                    "Some good stuff about machine thinking, calculabillity etc.",
+                    "Penrose isn't afraid to consider philosophical questions which most scientists shy away from and firmly grounds, unlike most philosophers, human behavior and consciousness in the physical world and its laws. Some of Penrose's approaches were different than the usual treatment his topics get, particularly deemphasizing quantam mechanics' indeterminism and inprecision as others do, but, rather, the precision and predictions the theory does allow."
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/book/show/1714529",
+                "title": "The Emperor's New Mind: Concerning Computers, Minds and the Laws of Physics by Roger Penrose",
+                "snippets": [
+                    "# The Emperor's New Mind: Concerning Computers, Minds and the Laws of Physics\n### Roger Penrose\nExploring a dazzling array of topics —complex numbers, black holes, entropy, quasicrystals, the structure of the brain, and the physical processes of consciousness— Penrose demonstrates that laws even more wondrously complex than those of quantum mechanics are essential for the operation of a mind.",
+                    "## Ratings & Reviews\n### Community Reviews\nHe clearly and rigorously presents valuable concepts for this reflection, such as algorithms, Turing machines, determinism, and computability. It gives us an overview of quantum physics, general relativity, and the problems posed by the incompatibility between these two grand theories. His analysis leads him to believe that a future unifying theory that solves this problem would provide a way to understand the nature of consciousness.",
+                    "The essential bit of this book is an attack on the computational theory of mind, popular among researchers and practitioners in AI (undergoing a \"winter\" when this book came out in 1989), whereby the brain is essentially nothing different from a universal Turing machine, implemented in wetware, just with some algorithmic and processing tweaks that make it better at identifying bicycles in pictures, appreciating poetry and feeling conscious, and which advances in hardware and AI algorithms will soon be able to replicate.",
+                    "The book gives a potted history of physics, classifying theories as superb (there are very few of these), useful, tentative and misguided. Even the superb theories are just approximations of reality and break down at a certain resolution, but their extreme closeness to reality is awe-inspiring. From Euclid to Galileo, from Newton to Maxwell to Einstein, it has often occurred that physical discoveries are based on some new and beautiful maths.",
+                    "فهو كتاب علمي بقدر ما هو فلسفي، جدي بقدر ما هو ممتع، شامل بقدر ما هو عميق. سعى كاتبه - الرياضي المعاصر الشهير روجر بنروز - إلى تفنيد الآراء التي تتحدث عن ذكاء اصطناعي وبين أن التفكير الإنساني يتمتع بمميزات كثيرة أهمها الشعور أو الوعي الذي لا يمكن للفيزياء في وضعها الراهن أن تفسره، ولا للآلة أن تقلده.",
+                    "Even so, I do feel he has made the mathematics and physics as lucid and readable for the average reader as is humanly possible and for that alone this book deserves 5 stars on its own."
+                ]
+            },
+            {
+                "url": "https://sciencebookaday.com/2015/04/16/the-emperors-new-mind-concerning-computers-minds-and-the-laws-of-physics/",
+                "title": "The Emperor’s New Mind: Concerning Computers, Minds, and the Laws of Physics",
+                "snippets": [
+                    "By Roger Penrose Synopsis: For decades, proponents of artificial intelligence have argued that computers will soon be doing everything that a human mind can do.",
+                    "# The Emperor’s New Mind: Concerning Computers, Minds, and the Laws of Physics\n# Science Book a Day\n\n**Synopsis:** For decades, proponents of artificial intelligence have argued that computers will soon be doing everything that a human mind can do. Admittedly, computers now play chess at the grandmaster level, but do they understand the game as we do? Can a computer eventually do everything a human mind can do?",
+                    "# The Emperor’s New Mind: Concerning Computers, Minds, and the Laws of Physics\nIn this absorbing and frequently contentious book, Roger Penrose–eminent physicist and winner, with Stephen Hawking, of the prestigious Wolf prize–puts forward his view that there are some facets of human thinking that can never be emulated by a machine.",
+                    "He is among a growing number of physicists who think Einstein wasn’t being stubborn when he said his “little finger” told him that quantum mechanics is incomplete, and he concludes that laws even deeper than quantum mechanics are essential for the operation of a mind.",
+                    "To support this contention, Penrose takes the reader on a dazzling tour that covers such topics as complex numbers, Turing machines, complexity theory, quantum mechanics, formal systems, Godel undecidability, phase spaces, Hilbert spaces, black holes, white holes, Hawking radiation, entropy, quasicrystals, the structure of the brain, and scores of other subjects."
+                ]
+            },
+            {
+                "url": "https://books.google.com/books/about/The_Emperor_s_New_Mind.html?id=X28sDwAAQBAJ",
+                "title": "The Emperor's New Mind: Concerning Computers, Minds, and the Laws of Physics - Roger Penrose - Google Books",
+                "snippets": [
+                    "## Books\nThe Emperor's New Mind: Concerning Computers, Minds, and the Laws of Physics Front Cover Roger Penrose Oxford University Press, 2016 - Computers - 602 pages For many decades, the proponents of \\`artificial intelligence' have maintained that computers will soon be able to do everything that a human can do."
+                ]
+            },
+            {
+                "url": "https://www.cambridge.org/core/journals/behavioral-and-brain-sciences/article/abs/precis-of-the-emperors-new-mind-concerning-computers-minds-and-the-laws-of-physics/E6D030F7AC0F5639D250720D7418311C",
+                "title": "Précis of The Emperor's New Mind: Concerning computers, minds, and the laws of physics",
+                "snippets": [
+                    "# Précis of The Emperor's New Mind: Concerning computers, minds, and the laws of physics\n## Abstract\n*The emperor's new mind* (hereafter *Emperor*) is an attempt to put forward a scientific alternative to the viewpoint of “strong AI,” according to which mental activity is merely the acting out of some algorithmic procedure.",
+                    "John Searle and other thinkers have likewise argued that mere calculation does not, of itself, evoke conscious mental attributes, such as understanding or intentionality, but they are still prepared to accept the action the brain, like that of any other physical object, could in principle be simulated by a computer. In *Emperor* I go further than this and suggest that the outward manifestations ofconscious mental activity cannot even be properly simulated by calculation.",
+                    "To support this view, I use various arguments to show that the results of mathematical insight, in particular, do not seem to be obtained algorithmically. The main thrust ofthis work, however, is to present an overview ofthe present state of physical understanding and to show that an important gap exists at the point where, quantum and classical physics meet, as well as to speculate on how the conscious brain might be taking advantage ofwhatever new physics is needed to fill this gap to achieve its nonalgorithmic effects."
+                ]
+            },
+            {
+                "url": "https://academic.oup.com/book/40643",
+                "title": "The Emperor’s New Mind: Concerning Computers, Minds, and The Laws of Physics",
+                "snippets": [
+                    "# The Emperor’s New Mind: Concerning Computers, Minds, and The Laws of Physics\n## Abstract\nFor many decades, the proponents of `artificial intelligence' have maintained that computers will soon be able to do everything that a human can do. In his bestselling work of popular science, Sir Roger Penrose takes us on a fascinating tour through the basic principles of physics, cosmology, mathematics, and philosophy to show that human thinking can never be emulated by a machine."
+                ]
+            },
+            {
+                "url": "https://www.20minutebooks.com/the-emperors-new-mind",
+                "title": "The Emperor's New Mind - Audiobook Summary",
+                "snippets": [
+                    "# The Emperor's New Mind - Book Summary\nIn this episode of 20 Minute Books, we delve into \"The Emperor's New Mind\" by the renowned mathematical physicist, Sir Roger Penrose. This thought-provoking book challenges the belief that the human mind can be replicated by machines, making a compelling case for the non-computable nature of human consciousness. Penrose leads us on an enlightening exploration through various realms of knowledge, including mathematics, computer science, philosophy, and physics, especially the mysterious world of quantum mechanics, to illuminate the unique attributes of the human mind.",
+                    "## Unveiling the cosmic origins of numbers\nThe author interprets Gödel's famed incompleteness theorem as a testament to the intrinsic, almost divine, truth in mathematics that transcends the grip of logical systems. It's a subtle nod to the notion that reality — and by extension, mathematics — eludes total encapsulation by purely logical constructs like algorithms. Thus far, no algorithm has been capable of mapping the staggering infinity of the Mandelbrot set with its endlessly intricate details, highlighting the limitations of computation and the boundless vastness of mathematical truths.",
+                    "## Entwining consciousness with the quantum world\nThis line of thinking bathes in a non-algorithmic light — with the spontaneous essence of quantum particles fueling the fires of insight. Mathematicians, through the ages, have recounted moments of lucidity where mathematical truth engulfed them, unbidden and fully formed, without a tangible proof in sight. The author conjectures that during such episodes, the mind brushes against a Platonic reality that transcends verbal articulation, instead expressing itself through geometric silhouettes and abstract visions.",
+                    "## Unlocking the enigma of the mind in an uncertain universe\nThe pursuit of artificial intelligence has often been framed around the tantalizing notion that machines might one day think and reason as we do. Yet despite the strides in technology, the human brain eludes simple explanation or replication. What seemed a deterministic universe through the lens of classical physics has been turned on its head by the unpredictable nature of quantum mechanics, revealing that the workings of our world at its most fundamental level are not so easily pinned down.",
+                    "Within this chaotic dance of particles lies a potential insight into the riddle of human consciousness. It's within these unpredictable quantum interactions that some believe could house the secret to our unique cognitive abilities. The fine ballet of these quantum processes might be integral to how we perceive, interpret, and engage with the world around us, suggesting a far more complex basis for our inner lives than any machine presently mimics."
+                ]
+            },
+            {
+                "url": "https://dn720002.ca.archive.org/0/items/roger-penrose-the-emperors-new-mind/Roger%20Penrose%20-%20The%20Emperor%27s%20New%20Mind.pdf",
+                "title": "The Emperor's New Mind by Roger Penrose",
+                "snippets": [
+                    "\"In THE EMPEROR'S NEW MIND, a bold, brilliant, ground breaking work, he argues that we lack a fundamentally\n\nimportant insight into physics, without which we will never be able to comprehend the mind.\n\neverything.\n\ntour\" Sunday Times",
+                    "\"Roger Penrose, who teaches mathematics at the University of Oxford, begs to differ. He thinks that what goes on in\n\nthe human mind- and in the minds of apes and dolphins for that matter- is very different from the workings of any\n\nexisting or imaginable computer.",
+                    "The New York Times Book Review The Emperor's New\n\nMind 'gives an authoritative, if idiosyncratic, view of where science is, and it provides a vision of where it is going. It\n\nalso provides a striking portrait of the mind heterodox obsessive, brilliant- of one of the men who will take it there.",
+                    "The Economist \"One cannot imagine a more revealing self portrait than this enchanting, tantalising book... Roger\n\nof people, whom he regards as mysterious, almost miraculous beings able to burst the bounds of mathematical logic\n\nand peep into the platonic world of absolute truths and universal objects for his critique of the contention that the",
+                    "of physics, but Penrose's offensive is more persuasive because it draws on information not available to earlier writers.\n\nThe book reveals Penrose to be more than a mathematical physicist. He is also a philosopher of first rank, unafraid to\n\ngrapple with problems that contemporary philosophers tend to dismiss as meaningless.\n\nPenrose also has the courage to affirm, contrary to a growing denial by a small group of physicists, a robust realism.\n\nNot only is the universe 'out there', but mathematical truth also has its own mysterious independence and timelessness."
+                ]
+            },
+            {
+                "url": "https://learningfromdogs.com/2026/06/01/the-emperors-new-mind/",
+                "title": "The Emperor’s New Mind",
+                "snippets": [
+                    "The Emperor's New Mind: Concerning Computers, Minds and The Laws of Physics Book by Roger Penrose Here is a summary of the book that is first, a very deep read, and, second, full of detailed mathematics that were beyond me.",
+                    "# The Emperor’s New Mind\nThe Emperor’s New Mind (1989) by Roger Penrose argues that human consciousness involves non-computable processes, meaning a computer can never fully replicate the human mind, even if it can simulate its functions. Penrose uses Gödel’s incompleteness theorems and quantum mechanics to support his view, suggesting that consciousness arises from physical processes in the brain that are not algorithmic, and that a deeper understanding of physics, possibly involving quantum gravity, is needed to explain the mind.",
+                    "The book explores the “mind-body problem” and challenges the idea that all thinking is computation, proposing that human understanding can grasp truths that formal systems cannot.",
+                    "- **Gödel’s Incompleteness Theorems:** Penrose argues that human mathematicians can see the truth of certain mathematical statements that a formal system (like a computer program) cannot prove, demonstrating a non-computable aspect of human thought.\n- **Non-computability:** He posits that certain mental activities, like mathematical insight, are inherently non-algorithmic and cannot be simulated by a computer, even a powerful one.",
+                    "- **Quantum mechanics and consciousness:** Penrose suggests that consciousness is linked to quantum mechanical processes in the brain, specifically involving microtubules, a theory he later developed further in Shadows of the Mind.\n- **Critique of Strong AI:** The book challenges the “strong AI” hypothesis that a sufficiently complex computer can achieve genuine consciousness, arguing that it misunderstands the nature of human understanding.",
+                    "- The book won the 1990 Science Book Prize.\n- It sparked debate and collaboration, notably with Stuart Hameroff, leading to the “orchestrated objective reduction” (Orch OR) theory of consciousness.\n- It remains a significant work in the philosophy of mind, artificial intelligence, and the physics of consciousness, influencing discussions on the limits of computation and the nature of the mind."
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/book/show/179746",
+                "title": "The Emperor's New Mind: Concerning Computers, Minds and the Laws of Physics by Roger Penrose",
+                "snippets": [
+                    "# The Emperor's New Mind: Concerning Computers, Minds and the Laws of Physics\n### Roger Penrose\nThe author puts forward his view that there is some facet of human thinking that can never be emulated by a machine. He shows the physical and mathematical ideas that are the background to his argument - from Turing machines, algorithms and the Chinese room, via quantum mechanics, cosmology and relativity to the structure of the brain, inspiration and consciousness itself.",
+                    "## Ratings & Reviews\n### Community Reviews\nThis is a great mathematical book, which goes deep into many mathematical and philosophical ideas.I was 17 when i first picked it up at a library and this book was my introduction to many mathematical concepts and quantum mechanics. The basic premise of the author in this book is that human consciousness cannot be simulated computationally.his hypothesis that the human brain is a quantum-mechanical structure is very interesting. Not an easy read, but definitely worth going through.",
+                    "Penrose sets out to prove that strong AI (minds simulated on digital computer being equivalent to biological minds) is impossible. He argues that minds depend on a physical process which, while perhaps deterministic, is non-computable and therefore can't be simulated on a Turing machine. This was quite convincingly argued, and in the process Penrose takes you through probably the most comprehensible description of quantum theory that I've read in popular form.",
+                    "The author describes computers that pass the Turing test and AI with complex algorithms have a good calculation power but the essence of understanding is something non-computational that remains lacking in these machines. The Author then delves into the meaning and details of algorithm, stretching to its limit of the most important insolubility of Hilbert's Halting problem of finding a mathematical procedure to ascertain the solution of all mathematical problems belonging to broad well defined class.",
+                    "Another longtime companion of mine, this book is by turns brilliant and exasperating. It's a bulky layman's discourse on Artificial Intelligence, seeking the answer to the question \"Can a computer ever possess true intelligence?\" Its brilliance lies in fascinating and lucid coverage of a variety of subjects in mathematics, classical and quantum physics, relativity, and all of the philosophical underpinnings. Unfortunately in the tumble of information Penrose neglects to pull the threads together and support a thesis."
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/book/show/179744.The_Emperor_s_New_Mind",
+                "title": "The Emperor's New Mind by Roger Penrose",
+                "snippets": [
+                    "# The Emperor's New Mind\n## Ratings & Reviews\n### Community Reviews\nStill, he takes us on a fantastic journey through the twentieth century's scientific discoveries, designed to give us fascinating tracks and glimpses of avenues that may one day allow science to understand consciousness and the spirit.",
+                    "The whole thing smells like the scientific writings of an intelligent, scientifically read creationist, doing whatever logical gymnastics are necessary to prove the desired point, as much to oneself as to anyone else. One possibility the author allows for is that the quantum gravity effects he's postulating are deterministic, but non-computable. That is, that the state of a system, if it were known, implies how the state will evolve next with no possible randomness, yet the state in the future cannot be CALCULATED, even in principle.",
+                    "There are all kinds of objections to this theory, philosophical and technical, but Penrose focuses on one closer to his area of expertise: that the brain is able to process things which are essentially uncomputable. In his preface hie gives the example of Goodstein numbers, which are unprovable by the regular axioms of maths, but still can be proven to terminate in zero. The broader idea is that there exist facts that we know despite being infinitely recursive by serial calculation, implying that our brains must work by some other mechanism.",
+                    "Su propuesta es que la misma física, todavía desconocida, que consigue paliar lo que él considera la principal carencia de la mecánica cuántica, será también la física que solucione el problema de la gravedad cuántica y, más aún, sea la física necesaria para entender por qué un cerebro tiene conciencia y un ordenador nunca puede tenerla. Propone que sea física determinista (no como la mecánica cuántica actual) pero no computable (y por tanto no reproducible con un ordenador).",
+                    "Para las personas que les apasiona la computación es un libro que les fascinará porque trata las teorías básicas de la coputación, computabilidad, cálculo Lambda, complejidad de algoritmos, sistemas lógicos y el teorema de la Incompletitud de Gödel.",
+                    "Thus, he suggests that ‘strong AI’ – or human level consciousness being replicated by computers – is not possible. To show this, Penrose runs you through classical and quantum physics and argues that non computable processes which lie in the quantum mechanical world might be tied to consciousness (as they may be to a future theory of quantum gravity)."
+                ]
+            },
+            {
+                "url": "https://web-archive.southampton.ac.uk/cogprints.org/432/1/penrose.htm",
+                "title": "Review of Penrose, The Emperor's New Mind",
+                "snippets": [
+                    "## Review of Penrose, The Emperor's New Mind\nThe standard Cathedral vision is that Gödel's Theorem proves that there is just some single arcane truth of number theory (a machine's Gödel sentence) that is beyond all mechanical computation (by that machine), and Penrose's detailed exposition of the wealth of non-computable but knowable results replaces that vision with an appreciation of the depth and importance of the realm of non-computable mathematics, certainly a domain that is eminently accessible to human mathematicians relying on \"insight\".",
+                    "The function of consciousness, in Penrose's view, is to leapfrog the limits of (practical) computability by conjuring up appropriate judgments in circumstances in which \"enough information is in principle available for the relevant judgment to be made, but the process of formulating the appropriate judgment, by extracting what is needed from the morass of data, may be something for which no clear algorithmic process exists--or even where there is one, it may not be a practical one.\"",
+                    "Popular science fiction has for years softened us up for the latter vision, but Penrose is among those who find this idea simply incredible, and one of the cardinal virtues of the quantum computer idea, in his eyes, is that it would rule out perfect duplication of the total quantum state of a brain on what he argues are relatively secure quantum-physical principles.",
+                    "Recall that the burden of the first part of the book is to establish that minds are not \"algorithmic\"--that there is something special that minds can do that cannot be done by any algorithm (i.e., computer program in the standard, Turing-machine sense). What minds can do, Penrose claims, is see or judge that certain mathematical propositions are true by \"insight\" rather than mechanical proof. And Penrose then goes to some length to argue that there could be no algorithm, or at any rate no practical algorithm, for insight.",
+                    "His discussion of phase spaces, for instance, and his development of the rationale for the second law of thermodynamics, are particularly refreshing. His exemplary candor, particularly in the chapters on cosmology and quantum physics, provides the uninitiated reader with a vivid experience of the way gut intuitions and aesthetic reactions call the tune in science *until* someone figures out a conversation-stopping proof, mathematical or experimental.",
+                    "Penrose is positively heroic in his attempts to live by this standard. The reader is warned, *after* weathering over two hundred pages on the lambda calculus, the class of NP-complete problems, Maxwell's equations, the Lorentz equation, special and general relativity, and much more, that in the next chapter, on quantum mechanics, things are going to get \"a bit technical."
+                ]
+            },
+            {
+                "url": "https://0ducks.files.wordpress.com/2014/12/the-emperors-new-mind-by-roger-penrose.pdf",
+                "title": "the-emperors-new-mind-by-roger-penrose. ...",
+                "snippets": [
+                    "important insight into physics, without which we will never be able to comprehend the mind.\n\nMoreover, he suggests, this insight maybe the same one that will be required before we can write a unified theory of\n\neverything. This is an astonishing claim. \"\n\nNew York Times Book Review \"The reader might feel privileged indeed to accompany Penrose on his magical mystery\n\ntour\" Sunday Times",
+                    "In The Emperor's New Mind, a bold, brilliant, ground breaking work, he argues that we lack a fundamentally important\n\ninsight into physics, without which we will never be able to comprehend the mind.",
+                    "The Economist \"One cannot imagine a more revealing self portrait than this enchanting, tantalising book... Roger\n\nPenrose reveals himself as an eloquent protagonist, not only of the wonders of mathematics, but also of the uniqueness",
+                    "human brain is a digital computer Penrose marshalls a range of arguments from mathematics, physics and\n\nmetamathematics. One of the book's outstanding virtues is the trouble its author takes to acquaint his readers with all\n\nthe facts they need in order to understand the crucial problems, as he sees them, and all the steps in any argument that\n\nunderpins an important theoretical conclusion.\"\n\nNature \"The whole of Penrose's book is then devoted to a long journey through the nature of thinking and the physics\n\nthat we might need to know in order to appreciate the relationship between physical law, the nature of mathematics,",
+                    "constructed with tinker toys?\n\nPenrose's book is the most powerful attack yet written on strong AI.\n\nObjections have been raised in past centuries to the reductionist claim that a mind is a machine operated by known laws"
+                ]
+            },
+            {
+                "url": "https://www.sciencedirect.com/science/article/abs/pii/000437029290031R",
+                "title": "The emperor's real mind: Review of Roger Penrose's the emperor's new mind: Concerning computers, minds and the laws of physics - ScienceDirect",
+                "snippets": [
+                    "# Book review The emperor's real mind: Review of Roger Penrose's the emperor's new mind: Concerning computers, minds and the laws of physics☆\n## Abstract\n*The Emperor's New Mind* by Roger Penrose has received a great deal of both praise and criticism. This review discusses philosophical aspects of the book that form an attack on the “strong” AI thesis. Eight different versions of this thesis are distinguished, and sources of ambiguity diagnosed, including different requirements for relationships between program and behaviour.",
+                    "What needs to be explained is also unclear: Penrose thinks we all know what consciousness is and claims that the ability to judge Gödel's formula to be true depends on it. He also suggests that quantum phenomena underly consciousness. This is rebutted by arguing that our existing concept of “consciousness” is too vague and muddled to be of use in science.",
+                    "This and related concepts will gradually be replaced by a more powerful theory-based taxonomy of types of mental states and processes. The central argument offered by Penrose against the strong AI thesis depends on a tempting but unjustified interpretation of Gödel's incompleteness theorem. Some critics are shown to have missed the point of his argument. A stronger criticism is mounted, and the relevance of mathematical Platonism analysed."
+                ]
+            },
+            {
+                "url": "https://aventuresdidees.wordpress.com/wp-content/uploads/2015/11/penrose-roger-the-emperors-new-mind.pdf",
+                "title": "The Emperor's New Mind by Roger Penrose",
+                "snippets": [
+                    "Although Penrose's chapters range widely over relativity theory, quantum mechanics, and cosmology, their central\n\nconcern is what philosophers call the 'mind-body problem'.",
+                    "To the last two questions Penrose answers yes. His famous theory of 'twisters' -abstract geometrical objects which\n\noperate in a higher-dimensional complex space that underlies space--time is too technical for inclusion in this book.\n\nThey are Penrose's efforts over two decades to probe a region deeper than the fields and particles of quantum\n\nmechanics. In his fourfold classification of theories as superb, useful, tentative, and misguided, Penrose modestly puts",
+                    "One can understand this in terms of the fact that the computer's decisions are made on the basis of precise and rapid\n\nextended computations, whereas the human player takes advantage of 'judgements', that rely upon comparatively slow"
+                ]
+            }
+        ],
+        "map": []
+    },
+    "sources": {
+        "https://en.wikipedia.org/wiki/The_Emperor's_New_Mind": {
+            "title": "The Emperor's New Mind",
+            "hostname": "en.wikipedia.org",
+            "age": [
+                "Saturday, November 07, 2026",
+                "2026-11-07",
+                "8 days ago",
+                "2026-11-07T06:25:11Z"
+            ],
+            "snippet": "The Emperor's New Mind: Concerning Computers, Minds and The Laws of Physics is a 1989 book by the mathematical physicist Roger Penrose that posits a quantum mind theory. … Only the later portions of the book address the thesis directly."
+        },
+        "http://www-formal.stanford.edu/jmc/reviews/penrose1/penrose1.html": {
+            "title": "REVIEW OF THE EMPEROR'S NEW MIND by Roger Penrose",
+            "hostname": "www-formal.stanford.edu",
+            "age": [
+                "Saturday, July 04, 1998",
+                "1998-07-04",
+                "10361 days ago",
+                "1998-07-04T00:00:00Z"
+            ],
+            "snippet": "Most of the book is expository, perhaps aimed at bringing a layman to the point of understanding the author's proposals and the reasons for them. … He prefers an interpretation using a U formalism and an R formalism."
+        },
+        "https://www.librarything.com/work/14982": {
+            "title": "The Emperor's New Mind: Concerning Computers, Minds, and the Laws of Physics by Roger Penrose",
+            "hostname": "www.librarything.com",
+            "age": [],
+            "snippet": "In this absorbing and frequently contentious book, Roger Penrose puts forward his view that there are some facets of human thinking that can never be emulated by a machine. … **Fascinating, accessible book, about maths, science and conciousness**."
+        },
+        "https://sobrief.com/books/the-emperors-new-mind-2": {
+            "title": "The Emperor's New Mind",
+            "hostname": "sobrief.com",
+            "age": [
+                "Wednesday, April 16, 2025",
+                "2025-04-16",
+                "578 days ago",
+                "2025-04-16T00:40:23Z"
+            ],
+            "snippet": "The Emperor's New Mind receives mixed reviews. Many praise Penrose's **deep exploration of physics, mathematics, and consciousness**, finding it thought-provoking and insightful."
+        },
+        "https://www.latimes.com/archives/la-xpm-1989-10-29-bk-90-story.html": {
+            "title": "The Physicist Against the Hackers : THE EMPEROR'S NEW MIND: On Computers, Minds, and the Laws of Physics <i> by Roger Penrose (Oxford University Press: $24.95; 428 pp.) </i> - Los Angeles Times",
+            "hostname": "www.latimes.com",
+            "age": [
+                "Monday, March 11, 2019",
+                "2019-03-11",
+                "2806 days ago",
+                "2019-03-11T10:37:58Z"
+            ],
+            "snippet": "The greatest value in “The Emperor’s New Mind” is its **clear descriptions of difficult but fascinating physics**, material that will interest the lay reader even though it may have little direct relevance to the strong AI debate."
+        },
+        "https://www.librarycat.org/lib/rtalcott/item/14164745": {
+            "title": "The Emperor's New Mind : Concerning Computers,…",
+            "hostname": "www.librarycat.org",
+            "age": [],
+            "snippet": "**The book's central concern is what philosophers call the \"mind-body problem**.\" … Insofar as it's considered an entry on the Consciousness/AI debate, The Emperor's New Mind - all 583 pages of it - is all but worthless."
+        },
+        "https://www.goodreads.com/book/show/1714529": {
+            "title": "The Emperor's New Mind: Concerning Computers, Minds and the Laws of Physics by Roger Penrose",
+            "hostname": "www.goodreads.com",
+            "age": [
+                "Sunday, January 01, 1989",
+                "1989-01-01",
+                "13832 days ago",
+                "1989-01-01T00:00:00Z"
+            ],
+            "snippet": "Exploring a dazzling array of topics —complex numbers, black holes, entropy, quasicrystals, the structure of the brain, and the physical processes of consciousness— Penrose demonstrates that laws even more wondrously complex than those of quantum…"
+        },
+        "https://sciencebookaday.com/2015/04/16/the-emperors-new-mind-concerning-computers-minds-and-the-laws-of-physics/": {
+            "title": "The Emperor’s New Mind: Concerning Computers, Minds, and the Laws of Physics",
+            "hostname": "sciencebookaday.com",
+            "age": [
+                "Wednesday, April 15, 2015",
+                "2015-04-15",
+                "4231 days ago",
+                "2015-04-15T14:16:58Z"
+            ],
+            "snippet": "Penrose examines what physics and mathematics can tell us about how the mind works, what they can’t, and what we need to know to understand the physical processes of consciousness."
+        },
+        "https://books.google.com/books/about/The_Emperor_s_New_Mind.html?id=X28sDwAAQBAJ": {
+            "title": "The Emperor's New Mind: Concerning Computers, Minds, and the Laws of Physics - Roger Penrose - Google Books",
+            "hostname": "books.google.com",
+            "age": [
+                "Thursday, March 04, 1999",
+                "1999-03-04",
+                "10118 days ago",
+                "1999-03-04T00:00:00Z"
+            ],
+            "snippet": "In his bestselling work of popular science, Sir Roger Penrose takes us on a fascinating tour through the basic principles of physics, cosmology, mathematics, and philosophy to show that human thinking **can never be emulated** by a machine."
+        },
+        "https://www.cambridge.org/core/journals/behavioral-and-brain-sciences/article/abs/precis-of-the-emperors-new-mind-concerning-computers-minds-and-the-laws-of-physics/E6D030F7AC0F5639D250720D7418311C": {
+            "title": "Précis of The Emperor's New Mind: Concerning computers, minds, and the laws of physics",
+            "hostname": "www.cambridge.org",
+            "age": [
+                "Thursday, May 19, 2011",
+                "2011-05-19",
+                "5659 days ago",
+                "2011-05-19T00:00:00Z"
+            ],
+            "snippet": "The emperor's new mind (hereafter Emperor) is an attempt to put forward a scientific alternative to the viewpoint of “strong AI,” according to which mental activity is merely the acting out of some algorithmic procedure."
+        },
+        "https://academic.oup.com/book/40643": {
+            "title": "The Emperor’s New Mind: Concerning Computers, Minds, and The Laws of Physics",
+            "hostname": "academic.oup.com",
+            "age": [
+                "Thursday, October 05, 1989",
+                "1989-10-05",
+                "13555 days ago",
+                "1989-10-05T00:00:00Z"
+            ],
+            "snippet": "In his bestselling work of popular science, Sir Roger Penrose takes us on a fascinating tour through the basic principles of physics, cosmology, mathematics, and philosophy to show that human thinking can never be emulated by a machine."
+        },
+        "https://www.20minutebooks.com/the-emperors-new-mind": {
+            "title": "The Emperor's New Mind - Audiobook Summary",
+            "hostname": "www.20minutebooks.com",
+            "age": [
+                "Saturday, December 02, 2023",
+                "2023-12-02",
+                "1079 days ago",
+                "2023-12-02T00:00:00Z"
+            ],
+            "snippet": "This thought-provoking book **challenges the belief that the human mind can be replicated by machines**, making a compelling case for the non-computable nature of human consciousness."
+        },
+        "https://dn720002.ca.archive.org/0/items/roger-penrose-the-emperors-new-mind/Roger%20Penrose%20-%20The%20Emperor%27s%20New%20Mind.pdf": {
+            "title": "The Emperor's New Mind by Roger Penrose",
+            "hostname": "dn720002.ca.archive.org",
+            "age": [],
+            "snippet": "Mind 'gives an authoritative, if idiosyncratic, view of where science is, and it provides a vision of where it is going. … The book reveals Penrose to be more than a mathematical physicist. He is also a philosopher of first rank, unafraid to"
+        },
+        "https://learningfromdogs.com/2026/06/01/the-emperors-new-mind/": {
+            "title": "The Emperor’s New Mind",
+            "hostname": "learningfromdogs.com",
+            "age": [
+                "Wednesday, May 27, 2026",
+                "2026-05-27",
+                "171 days ago",
+                "2026-05-27T15:58:12Z"
+            ],
+            "snippet": "The Emperor’s New Mind (1989) by Roger Penrose argues that human consciousness involves non-computable processes, meaning a computer can never fully replicate the human mind, even if it can simulate its functions."
+        },
+        "https://www.goodreads.com/book/show/179746": {
+            "title": "The Emperor's New Mind: Concerning Computers, Minds and the Laws of Physics by Roger Penrose",
+            "hostname": "www.goodreads.com",
+            "age": [],
+            "snippet": "Not an easy read, but definitely worth going through. … Its brilliance lies in fascinating and lucid coverage of a variety of subjects in mathematics, classical and quantum physics, relativity, and all of the philosophical underpinnings."
+        },
+        "https://www.goodreads.com/book/show/179744.The_Emperor_s_New_Mind": {
+            "title": "The Emperor's New Mind by Roger Penrose",
+            "hostname": "www.goodreads.com",
+            "age": [
+                "Sunday, January 01, 1989",
+                "1989-01-01",
+                "13832 days ago",
+                "1989-01-01T00:00:00Z"
+            ],
+            "snippet": "He clearly and rigorously presents valuable concepts for this reflection, such as algorithms, Turing machines, determinism, and computability."
+        },
+        "https://web-archive.southampton.ac.uk/cogprints.org/432/1/penrose.htm": {
+            "title": "Review of Penrose, The Emperor's New Mind",
+            "hostname": "web-archive.southampton.ac.uk",
+            "age": [
+                "Thursday, October 05, 1989",
+                "1989-10-05",
+                "13555 days ago",
+                "1989-10-05T00:00:00Z"
+            ],
+            "snippet": "Recall that the burden of the first part of the book is to establish that minds are not \"algorithmic\"--that there is something special that minds can do that cannot be done by any algorithm (i.e., computer program in the standard, Turing-machine…"
+        },
+        "https://0ducks.files.wordpress.com/2014/12/the-emperors-new-mind-by-roger-penrose.pdf": {
+            "title": "the-emperors-new-mind-by-roger-penrose. ...",
+            "hostname": "0ducks.files.wordpress.com",
+            "age": [],
+            "snippet": "In The Emperor's New Mind, a **bold, brilliant, ground** breaking work, he argues that we lack a fundamentally important … Penrose's book is the most powerful attack yet written on strong AI."
+        },
+        "https://www.sciencedirect.com/science/article/abs/pii/000437029290031R": {
+            "title": "The emperor's real mind: Review of Roger Penrose's the emperor's new mind: Concerning computers, minds and the laws of physics - ScienceDirect",
+            "hostname": "www.sciencedirect.com",
+            "age": [
+                "Wednesday, February 19, 2003",
+                "2003-02-19",
+                "8670 days ago",
+                "2003-02-19T00:00:00Z"
+            ],
+            "snippet": "The central argument offered by Penrose against the strong AI thesis depends on a tempting but unjustified interpretation of Gödel's incompleteness theorem. Some critics are shown to have missed the point of his argument."
+        },
+        "https://aventuresdidees.wordpress.com/wp-content/uploads/2015/11/penrose-roger-the-emperors-new-mind.pdf": {
+            "title": "The Emperor's New Mind by Roger Penrose",
+            "hostname": "aventuresdidees.wordpress.com",
+            "age": [
+                "Sunday, November 01, 2015",
+                "2015-11-01",
+                "4032 days ago",
+                "2015-11-01T00:00:00Z"
+            ],
+            "snippet": "It is a book that I believe will become a classic. Although Penrose's chapters range widely over relativity theory, quantum mechanics, and cosmology, their central … To the last two questions Penrose answers yes."
+        }
+    },
+    "additional_vars": {
+        "label": "10057__the-emperor-s-new-mind-concerning-computer-s-minds-and-th"
+    }
+}

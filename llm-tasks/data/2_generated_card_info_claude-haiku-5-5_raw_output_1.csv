@@ -1,0 +1,157 @@
+,idx,message_content,message_text,prompts
+0,1__i-is-for-innocent-kinsey-millhone-9,"[TextBlock(citations=None, text='{""mood_tags"":[{""tag"":""tense"",""confidence"":0.8},{""tag"":""mysterious"",""confidence"":0.75},{""tag"":""clever"",""confidence"":0.6},{""tag"":""dark"",""confidence"":0.45},{""tag"":""immersive"",""confidence"":0.4}],""perceived_pace"":""medium"",""plot_pace"":""medium"",""valence"":-0.2,""arousal"":0.5,""writing_style"":""Sue Grafton\'s Kinsey Millhone novels are distinguished by a wry, conversational first-person voice laced with dry humor and sharp observations."",""author_experience"":""By the time \'I Is for Innocent\' was published in 1992, Sue Grafton had already written eight previous Kinsey Millhone alphabet mysteries and several earlier novels, making her a seasoned author."",""field_confidence"":{""mood_tags"":0.6,""perceived_pace"":0.55,""plot_pace"":0.6,""valence"":0.5,""arousal"":0.5,""writing_style"":0.75,""author_experience"":0.8}}', type='text')]","{""mood_tags"":[{""tag"":""tense"",""confidence"":0.8},{""tag"":""mysterious"",""confidence"":0.75},{""tag"":""clever"",""confidence"":0.6},{""tag"":""dark"",""confidence"":0.45},{""tag"":""immersive"",""confidence"":0.4}],""perceived_pace"":""medium"",""plot_pace"":""medium"",""valence"":-0.2,""arousal"":0.5,""writing_style"":""Sue Grafton's Kinsey Millhone novels are distinguished by a wry, conversational first-person voice laced with dry humor and sharp observations."",""author_experience"":""By the time 'I Is for Innocent' was published in 1992, Sue Grafton had already written eight previous Kinsey Millhone alphabet mysteries and several earlier novels, making her a seasoned author."",""field_confidence"":{""mood_tags"":0.6,""perceived_pace"":0.55,""plot_pace"":0.6,""valence"":0.5,""arousal"":0.5,""writing_style"":0.75,""author_experience"":0.8}}","user:
+
+Given the following title and book information, please fill out the fields described below.
+Respond using this exact JSON format:
+
+{
+  ""mood_tags"": [
+    {
+      ""tag"": ""<ALLOWED_MOOD_TAG>"",
+      ""confidence"": 0.0
+    }
+  ],
+  ""perceived_pace"": ""<slow | medium | fast>"",
+  ""plot_pace"": ""<slow | medium | fast>"",
+  ""valence"": 0.0,
+  ""arousal"": 0.0,
+  ""writing_style"": ""<Single sentence describing the book or author's most distinguishable writing style attribute.>"",
+  ""author_experience"": ""<Single sentence describing the author's experience at the time of publication.>"",
+  ""field_confidence"": {
+    ""mood_tags"": 0.0,
+    ""perceived_pace"": 0.0,
+    ""plot_pace"": 0.0,
+    ""valence"": 0.0,
+    ""arousal"": 0.0,
+    ""writing_style"": 0.0,
+    ""author_experience"": 0.0
+  }
+}
+
+Respond with a single raw JSON object and no markdown formatting, no commentary, no explanation, and no extra text.
+Allowed tags, field constraints, and descriptions of each field are as follows:
+
+
+1. mood_tags (array of objects):
+   - Select 0 or more distinct mood tags that characterize the book's overall mood, tone, atmosphere, and expected reader feeling.
+   - Each object must contain:
+     - ""tag"": Must be one of the exact strings from:
+       [adventurous, challenging, dark, funny, hopeful, informative, inspiring, lighthearted, mysterious, reflective, relaxing, melancholic, tense, clever, feel-good, unsettling, analytical, passionate, immersive, practical, whimsical, thought-provoking]
+     - ""confidence"": Float from 0.0 to 1.0 indicating confidence that this specific tag applies.
+
+2. perceived_pace (string):
+   - How quickly the book feels to read based on prose density, sentence structure, cognitive load, and character reflection.
+   - Allowed values: [slow, medium, fast]
+
+3. plot_pace (string):
+   - How quickly external events, turning points, or structural developments progress.
+   - Allowed values: [slow, medium, fast]
+
+4. valence (float):
+   - Overall emotional pleasantness of the book on a continuous scale from -1.0 (negative: bleak, distressing, unpleasant) to 1.0 (positive: uplifting, pleasant, joyful), with 0.0 as neutral.
+
+5. arousal (float):
+   - Overall emotional activation or intensity on a continuous scale from -1.0 (low-intensity: calm, subdued, low-energy) to 1.0 (high-intensity: high-energy, urgent, intense), with 0.0 as neutral.
+
+6. writing_style (string):
+   - Exactly one complete sentence describing the book's or author's most distinguishable writing style attribute (for example, vivid prose, poetic way with words, wit, plot twists, character types).
+
+7. author_experience (string):
+   - Exactly one complete sentence describing the author's background at the time of the book's publication (for example, number of prior books published or years of domain experience outside of writing).
+
+8. field_confidence (object):
+   - Confidence score from 0.0 to 1.0 for each top-level field based on the available evidence and prior knowledge if applicable:
+     - ""mood_tags"": Float (0.0 to 1.0)
+     - ""perceived_pace"": Float (0.0 to 1.0)
+     - ""plot_pace"": Float (0.0 to 1.0)
+     - ""valence"": Float (0.0 to 1.0)
+     - ""arousal"": Float (0.0 to 1.0)
+     - ""writing_style"": Float (0.0 to 1.0)
+     - ""author_experience"": Float (0.0 to 1.0)
+
+
+The information about the book this task should be done for is as follows:
+
+Title: i is for innocent kinsey millhone 9
+Author: Sue Grafton
+Book Information: [HPL_INDEX]: 1 | [DESCRIPTION]: *""I feel compelled to report that at the moment of death, my entire life did not pass before my eyes in a flash... What I experienced was a little voice piping up in an outraged tone: \'Oh come on. You\'re not serious. This is really it?\'""*\r\n\r\nIt was a Monday early in December when Kinsey Millhone first got involved in the Isabelle Barney murder case.\r\n\r\nShe was out of work. Attorney Lonnie Klingman\'s usual private investigator had just dropped dead of a heart attack. Kinsey was more than happy to oblige.\r\n\r\nThe trouble started on the very first day of the investigation. Either Kinsey\'s predecessor was incompetent - or someone had been getting away with murder. And next time it might turn out to be hers... | [SUBJECT]: ['Fiction', 'Kinsey Millhone (Fictitious character)', 'Women private investigators', 'American Detective and mystery stories', 'Women detectives', 'Detective and mystery stories', 'Women authors', 'Translations into Russian', 'Private investigators', 'Kinsey Millhone (Fictional character)', 'Mystery fiction', 'Mystery and detective stories', 'Fiction, mystery & detective, women sleuths', 'Millhone, kinsey (fictitious character), fiction', 'California, fiction', 'Santa teresa (calif. : imaginary place), fiction', 'Private investigators, fiction', 'Large type books', 'Murder', 'Investigation'] | [TITLE]: i is for innocent kinsey millhone 9 | [PLACE]: ['California'] | [GENRE_NAMES]: ['Mystery'] | [FIRST_SENTENCE]: ['I feel compelled to report that at the moment of death, my entire life did not pass before my eyes in a flash.']
+
+assistant:"
+1,0__h-is-for-homicide,"[TextBlock(citations=None, text='{""mood_tags"":[{""tag"":""tense"",""confidence"":0.8},{""tag"":""mysterious"",""confidence"":0.75},{""tag"":""dark"",""confidence"":0.55},{""tag"":""clever"",""confidence"":0.5},{""tag"":""immersive"",""confidence"":0.4}],""perceived_pace"":""medium"",""plot_pace"":""medium"",""valence"":-0.3,""arousal"":0.4,""writing_style"":""Grafton\'s prose is plainspoken and wry, with a first-person narrator whose dry humor and detailed observations of everyday Santa Teresa life give the mystery its distinctive voice."",""author_experience"":""By the time of its 1994 publication, Sue Grafton had already written several Kinsey Millhone novels and had spent years working as a writer, including screenwriting and earlier fiction, before establishing the alphabet series."",""field_confidence"":{""mood_tags"":0.7,""perceived_pace"":0.6,""plot_pace"":0.6,""valence"":0.6,""arousal"":0.6,""writing_style"":0.7,""author_experience"":0.6}}', type='text')]","{""mood_tags"":[{""tag"":""tense"",""confidence"":0.8},{""tag"":""mysterious"",""confidence"":0.75},{""tag"":""dark"",""confidence"":0.55},{""tag"":""clever"",""confidence"":0.5},{""tag"":""immersive"",""confidence"":0.4}],""perceived_pace"":""medium"",""plot_pace"":""medium"",""valence"":-0.3,""arousal"":0.4,""writing_style"":""Grafton's prose is plainspoken and wry, with a first-person narrator whose dry humor and detailed observations of everyday Santa Teresa life give the mystery its distinctive voice."",""author_experience"":""By the time of its 1994 publication, Sue Grafton had already written several Kinsey Millhone novels and had spent years working as a writer, including screenwriting and earlier fiction, before establishing the alphabet series."",""field_confidence"":{""mood_tags"":0.7,""perceived_pace"":0.6,""plot_pace"":0.6,""valence"":0.6,""arousal"":0.6,""writing_style"":0.7,""author_experience"":0.6}}","user:
+
+Given the following title and book information, please fill out the fields described below.
+Respond using this exact JSON format:
+
+{
+  ""mood_tags"": [
+    {
+      ""tag"": ""<ALLOWED_MOOD_TAG>"",
+      ""confidence"": 0.0
+    }
+  ],
+  ""perceived_pace"": ""<slow | medium | fast>"",
+  ""plot_pace"": ""<slow | medium | fast>"",
+  ""valence"": 0.0,
+  ""arousal"": 0.0,
+  ""writing_style"": ""<Single sentence describing the book or author's most distinguishable writing style attribute.>"",
+  ""author_experience"": ""<Single sentence describing the author's experience at the time of publication.>"",
+  ""field_confidence"": {
+    ""mood_tags"": 0.0,
+    ""perceived_pace"": 0.0,
+    ""plot_pace"": 0.0,
+    ""valence"": 0.0,
+    ""arousal"": 0.0,
+    ""writing_style"": 0.0,
+    ""author_experience"": 0.0
+  }
+}
+
+Respond with a single raw JSON object and no markdown formatting, no commentary, no explanation, and no extra text.
+Allowed tags, field constraints, and descriptions of each field are as follows:
+
+
+1. mood_tags (array of objects):
+   - Select 0 or more distinct mood tags that characterize the book's overall mood, tone, atmosphere, and expected reader feeling.
+   - Each object must contain:
+     - ""tag"": Must be one of the exact strings from:
+       [adventurous, challenging, dark, funny, hopeful, informative, inspiring, lighthearted, mysterious, reflective, relaxing, melancholic, tense, clever, feel-good, unsettling, analytical, passionate, immersive, practical, whimsical, thought-provoking]
+     - ""confidence"": Float from 0.0 to 1.0 indicating confidence that this specific tag applies.
+
+2. perceived_pace (string):
+   - How quickly the book feels to read based on prose density, sentence structure, cognitive load, and character reflection.
+   - Allowed values: [slow, medium, fast]
+
+3. plot_pace (string):
+   - How quickly external events, turning points, or structural developments progress.
+   - Allowed values: [slow, medium, fast]
+
+4. valence (float):
+   - Overall emotional pleasantness of the book on a continuous scale from -1.0 (negative: bleak, distressing, unpleasant) to 1.0 (positive: uplifting, pleasant, joyful), with 0.0 as neutral.
+
+5. arousal (float):
+   - Overall emotional activation or intensity on a continuous scale from -1.0 (low-intensity: calm, subdued, low-energy) to 1.0 (high-intensity: high-energy, urgent, intense), with 0.0 as neutral.
+
+6. writing_style (string):
+   - Exactly one complete sentence describing the book's or author's most distinguishable writing style attribute (for example, vivid prose, poetic way with words, wit, plot twists, character types).
+
+7. author_experience (string):
+   - Exactly one complete sentence describing the author's background at the time of the book's publication (for example, number of prior books published or years of domain experience outside of writing).
+
+8. field_confidence (object):
+   - Confidence score from 0.0 to 1.0 for each top-level field based on the available evidence and prior knowledge if applicable:
+     - ""mood_tags"": Float (0.0 to 1.0)
+     - ""perceived_pace"": Float (0.0 to 1.0)
+     - ""plot_pace"": Float (0.0 to 1.0)
+     - ""valence"": Float (0.0 to 1.0)
+     - ""arousal"": Float (0.0 to 1.0)
+     - ""writing_style"": Float (0.0 to 1.0)
+     - ""author_experience"": Float (0.0 to 1.0)
+
+
+The information about the book this task should be done for is as follows:
+
+Title: h is for homicide
+Author: Sue Grafton
+Book Information: [HPL_INDEX]: 0 | [DESCRIPTION]: What she needed most was a few quiet days by herself - but two things happened to change her plans. First she ran into a murder case. Then Kinsey met Bibianna Diaz, and before the night was over they were sharing a prison cell... | [SUBJECT]: ['Detective and mystery stories', 'Women private investigators', 'Fiction', 'Mystery- Fiction', 'Kinsey Millhone (Fictitious character)', 'Private investigators', 'Women detectives', 'Fiction, mystery & detective, women sleuths', 'Millhone, kinsey (fictitious character), fiction', 'California, fiction', 'Santa teresa (calif. : imaginary place), fiction', 'Private investigators, fiction', 'Open Library Staff Picks', 'Large type books', 'American literature'] | [TITLE]: h is for homicide | [PLACE]: ['California'] | [GENRE_NAMES]: ['Mystery'] | [FIRST_SENTENCE]: ['looking back, it\'s hard to remember if the low morale at California Fidelity originated with the death of one of the claims adjusters or the transfer of Gordon Titus, an ""efficiency expert"" from the Palm Springs office, who was brought in to bolster profits.']
+
+assistant:"

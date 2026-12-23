@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{Overall test ranking performance on the filtered Amazon Reviews 2023 catalog. Bold indicates the highest mean score per metric; values report mean $\pm$ SD across random seeds. Random denotes the exact analytical uniform expectation over each user's unmasked candidate pool; MostPop is a non-personalized popularity baseline fitted strictly on \texttt{train} interactions.}
+\label{tab:ablation_overall}
+\begin{tabular}{llccccc}
+\toprule
+Model & Catalog version & Seeds & Recall@10 & Recall@20 & NDCG@10 & NDCG@20 \\
+\midrule
+Random & uniform & --- & 0.0007 & 0.0015 & 0.0003 & 0.0005 \\
+\midrule
+MostPop & train pos. & 1 & 0.0609 & 0.0845 & 0.0310 & 0.0369 \\
+\midrule
+ID-only & ID only & 3 & 0.1543 $\pm$ 0.0040 & 0.2139 $\pm$ 0.0045 & 0.0874 $\pm$ 0.0027 & 0.1024 $\pm$ 0.0028 \\
+\midrule
+Metadata-only & v1 (Base) & 3 & 0.2435 $\pm$ 0.0010 & 0.3209 $\pm$ 0.0010 & 0.1440 $\pm$ 0.0007 & 0.1635 $\pm$ 0.0007 \\
+Metadata-only & v2 (+Cat.) & 3 & 0.2456 $\pm$ 0.0004 & 0.3231 $\pm$ 0.0006 & 0.1453 $\pm$ 0.0006 & 0.1648 $\pm$ 0.0006 \\
+Metadata-only & v3 (Full) & 3 & \textbf{0.2486 $\pm$ 0.0006} & \textbf{0.3256 $\pm$ 0.0009} & \textbf{0.1470 $\pm$ 0.0003} & \textbf{0.1664 $\pm$ 0.0004} \\
+\midrule
+Feature-fused & v1 (Base) & 3 & 0.2302 $\pm$ 0.0006 & 0.3084 $\pm$ 0.0006 & 0.1333 $\pm$ 0.0008 & 0.1530 $\pm$ 0.0007 \\
+Feature-fused & v2 (+Cat.) & 3 & 0.2316 $\pm$ 0.0012 & 0.3103 $\pm$ 0.0019 & 0.1340 $\pm$ 0.0007 & 0.1539 $\pm$ 0.0009 \\
+Feature-fused & v3 (Full) & 3 & 0.2368 $\pm$ 0.0020 & 0.3149 $\pm$ 0.0009 & 0.1380 $\pm$ 0.0012 & 0.1577 $\pm$ 0.0009 \\
+\bottomrule
+\end{tabular}
+\end{table}

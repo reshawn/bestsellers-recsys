@@ -1,0 +1,70 @@
+{
+    "grounding": {
+        "generic": [
+            {
+                "url": "https://books.google.az/books/about/AND_THAT_S_NO_LIE_BEATRICE_BILL_TALBOT_I.html?id=4Ss6vwEACAAJ&redir_esc=y",
+                "title": "AND THAT'S NO LIE. BEATRICE BILL TALBOT. ILL. BY ROBERT F. HALLOCK. - BEATRICE B. TALBOT - Google Books",
+                "snippets": [
+                    "## Books\nAND THAT'S NO LIE. BEATRICE BILL TALBOT. ILL. BY ROBERT F. HALLOCK. Front Cover BEATRICE B. TALBOT Houghton Mifflin, 1946 - 133 pages 0 Reviews Reviews aren't verified, but Google checks for and removes fake content when it's identified",
+                    "### Bibliographic information\nBEATRICE BILL TALBOT. ILL. BY ROBERT F. HALLOCK.",
+                    "Title · AND THAT'S NO LIE. BEATRICE BILL TALBOT. ILL. BY ROBERT F. HALLOCK.\nAuthor · BEATRICE B. TALBOT\nEdition · 3\nPublisher · Houghton Mifflin, 1946\nLength · 133 pages\n\\  · \\ \nExport Citation · BiBTeX EndNote RefMan"
+                ]
+            },
+            {
+                "url": "https://books.google.com/books/about/AND_THAT_S_NO_LIE_BEATRICE_BILL_TALBOT_I.html?id=4Ss6vwEACAAJ",
+                "title": "AND THAT'S NO LIE. BEATRICE BILL TALBOT. ILL. BY ROBERT F. HALLOCK. - BEATRICE B. TALBOT - Google Books",
+                "snippets": [
+                    "## Books\n### Bibliographic information\nTitle · AND THAT'S NO LIE. BEATRICE BILL TALBOT. ILL. BY ROBERT F. HALLOCK.\nAuthor · BEATRICE B. TALBOT\nEdition · 3\nPublisher · Houghton Mifflin, 1946\nLength · 133 pages\n\\  · \\ \nExport Citation · BiBTeX EndNote RefMan"
+                ]
+            },
+            {
+                "url": "https://www.abebooks.com/signed-first-edition/Lie-Beatrice-Bill-Talbot-Houghton-Mifflin/31960418270/bd",
+                "title": "And That's No Lie by Beatrice Bill Talbot: Good Hardcover (1946) 1st Edition, Signed by Author(s)",
+                "snippets": [
+                    "Signed by Author(s) - 1st Edition - Hardcover - Houghton Mifflin - 1946 - Condition: Good - Good - Published in 1946 by Houghton Mifflin, Riverside Press. Illustrated by Robert F. Halock. Signed by Beatrice Talbot on first blank page (see photos). Hard cover with dust jacket (DJ).",
+                    "Light part of DJ on back toned. Fabric on hardcover boards darkening around spine and edges. Fabric fraying slightly around bottom of spine and bottom board corners. First few pages of text block have a bit of damage in the top-middle, where it looks like there was a small bit of moisture that dried. Otherwise, pages appear clean and clear of writing, markings, highlighting, or notable damage. Binding tight. - And That's No Lie",
+                    "# And That's No Lie\n## Beatrice Bill Talbot\nPublished by Houghton Mifflin, 1946",
+                    "### Buy Used\nPublished in 1946 by Houghton Mifflin, Riverside Press. Illustrated by Robert F. Halock. Signed by Beatrice Talbot on first blank page (see photos). Hard cover with dust jacket (DJ).",
+                    "Bibliographic Details\n\n**Title:** And That's No Lie\n\n**Publisher:** Houghton Mifflin\n\n**Publication Date:** 1946\n\n**Binding:** Hardcover\n\n**Condition:** Good\n\n**Dust Jacket Condition:** Good\n\n**Signed:** Signed by Author(s)\n\n**Edition:** 1st Edition"
+                ]
+            },
+            {
+                "url": "https://www.secondwindbks.com/pages/books/671/beatrice-bill-talbot/beachy",
+                "title": "BEACHY by Beatrice Bill TALBOT on Second Wind Books, LLC",
+                "snippets": [
+                    "# Second Wind Books, LLC\nBeatrice Bill TALBOT.\n\nBEACHY.\n\nMemento Mori.\n\nTALBOT, Beatrice Bill."
+                ]
+            }
+        ],
+        "map": []
+    },
+    "sources": {
+        "https://books.google.az/books/about/AND_THAT_S_NO_LIE_BEATRICE_BILL_TALBOT_I.html?id=4Ss6vwEACAAJ&redir_esc=y": {
+            "title": "AND THAT'S NO LIE. BEATRICE BILL TALBOT. ILL. BY ROBERT F. HALLOCK. - BEATRICE B. TALBOT - Google Books",
+            "hostname": "books.google.az",
+            "age": [],
+            "snippet": "Title · AND THAT'S NO LIE. BEATRICE BILL TALBOT. ILL. BY ROBERT F. HALLOCK. Author · BEATRICE B. TALBOT"
+        },
+        "https://books.google.com/books/about/AND_THAT_S_NO_LIE_BEATRICE_BILL_TALBOT_I.html?id=4Ss6vwEACAAJ": {
+            "title": "AND THAT'S NO LIE. BEATRICE BILL TALBOT. ILL. BY ROBERT F. HALLOCK. - BEATRICE B. TALBOT - Google Books",
+            "hostname": "books.google.com",
+            "age": [],
+            "snippet": "Title · AND THAT'S NO LIE. BEATRICE BILL TALBOT. ILL. BY ROBERT F. HALLOCK. Author · BEATRICE B. TALBOT"
+        },
+        "https://www.abebooks.com/signed-first-edition/Lie-Beatrice-Bill-Talbot-Houghton-Mifflin/31960418270/bd": {
+            "title": "And That's No Lie by Beatrice Bill Talbot: Good Hardcover (1946) 1st Edition, Signed by Author(s)",
+            "hostname": "www.abebooks.com",
+            "age": [],
+            "snippet": "Published in 1946 by Houghton Mifflin, Riverside Press. Illustrated by Robert F. Halock. Signed by Beatrice Talbot on first blank page (see photos)."
+        },
+        "https://www.secondwindbks.com/pages/books/671/beatrice-bill-talbot/beachy": {
+            "title": "BEACHY by Beatrice Bill TALBOT on Second Wind Books, LLC",
+            "hostname": "www.secondwindbks.com",
+            "age": [],
+            "snippet": "Beatrice Bill TALBOT."
+        }
+    },
+    "additional_vars": {
+        "label": "963__and-that-s-no-lie__Beatrice-Talbot"
+    }
+}

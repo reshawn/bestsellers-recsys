@@ -1,0 +1,445 @@
+{
+    "grounding": {
+        "generic": [
+            {
+                "url": "https://www.goodreads.com/book/show/178628338-read-write-own",
+                "title": "Read Write Own: Building the Next Era of the Internet by Chris Dixon",
+                "snippets": [
+                    "# Read Write Own: Building the Next Era of the Internet\n### Chris Dixon\nIn Read Write Own, tech visionary Chris Dixon argues that the dream of an open network for fostering creativity and entrepreneurship doesn’t have to die and can, in fact, be saved with blockchain networks.  the casino.”",
+                    "Read Write Own is a must-read for anyone—internet users, business leaders, creators, entrepreneurs—who wants to understand where we’ve been and where we’re going. It provides a vision for a better internet and a playbook to navigate and build the future.",
+                    "## Ratings & Reviews\n### Community Reviews\n\"Read Write Own\" is a must-read for anyone even remotely interested in the future of how we create, share, and own content in the digital age. This book is an absolute gem that grabs you from the first page and doesn’t let go. It is a mind-blowing journey through the realm of technology and digital ownership, presented in an easy-to-understand way.",
+                    "This book doubles as a lay technical history of internet technologies and a manifesto for a blockchain future. Dixon sketches how we’ve gone from a Read era (information access in protocol networks), to Read-Write era (user publishing in corporate networks), to a coming Read-Write-Own (digital ownership in blockchain networks). This pop history is necessary for Dixon to describe the pros and cons of the network effects of these different era and present his vision for a blockchain based future for internet communities.",
+                    "I decided to read this book after seeing Chris Dixon speak and found many of his theories in line with trends I’ve noticed over the past few years. The book provided fantastic insight into the “next era of the internet” and its future through decentralized networks. An overview of the history of the internet and more specifically protocol networks, from the perspective of someone that was actually there, served as a strong basis for his arguments.",
+                    "The book essentially traces the history of the internet through three eras - \"Read\" (early web), \"Write\" (social media), and \"Own\" (blockchain/web3). Dixon proposes that blockchain technology could enable a more decentralized internet where users have greater control and ownership of their digital assets and content, in contrast to the current model where large tech platforms control most of the digital infrastructure and value."
+                ]
+            },
+            {
+                "url": "https://davekarpf.substack.com/p/read-write-own-reviewed",
+                "title": "Read Write Own, Reviewed - by Dave Karpf",
+                "snippets": [
+                    "# Read Write Own, Reviewed\n### Chris Dixon's Read Write Own has a few problems. And the biggest problem is Dixon himself.\nMuch of the book is instead written in the conditional future tense. Dixon has invested over $7 billion in blockchain startups over the past few years, but he doesn’t have any successful use-cases to celebrate. So he busies himself instead with crafting analogies for how blockchains work *in theory* and why *properly designed* blockchains are the future of the internet.",
+                    "But there are a couple of deep problems with his analysis. First, the history: His story of how we got to now is almost comically incomplete. Second, the prospective blinders. It’s like he can’t imagine any challenge to Big Tech except through VC-backed competition from startups. It’s as if, in his mind, regulations have simply never existed or yielded any results.",
+                    "Basically Chris Dixon is presenting an altered history of the web in which government regulation and federal funding either don’t exist or are irrelevant. This is typical of the Silicon Valley ideology. And the function of this storytelling approach is that it renders presumptively inoperable a ton of levers that we could use to reshape the internet.",
+                    "Dixon spends much of his time explaining blockchain through analogies. None of the analogies are particularly *good*. He doesn’t *do* anything compelling with them.",
+                    "*Read Write Own* is really only a book that should only be read in order to be ridiculed. It has the confidence of a blockchain booster circa 2022, with nothing new to tell us."
+                ]
+            },
+            {
+                "url": "https://www.citationneeded.news/review-read-write-own-by-chris-dixon/",
+                "title": "Review: Chris Dixon's Read Write Own",
+                "snippets": [
+                    "# Review: Chris Dixon's Read Write Own\n#### Molly White\nAnd I mean \"sell\" quite literally: the book is peppered with glowing references to companies a16z has backed, but is completely devoid of any disclosures.",
+                    "Dixon writes that blockchains can provide the foundation for new platforms that will not only supplant the Big Tech monopolies of the current web era, but will be immune to the pull of what he dubs the \"attract-extract cycle\": a pattern among Big Tech companies where they first attract users with generous offerings and then change the rules so as to extract maximum profits once users are locked in.^c",
+                    "After three chapters in which Dixon provides a (rather revisionist^d) history of the web to date, explains the mechanics of blockchains, and goes over the types of things one might theoretically be able to do with a blockchain, we are left with \"Part Four: Here and Now\", then the final \"Part Five: What's Next\".",
+                    "In fact, throughout the entire book, Dixon fails to identify a **single** blockchain project that has successfully provided a non-speculative service at any kind of scale.",
+                    "This is a theme throughout the book: Dixon rarely engages with any criticism of blockchains, though he periodically acknowledges that there is a lot of it. When he does engage with a criticism, he simply says \"that's not true\" with no supporting argument, for example when he says that people \"mistakenly\" believe that blockchains are well-suited to illegal conduct, which he simply says is \"dead wrong\".",
+                    "To his credit, Dixon occasionally makes some compelling, although hardly new,^j points about ways in which the internet has trended towards a commercialized, capitalist hellscape controlled by relatively few massive companies."
+                ]
+            },
+            {
+                "url": "https://dygest.co/en/books/read-write-own/",
+                "title": "Read Write Own —",
+                "snippets": [
+                    "# Read Write Own\n## Description\nThere is a version of the internet almost nobody uses anymore, and it is the one the internet was built on. Email, the web, the underlying plumbing that moves data around — these ran on open protocols that no company controlled. Anyone could build on them, and the value created flowed out to whoever built. Chris Dixon, a longtime software founder turned venture investor at Andreessen Horowitz, opens Read Write Own with a simple observation: that internet quietly lost.",
+                    "Dixon's book, published in early 2024, is not a nostalgia trip. He is a partisan, one of the most visible backers of crypto in Silicon Valley, and he knows the word carries baggage after years of scams, meme coins and spectacular collapses. His argument asks us to look past the casino and at the machinery underneath. Blockchains, he claims, are not primarily about money.",
+                    "## Table of contents\n### Chapter 1 — The three eras of the internet\nDixon organizes the whole history around a single verb per era. The first stretch, roughly the 1990s, was the read era. Built on open protocols — the ones behind the web, email, and the flow of data itself — this internet let anyone publish and anyone read, but doing much beyond that was clumsy. Crucially, no company owned the rails. If you built something on top of email, the value you created was yours to keep.",
+                    "### Chapter 3 — Blockchains as computers that make commitments\nDixon's core reframing is to strip the word blockchain of its financial glitter and describe what it actually is: a computer.",
+                    "### Chapter 4 — The stakes of the next architecture\nStep back from the tokens and the technical vocabulary, and Read Write Own is really a book about power — specifically, about who holds it in the spaces where more and more of life now happens. Dixon's deepest claim is that architecture is destiny. The shape of a network determines who captures its value and who sets its rules, and those decisions, once baked into infrastructure, are extraordinarily hard to undo."
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/en/book/show/178628338",
+                "title": "Read Write Own: Building the Next Era of the Internet by Chris Dixon",
+                "snippets": [
+                    "# Read Write Own: Building the Next Era of the Internet\n### Chris Dixon\n2,305 ratings 290 reviews\n\nA potent exploration of the power of blockchains to reshape the future of the internet—and how that affects us all—from influential technology entrepreneur and startup investor Chris Dixon The internet of today is a far cry from its early promise of a decentralized, democratic network of innovation, connection, and freedom.",
+                    "With lucid and compelling prose— drawing from a 25-year career in the software industry—Dixon shows how the internet has undergone three distinct eras, bringing us to the critical moment we’re in today. The first was the “read” era, in which early networks democratized information. In the “read-write” era, corporate networks democratized publishing.",
+                    "## Ratings & Reviews\n### Community Reviews\nBut Chris Dixon gives a powerful argument in Read Write Own that blockchains are the key to an open, decentralized third phase of the internet. His thesis - Big Tech (Facebook, Google, Apple, etc.) has monopolized the online world, and users are paying the price. These companies are extracting more and more money from users, while users don’t actually own any of their stuff on these platforms.",
+                    "But knowledge has to start somewhere, and I think this book is a thorough, inspiring first step into the world of blockchains.",
+                    "This book is about blockchain programing, which has been around for better than 10 years but so far has only been used for bitcoin processing. Any one can participate in building these programs as long as the program validations who run the program agrees with the addition.",
+                    "This book is a terrific new baseline for understanding internet history and its progression to web3. It pushes our frontiers forward by being a wealth of information for the future of our technological world.  Thus, I worry it is still quite hard to digest for someone not very integrated into web3 already. Yet, this will be the book I recommend to crypto-curious friends with patience and curiosity."
+                ]
+            },
+            {
+                "url": "https://fortune.com/crypto/2024/01/31/review-read-write-own-venture-capitalist-chris-dixon-crypto-blockchain-internet/",
+                "title": "Review: In ‘Read Write Own,’ venture capitalist Chris Dixon makes a serious case for crypto in wake of FTX debacle",
+                "snippets": [
+                    "# Review: In ‘Read Write Own,’ venture capitalist Chris Dixon makes a serious case for crypto in wake of FTX debacle\nDixon makes the case that blockchains can replicate the most popular features of the existing web—social media, gaming, finance, and so on—but without relying on the overlords of Big Tech.",
+                    "Variations of them appear in earlier books like *The Age of Cryptocurrency* and *Blockchain Revolution,* both from 2016. But Dixon makes the best case for blockchain, thanks to his crisp explanations of Silicon Valley economics and concepts like “take rates.”",
+                    "*Read Write Own* is the most elegant and sophisticated argument for blockchain to date, but the book falls short when it comes to the addressing the numerous—and often well-founded—criticisms of the crypto industry. Dixon makes a few passing acknowledgements of the skeptics and decries the “casino” ethos that grips much of the ecosystem but fails to answer, or even raise, some hard questions: If blockchain is such an obvious solution, why is it taking so long to catch on?",
+                    "Despite these shortcomings, *Read Write Own* is very much worth reading. The book is not only the most articulate overview of blockchain to date, but it shines as a history of computing and the internet.",
+                    "Dixon deftly situates the rise of blockchain as part of an ongoing tug of war between closed corporate networks and public goods like open-source software, and he has a knack for helpful analogies—for instance, comparing the gas fees paid by Ethereum users to the long-ago practice of paying for time on a mainframe computer.",
+                    "The book is also elegantly written and benefits from Dixon’s background as a philosophy major, which lets him effortlessly sprinkle in references such as “the tyranny of structurelessness,” a concept from feminist author Jo Freeman. This is a welcome change from the empty rah-rah management speak that seeps into other pro-blockchain books. And at 230 pages, *Read Write Own* will be appreciated for its concision."
+                ]
+            },
+            {
+                "url": "https://kohelet.substack.com/p/book-review-002-read-write-own-by",
+                "title": "Book Review #002: Read Write Own by Chris Dixon",
+                "snippets": [
+                    "# Book Review #002: Read Write Own by Chris Dixon\n## Critical Analysis\n#### Strength #1: History as Trajectory\nChris Dixon's *Read Write Own* excels in providing a thorough historical context of startups and internet companies, tracing the technological explosion since the internet boom. The book details the evolution of the internet, from its early days as an open network to its current state, which Dixon critiques as a semi-censored or closed network dominated by big tech companies.",
+                    "It not only charts the significant milestones in the internet's development but also provides a critical analysis of how big tech companies have altered the landscape, making a compelling case for why a return to a more decentralized and open network is essential.",
+                    "#### Strength #2: Accessible Overview of Blockchain Technologies\nIf you want an accessible, yet not punishing, overview of blockchain technologies and their potential applications in internet startups, this is a great book. The book demystifies complex blockchain architectures, making them understandable without overwhelming the reader. Dixon explores how blockchain can be leveraged to create decentralized networks and introduces innovative uses of tokens as a means to bypass traditional venture capital (VC) funding.",
+                    "The book's strength lies in its ability to present these ideas in a clear and engaging manner, making it a valuable resource for anyone interested in the intersection of blockchain technology and startup innovation. Dixon's insights into the creative use of tokens and the potential for decentralized crowdfunding provide readers with a hopeful vision of a more equitable and accessible startup landscape.",
+                    "#### Strength #3: Compelling Vision & Practical Examples\nDixon's vision for a decentralized internet is compelling and well-articulated. He provides numerous examples of tech models that have succeeded and failed, offering practical insights and creative ideas for aspiring entrepreneurs. The book is filled with actionable advice and innovative concepts that can inspire readers to think differently about the future of the internet.",
+                    "#### Conclusion\nOverall, Read Write Own is a well-written book. It offers a compelling vision for the future of the internet and, in my opinion, a realistic understanding of blockchain technologies. A lot of the space is polluted with the casino-types which push a lot of potential users away. This is why Dixon's historical insights, accessible explanations of blockchain technologies, and practical examples make it a valuable read for anyone interested in the evolution of the internet and the potential of Web3."
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/book/show/179022214-read-write-own",
+                "title": "Read Write Own: Building the Next Era of the Internet by Chris Dixon",
+                "snippets": [
+                    "# Read Write Own: Building the Next Era of the Internet\n### Chris Dixon\nIn the past decade, it has fallen almost entirely under the control of a very small group of companies like Apple, Google, and Facebook. In *Read Write Own,* tech visionary Chris Dixon argues that the dream of an open network for fostering creativity and entrepreneurship doesn’t have to die and can, in fact, be saved with blockchain networks. He separates this movement, which aims to provide a solid foundation for everything from social networks to artificial intelligence to virtual worlds, from cryptocurrency speculation—a distinction he calls “the computer vs. the casino.”",
+                    "The first was the “read” era, in which early networks democratized information. In the “read-write” era, corporate networks democratized publishing.",
+                    "We are now in the midst of the “read-write-own” era, sometimes called web3, in which blockchain networks are granting power and economic benefits to communities of users, not just corporations.  *Read Write Own* is a must-read for anyone—internet users, business leaders, creators, entrepreneurs—who wants to understand where we’ve been and where we’re going.",
+                    "## Ratings & Reviews\n### Community Reviews\nThis book is clearly a joke, a satire, a prank, ...  It doesn't start that bad. There's a good intro on network effects & a promising start on protocol-based decentralization. Additionally, there are good comments on what's wrong (some of the things) with centralized distributed systems. But the deeper you get into, the more \"WTF\" moments you approach & the more jaw-dropping they get.",
+                    "Basically, this is a book written by a zealous blockchain worshipper. He sees no drawbacks, no cons, no negative aspects. He still lives in a world where NFT does not just make ANY sense - they are actually a great solution. This guy doesn't understand that the technology that hasn't solved its most fundamental problem (1:1 reliable connection between off-the-chain & on-the-chain asset) CAN'T work - CAN'T make any sense.",
+                    "Anyways it is a good book, I would recommend it. Though it was very scant on the technical details of how blockchains work, so I had to do a lot of research on the side to understand how this all comes together."
+                ]
+            },
+            {
+                "url": "https://govfresh.com/books/read-write-own",
+                "title": "Read Write Own - GovFresh",
+                "snippets": [
+                    "# Read Write Own\n## Review\nChris Dixon’s “Read Write Own” didn’t necessarily help me understand the technical aspects of blockchain (my fault, not his), it did give me better context on internet networks (protocol, corporate, blockchain). It also gave me a deeper understanding how decentralized networks work, and the role they can play in building a better internet.",
+                    "Dixon, head of a16z’s crypto investing, is understandably bullish on a decentralized approach to the internet. While he may have a financial interest in its success and “Read Write Own” could come off as hype, Dixon outlines the philosophical aspects of each network type – and why blockchain is superior – in a way that shows he thinking just as intellectually as he is financially.",
+                    "“Read Write Own” is an important read for government leaders and technology vendors, especially policymakers and IT executives, whose budget influence has an important impact on the healthy evolution of the internet.\n\nWhether blockchain and decentralized networks are hype or the future, at least Dixon takes a deep philosophical stance and puts his money where his mouth is.",
+                    "## Excerpts excerpts link\n> The promise of the read-write-own era of the internet is to maintain a healthy civic life in the digital world. Civic life thrives through a balance of private and community ownership. The public sidewalk allows passersby to discover new restaurants, bookstores, and shops. A homeowner spends weekends remodeling, in turn improving a neighborhood. A world without both private and community ownership is a world that stifles creativity and human flourishing.",
+                    "## From the publisher from the publisher link\n> The internet of today is a far cry from its early promise of a decentralized, democratic network of innovation, connection, and freedom. In the past decade, it has fallen almost entirely under the control of a very small group of companies like Apple, Google, and Facebook. In Read Write Own, tech visionary Chris Dixon argues that the dream of an open network for fostering creativity and entrepreneurship doesn’t have to die and can, in fact, be saved with blockchain networks.",
+                    "## Praise praise link\n> “Chris takes on the challenge and succeeds at explaining just how crypto technology is what’s important to our technological future and how we all can benefit, much like we have from the internet. I would encourage all regulators and crypto nay-sayers around the world to read this book.”",
+                    "> “I love this book: the history, the insights, the optimism. Dixon does a brilliant job of explaining where the internet went wrong, but does an even better job explaining how to make things right. Every page has important arguments about how blockchains can make technology more democratic, just, and trustworthy.”"
+                ]
+            },
+            {
+                "url": "https://www.blinkist.com/en/books/read-write-own-en",
+                "title": "Read Write Own Summary of Key Ideas and Review",
+                "snippets": [
+                    "# Read Write Own summary\n## Brief summary\n*Read Write Own* by Chris Dixon delves into the transformative potential of blockchain technology, illustrating how it enables digital ownership and decentralized applications, empowering individuals to control their data and participate in new economic models.",
+                    "## What is Read Write Own about?\n*Read Write Own* (2024) shows how blockchain can revive the democratic promise of the early internet. It examines the internet across three eras: the early democratic but read-only age of the web, the “read-write” age, centralized under corporate control, and now the \"read-write-own\" movement, occasionally termed web3, whereby blockchain networks empower user communities, not just big tech firms. With lucid prose and tech industry expertise, it provides historical context and an inspirational guidebook for a more open, equitable digital future.",
+                    "## Read Write Own Review\n*Read Write Own* (2022) explores the power of reading, writing, and owning our narratives. Here's why this book is worth delving into:",
+                    "- It offers **practical exercises** and strategies to enhance literary skills and creativity, empowering readers to express themselves authentically.\n- The book delves into the **importance of storytelling** and self-reflection, encouraging readers to claim ownership of their narratives and shape their identities.\n- Through **insightful perspectives** on personal growth and self-discovery, the book ensures a journey that is both enlightening and engaging.",
+                    "## Read Write Own FAQs\n### What is the main message of Read Write Own?\nThe main message of *Read Write Own* is empowering readers to create, communicate, and take ownership of their ideas.",
+                    "### Is Read Write Own a good book? Is it worth reading?\n*Read Write Own* is worth reading for its practical insights into unleashing creativity and embracing ownership of one's work."
+                ]
+            },
+            {
+                "url": "https://readwriteown.com/",
+                "title": "Read Write Own - Chris Dixon",
+                "snippets": [
+                    "# Read Write Own\n\n### Building the Next Era of the Internet\n\nA potent exploration of the power of blockchains to reshape the future of the Internet—and how that affects us all—from highly influential entrepreneur and technology investor Chris Dixon",
+                    "### Building the Next Era of the Internet\n#### read more>>\nChris Dixon’s *Read Write Own* is a must for anyone who wants to better understand the real potential of blockchains and web3 to drive even greater innovation, inspire more imaginative thinking, and ultimately unlock new growth opportunities in the future.",
+                    "##### — Sam Altman, CEO, OpenAI\nChris Dixon has always been someone who sees the future with clarity and practicality.  He does this once again in *Read Write Own*, making the case for blockchain technology as the fundamental building block of the future and clearly laying out where the internet is going.",
+                    "##### — Kevin Kelly, founding editor Wired; bestselling author of The Inevitable\nA sharp-edged manifesto for ‘new networks with better architectures’—better because they’re free of corporate control.",
+                    "##### — Kirkus Reviews\nIlluminating .  Dixon’s detailed discussions add nuance to the oversimplified metaphors often used to describe blockchain .  a stimulating overview of blockchain’s potential."
+                ]
+            },
+            {
+                "url": "https://www.mattbowd.com/read-write-own-chris-dixon/",
+                "title": "Book Review: Read Write Own",
+                "snippets": [
+                    "Read Write Own' explores internet evolution to democratize ownership, blending simplicity with depth and focusing on web3 potential.",
+                    "# Book Review: Read Write Own – Chris Dixon\n#### Table of Contents:\nI was lucky enough to get a copy of an AUP (Advance Uncorrected Proof) of Read Write Own in December, 2023. Written by Chris Dixon, this book discusses the three stages of the internet with a particular focus on what comes next:",
+                    "### What does the author do well in this book?\n**Plenty.** It is a rare ability to combine entry-level definitions with more complex, nuanced topics however the author certainly provides enough background context and depth to make the more complicated themes digestible and understandable for non-technical people.\n\nThe author also avoids hyping up future technologies unnecessarily instead providing more matter-of-fact descriptions of the technology that essentially sell themselves. This allowed me to evaluate my own utilisation of the next stage of the internet without having to do too much analysis on the validity of the technology claims themselves.",
+                    "### How this book can be used.\nThere is a new world dawning and concepts in this book are largely proven, workable and either present in their infancy or already growing."
+                ]
+            },
+            {
+                "url": "https://www.reddit.com/r/cryptoleftists/comments/1aqn4n8/how_do_you_perceive_chris_dixons_new_book_read/",
+                "title": "r/cryptoleftists on Reddit: How do you perceive Chris Dixon's new book, \"Read Write Own\"?",
+                "snippets": [
+                    "# How do you perceive Chris Dixon's new book, \"Read Write Own\"?\n## Eggs-n-Jakey\nYa she made some good points but it's not a textbook. The book is an opinion piece. It's more for people who aren't familiar with the crypto/decentralization space. Also something digestible for potential founders, that is their audience. Some of it may have been hyperbole, but it was something that reinforced hope and helped explain it's practical use cases.",
+                    "I don't like her tone....She's combative and the other articles I've read are the same. It is hard to believe she went into it trying to remove any bias."
+                ]
+            },
+            {
+                "url": "https://finance.yahoo.com/news/review-read-write-own-venture-153916671.html",
+                "title": "Review: In ‘Read Write Own,’ venture capitalist Chris Dixon makes a serious case for crypto in wake of FTX debacle",
+                "snippets": [
+                    "# Review: In ‘Read Write Own,’ venture capitalist Chris Dixon makes a serious case for crypto in wake of FTX debacle\nThose advocates include Chris Dixon, who is well known in Silicon Valley circles as an entrepreneur turned venture capitalist whose firm made early bets on companies like Facebook and Twitter—and, yes, a large number of crypto companies. A longtime blogger, Dixon's debut title, *Read Write Own: Building the Next Era of the Internet,* offers a concise history of how the web evolved and makes an impassioned case for blockchain as its logical future.",
+                    "*Read Write Own* is the most elegant and sophisticated argument for blockchain to date, but the book falls short when it comes to the addressing the numerous—and often well-founded—criticisms of the crypto industry. Dixon makes a few passing acknowledgements of the skeptics and decries the \"casino\" ethos that grips much of the ecosystem but fails to answer, or even raise, some hard questions: If blockchain is such an obvious solution, why is it taking so long to catch on?",
+                    "The book is also elegantly written and benefits from Dixon's background as a philosophy major, which lets him effortlessly sprinkle in references such as \"the tyranny of structurelessness,\" a concept from feminist author Jo Freeman.  And at 230 pages, *Read Write Own* will be appreciated for its concision."
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/book/show/206811005-read-write-own",
+                "title": "Read Write Own: Building the Next Era of the Internet by Chris Dixon",
+                "snippets": [
+                    "# Read Write Own: Building the Next Era of the Internet\n## Ratings & Reviews\n### Community Reviews\nIt dives into complex blockchain, cryptocurrency, and creator economy concepts, but in such a digestible manner that even my 10 year old could get it and, what’s more, find it fascinating!",
+                    "The book starts in a good place, pointing out the negatives that have come from the increasing aggregate power from \"corporate networks\" (aka Big Tech, and specifically the Big Tech network companies like Facebook, google, apple, etc). He never quite gets around to explaining how blockchains and 'web 3' will solve this, other than just claiming that they will.",
+                    "The premise of the book is that **network design is destiny.** In essence, how a network is built and the how information flows between nodes have outsized implications regarding which activities are allowed to take place in the network, the creation and disbursement of incentives, which new functions are added, network governance, and more importantly, how much value/profit is captured. Network topology is thus the single, most accurate predictor of how the network will mature once it reaches critical mass.",
+                    "His proposed read write own era, where users can read, post and own their digital identity You could think of this book as primarily a critique of the corporate model + yearnful essays on the potential of blockchain technology to free users from this system.",
+                    "The book does a great job detailing where the internet went wrong, and explaining why blockchain technologies have potentially important and novel use cases. However, it’s somewhat repetitive, and not everything is explored in detail - this book will likely raise more questions than answers. For example, if profits are large enough, corporations should compete take rates down to sustainable rates in the long run - no blockchain needed?",
+                    "Incredible. Dixon does a fantastic job of going deep enough to illustrate the value and state of blockchain and its relationship to the current internet/web in detail, without getting caught up in details. This book has reinvigorated my interest and passion for blockchain and technology, something that was hurt by the corporate network structure that Dixon sums up so well."
+                ]
+            },
+            {
+                "url": "https://www.linkedin.com/pulse/book-review-read-write-own-chris-dixon-matt-bowd-pcuic",
+                "title": "Book Review: Read Write Own",
+                "snippets": [
+                    "# Book Review: Read Write Own – Chris Dixon\n### Matt Bowd\n#### Digital transformation for water utilities 💧 Emerging technologies 👨💻 Community banking 💸 Neurodiversity advocate ♾💪 Eternal optimist ☀ I help people and organisations navigate a rapidly changing world.\nPlenty. It is a rare ability to combine entry-level definitions with more complex, nuanced topics however the author certainly provides enough background context and depth to make the more complicated themes digestible and understandable for non-technical people.",
+                    "The author also avoids hyping up future technologies unnecessarily instead providing more matter-of-fact descriptions of the technology that essentially sell themselves.",
+                    "Read Write Own is a book I plan to re-read multiple times. Not only for the value it provides, but also for the energy it creates in me as I dream of new things for a new world."
+                ]
+            },
+            {
+                "url": "https://cdixon.org/2023/06/22/read-write-own/",
+                "title": "I wrote a book: Read Write Own — cdixon",
+                "snippets": [
+                    "# I wrote a book: Read Write Own\nI wrote a book: *Read Write Own*\n\nI believe blockchains and the software movement around them – typically called crypto or web3 – provide the only plausible path to sustaining the original vision of the internet as an open platform that incentivizes creativity and entrepreneurship.",
+                    "My thesis is that seemingly small initial decisions around software and network design can have profound downstream consequences on the control and economics of digital services. The book walks through the history of the internet, showing how it has gone through three major design eras: the first focused on democratizing information (read), the second on democratizing publishing (write), and the third on democratizing ownership (own).",
+                    "We are on the cusp of the third era – own – so I explain the key concepts underlying it, including blockchains and digital services built on top of blockchains. The book therefore answers a common question I hear: “*What problems do blockchains solve?*” Blockchains solve the same problems that other digital services solve, but with better outcomes.",
+                    "The book takes controversial questions head on, including policy and regulatory topics, and the harmful “casino” culture that has developed around crypto that hurts public perception and undermines its potential. And I go deeper into intersecting topics like artificial intelligence, social networks, finance, media businesses, collaborative creation, video games, and virtual worlds.",
+                    "Inspired by modern tech classics like *Zero to One* and *The Hard Thing About Hard Things*, I wrote the book to be succinct, thorough, and accessible. I also distill cutting-edge thinking from technologists and founders to make it useful to practitioners. My goal was to make it accessible without watering it down. The book is meant for a range of audiences, including entrepreneurs, technologists, company leaders, policymakers, journalists, business thinkers, artists, community builders, and people who are simply curious about new technologies, culture, and the future of the internet."
+                ]
+            },
+            {
+                "url": "https://scienceasset.com/journal/rosa/a-review-of-read-write-own-building-the-next-era-of-the-internet/",
+                "title": "A Review of Read, Write, Own: Building the Next Era of the Internet by Chris Dixon",
+                "snippets": [
+                    "# A Review of Read, Write, Own: Building the Next Era of the Internet by Chris Dixon\n*Read, Write, Own: Building the Next Era of the Internet* by Chris Dixon (Cornerstone, 2024) provides a compelling intellectual foundation that helps a skeptical reader understand the potential social, commercial and technological relevance of blockchain, cryptocurrencies, and related decentralized internet (“Web3”) technologies.",
+                    "While the author is clearly a proponent of blockchain and the decentralized internet, and the book is not intended as a balanced examination of these phenomena, its persuasiveness lies in the deep context that it provides. Even if the reader remains unconvinced, they can at least appreciate why Silicon Valley elite like Mr Dickson, a successful entrepreneur and venture capitalist, view these technologies in a positive light, and not just as a gimmick for making a quick buck. The book offers a carefully weighed argument.",
+                    "Setting aside the book’s aims, its greatest contribution probably lies in describing a range of technology economics and business strategy insights. These stratagems have come to shape the sector and explain many of its peculiarities, but may not be widely recognized outside of it. The book provides a useful crash course.",
+                    "One of the most interesting parts of the book is the discussion of open source software, software that is freely published for use and editing on the internet. Much of the internet’s backbone is built on open source software: e-mail protocols, the Linux operating system that runs most servers, even Wikipedia.",
+                    "The idea behind blockchain technologies, as the author sees it, is that they can provide the right rules and incentive structure that can make a technology project thrive, and give all stakeholders their fair share. The author goes to great length to explain why an informal structure, or a federation of collaborative projects, are unlikely to succeed, and will often lead to tyranny and domination by a small group.",
+                    "While the sociological and psychological background for these observations are quite weak, the author does make his point persuasively, by essentially observing that if a lot of money gets involved, people stop playing nice.",
+                    "This is perhaps the greatest shortcoming of the book. While the author outlines the potential of a “new social contract” for internet platforms, and highlights the potential benefits that it brings, there is no clear pathway towards execution. The author also recognizes the risk that large corporations will spoil the broth before it can be served."
+                ]
+            },
+            {
+                "url": "https://boswellbooks.com/book/9780593731383",
+                "title": "Read Write Own: Building the Next Era of the Internet",
+                "snippets": [
+                    "# Read Write Own: Building the Next Era of the Internet\n## Description\n***NEW YORK TIMES* BESTSELLER • A potent exploration of the power of blockchains to reshape the future of the internet—and how that affects us all—from influential technology entrepreneur and startup investor Chris Dixon** **“A must for anyone who wants to better understand the real potential of blockchains and web3.”—Robert Iger, CEO, Disney** **“A compelling vision of where the internet should go and how to get there.”—Sam Altman, co-founder, OpenAI** The internet of today is a far cry from its early promise of a",
+                    "## About the Author\n### Praise for Read Write Own: Building the Next Era of the Internet\nI would encourage all regulators and crypto nay-sayers around the world to read this book.”**—Mark Cuban, Shark Tank; Dallas Mavericks** “This book changed my mind. It’s a clear manifesto for redeeming the internet, and making it the democratic platform we all want. It’s the best positive case for crypto I’ve seen.”**—Kevin Kelly, **bestselling author of *The Inevitable***** “This is a pivotal moment for the internet.",
+                    "Chris Dixon’s fascinating book offers a refreshing and radical new take at a time when we need fresh thinking more than ever.”**—**Mustafa Suleyman, CEO of Microsoft AI; co-founder, DeepMind; author of *New York Times* bestseller *The Coming Wave: Technology, Power, and the 21st Century’s Greatest Dilemma***** “Chris Dixon has always been someone who sees the future with clarity and practicality.",
+                    "Dixon does a brilliant job of explaining where the internet went wrong, but does an even better job explaining how to make things right."
+                ]
+            },
+            {
+                "url": "https://www.penguinrandomhouse.com/books/744504/read-write-own-by-chris-dixon/",
+                "title": "Read Write Own by Chris Dixon: 9780593731390",
+                "snippets": [
+                    "# Read Write Own\n## By Chris Dixon Read by Robert Petkoff and Chris Dixon\n### Book Description\nWith lucid and compelling prose—drawing from a twenty-five-year career in the software industry—Dixon shows how the internet has undergone three distinct eras, bringing us to the critical moment we’re in today. The first was the “read” era, in which early networks democratized information.",
+                    "### Praise\n“Chris Dixon’s *Read Write Own* is a must for anyone who wants to better understand the real potential of blockchains and web3 to drive even greater innovation, inspire more imaginative thinking, and ultimately unlock new growth opportunities in the future.”**—Bob Iger, CEO, Disney** “Read this book to understand a compelling vision of where the internet should go and how to get there.”**—Sam Altman, co-founder, OpenAI** “Chris takes on the challenge and succeeds at explaining just how crypto technology is",
+                    "He does this once again in Read Write Own making the case for blockchain technology as the fundamental building block of the future and clearly laying out where the internet is going.”**—John Donahoe, CEO, Nike** “If you want to read the smartest, sharpest, and most balanced take on how blockchains could revolutionize our world, Chris Dixon’s *Read Write Own* is the best place to go.”**—Tyler Cowen, Professor of Economics, George Mason University; author, *The Great",
+                    "Every page has important arguments about how blockchains can make technology more democratic, just, and trustworthy.”**—Nicholas Thompson, CEO, *Atlantic*; former editor, NewYorkerdotcom** “Whether you’re already interested in crypto or just curious about blockchains, web3, and the future of the internet—this is THE definitive book about the industry and beyond.”**—Emilie Choi, President and Chief Operating Officer, Coinbase** “A sharp-edged manifesto for ‘new networks with better architectures’—better because",
+                    ". . Dixon’s detailed discussions add nuance to the oversimplified metaphors often used to describe blockchain. . . . A stimulating overview of blockchain’s potential.”**—*Publishers Weekly***"
+                ]
+            }
+        ],
+        "map": []
+    },
+    "sources": {
+        "https://www.goodreads.com/book/show/178628338-read-write-own": {
+            "title": "Read Write Own: Building the Next Era of the Internet by Chris Dixon",
+            "hostname": "www.goodreads.com",
+            "age": [
+                "Tuesday, January 30, 2024",
+                "2024-01-30",
+                "1020 days ago",
+                "2024-01-30T00:00:00Z"
+            ],
+            "snippet": "It provides a **vision for a better internet and a playbook to navigate and build the future**. … The book essentially traces the history of the internet through three eras - \"Read\" (early web), \"Write\" (social media), and \"Own\" (blockchain/web3)."
+        },
+        "https://davekarpf.substack.com/p/read-write-own-reviewed": {
+            "title": "Read Write Own, Reviewed - by Dave Karpf",
+            "hostname": "davekarpf.substack.com",
+            "age": [
+                "Monday, February 26, 2024",
+                "2024-02-26",
+                "992 days ago",
+                "2024-02-26T13:19:06Z"
+            ],
+            "snippet": "First, the history: **His story of how we got to now is almost comically incomplete**. Second, the prospective blinders. It’s like he can’t imagine any challenge to Big Tech except through VC-backed competition from startups."
+        },
+        "https://www.citationneeded.news/review-read-write-own-by-chris-dixon/": {
+            "title": "Review: Chris Dixon's Read Write Own",
+            "hostname": "www.citationneeded.news",
+            "age": [
+                "Sunday, March 03, 2024",
+                "2024-03-03",
+                "986 days ago",
+                "2024-03-03T16:42:58Z"
+            ],
+            "snippet": "And I mean \"sell\" quite literally: the book is peppered with glowing references to companies a16z has backed, but is completely devoid of any disclosures."
+        },
+        "https://dygest.co/en/books/read-write-own/": {
+            "title": "Read Write Own —",
+            "hostname": "dygest.co",
+            "age": [
+                "Thursday, August 06, 2026",
+                "2026-08-06",
+                "101 days ago",
+                "2026-08-06T10:27:49Z"
+            ],
+            "snippet": "Step back from the tokens and the technical vocabulary, and Read Write Own is really a book about power — specifically, about who holds it in the spaces where more and more of life now happens. Dixon's deepest claim is that architecture is destiny."
+        },
+        "https://www.goodreads.com/en/book/show/178628338": {
+            "title": "Read Write Own: Building the Next Era of the Internet by Chris Dixon",
+            "hostname": "www.goodreads.com",
+            "age": [
+                "Tuesday, January 30, 2024",
+                "2024-01-30",
+                "1020 days ago",
+                "2024-01-30T00:00:00Z"
+            ],
+            "snippet": "A potent exploration of the power of blockchains to reshape the future of the internet—and how that affects us all—from influential technology entrepreneur and startup investor Chris Dixon The internet of today is a far cry from its early promise…"
+        },
+        "https://fortune.com/crypto/2024/01/31/review-read-write-own-venture-capitalist-chris-dixon-crypto-blockchain-internet/": {
+            "title": "Review: In ‘Read Write Own,’ venture capitalist Chris Dixon makes a serious case for crypto in wake of FTX debacle",
+            "hostname": "fortune.com",
+            "age": [
+                "Wednesday, January 31, 2024",
+                "2024-01-31",
+                "1018 days ago",
+                "2024-01-31T20:27:36Z"
+            ],
+            "snippet": "Despite these shortcomings, Read Write Own is very much worth reading. The book is not only the most articulate overview of blockchain to date, but it shines as a history of computing and the internet."
+        },
+        "https://kohelet.substack.com/p/book-review-002-read-write-own-by": {
+            "title": "Book Review #002: Read Write Own by Chris Dixon",
+            "hostname": "kohelet.substack.com",
+            "age": [
+                "Monday, May 27, 2024",
+                "2024-05-27",
+                "901 days ago",
+                "2024-05-27T11:33:47Z"
+            ],
+            "snippet": "Chris Dixon's Read Write Own excels in providing a thorough historical context of startups and internet companies, tracing the technological explosion since the internet boom. … Overall, **Read Write Own is a well-written book**."
+        },
+        "https://www.goodreads.com/book/show/179022214-read-write-own": {
+            "title": "Read Write Own: Building the Next Era of the Internet by Chris Dixon",
+            "hostname": "www.goodreads.com",
+            "age": [
+                "Tuesday, January 30, 2024",
+                "2024-01-30",
+                "1020 days ago",
+                "2024-01-30T00:00:00Z"
+            ],
+            "snippet": "In Read Write Own, tech visionary Chris Dixon argues that the dream of an open network for fostering creativity and entrepreneurship doesn’t have to die and can, in fact, be saved with blockchain networks."
+        },
+        "https://govfresh.com/books/read-write-own": {
+            "title": "Read Write Own - GovFresh",
+            "hostname": "govfresh.com",
+            "age": [
+                "Monday, January 29, 2024",
+                "2024-01-29",
+                "1021 days ago",
+                "2024-01-29T00:00:00Z"
+            ],
+            "snippet": "The internet of today is a far cry from its early promise of a decentralized, democratic network of innovation, connection, and freedom."
+        },
+        "https://www.blinkist.com/en/books/read-write-own-en": {
+            "title": "Read Write Own Summary of Key Ideas and Review",
+            "hostname": "www.blinkist.com",
+            "age": [],
+            "snippet": "Read Write Own (2022) explores the power of reading, writing, and owning our narratives. … The book delves into the importance of storytelling and self-reflection, encouraging readers to claim ownership of their narratives and shape their identities."
+        },
+        "https://readwriteown.com/": {
+            "title": "Read Write Own - Chris Dixon",
+            "hostname": "readwriteown.com",
+            "age": [
+                "Monday, February 23, 2026",
+                "2026-02-23",
+                "264 days ago",
+                "2026-02-23T22:22:00Z"
+            ],
+            "snippet": "He does this once again in Read Write Own, making the case for blockchain technology as the fundamental building block of the future and clearly laying out where the internet is going."
+        },
+        "https://www.mattbowd.com/read-write-own-chris-dixon/": {
+            "title": "Book Review: Read Write Own",
+            "hostname": "www.mattbowd.com",
+            "age": [
+                "Sunday, July 07, 2024",
+                "2024-07-07",
+                "861 days ago",
+                "2024-07-07T02:37:57Z"
+            ],
+            "snippet": "The author also avoids hyping up future technologies unnecessarily instead providing more matter-of-fact descriptions of the technology that essentially sell themselves."
+        },
+        "https://www.reddit.com/r/cryptoleftists/comments/1aqn4n8/how_do_you_perceive_chris_dixons_new_book_read/": {
+            "title": "r/cryptoleftists on Reddit: How do you perceive Chris Dixon's new book, \"Read Write Own\"?",
+            "hostname": "www.reddit.com",
+            "age": [
+                "Wednesday, February 14, 2024",
+                "2024-02-14",
+                "1004 days ago",
+                "2024-02-14T13:41:06Z"
+            ],
+            "snippet": "Ya she made some good points but it's not a textbook. **The book is an opinion piece**. **It's more for people who aren't familiar with the crypto/decentralization space**. Also something digestible for potential founders, that is their audience."
+        },
+        "https://finance.yahoo.com/news/review-read-write-own-venture-153916671.html": {
+            "title": "Review: In ‘Read Write Own,’ venture capitalist Chris Dixon makes a serious case for crypto in wake of FTX debacle",
+            "hostname": "finance.yahoo.com",
+            "age": [
+                "Wednesday, January 31, 2024",
+                "2024-01-31",
+                "1018 days ago",
+                "2024-01-31T15:39:16Z"
+            ],
+            "snippet": "A longtime blogger, Dixon's debut title, Read Write Own: Building the Next Era of the Internet, offers a concise history of how the web evolved and makes an impassioned case for blockchain as its logical future."
+        },
+        "https://www.goodreads.com/book/show/206811005-read-write-own": {
+            "title": "Read Write Own: Building the Next Era of the Internet by Chris Dixon",
+            "hostname": "www.goodreads.com",
+            "age": [],
+            "snippet": "The book does a great job detailing where the internet went wrong, and explaining why blockchain technologies have potentially important and novel use cases."
+        },
+        "https://www.linkedin.com/pulse/book-review-read-write-own-chris-dixon-matt-bowd-pcuic": {
+            "title": "Book Review: Read Write Own",
+            "hostname": "www.linkedin.com",
+            "age": [
+                "Friday, January 19, 2024",
+                "2024-01-19",
+                "1031 days ago",
+                "2024-01-19T02:08:26Z"
+            ],
+            "snippet": "It is a rare ability to combine entry-level definitions with more complex, nuanced topics however the author certainly provides enough background context and depth to make the more complicated themes digestible and understandable for non-technical…"
+        },
+        "https://cdixon.org/2023/06/22/read-write-own/": {
+            "title": "I wrote a book: Read Write Own — cdixon",
+            "hostname": "cdixon.org",
+            "age": [
+                "Thursday, June 22, 2023",
+                "2023-06-22",
+                "1242 days ago",
+                "2023-06-22T00:00:00Z"
+            ],
+            "snippet": "The book walks through the history of the internet, showing how it has gone through three major design eras: the first focused on democratizing information (read), the second on democratizing publishing (write), and the third on democratizing…"
+        },
+        "https://scienceasset.com/journal/rosa/a-review-of-read-write-own-building-the-next-era-of-the-internet/": {
+            "title": "A Review of Read, Write, Own: Building the Next Era of the Internet by Chris Dixon",
+            "hostname": "scienceasset.com",
+            "age": [
+                "Friday, May 23, 2025",
+                "2025-05-23",
+                "541 days ago",
+                "2025-05-23T00:00:00Z"
+            ],
+            "snippet": "Read, Write, Own: Building the Next Era of the Internet by Chris Dixon (Cornerstone, 2024) provides a compelling intellectual foundation that helps a skeptical reader understand the potential social, commercial and technological relevance of…"
+        },
+        "https://boswellbooks.com/book/9780593731383": {
+            "title": "Read Write Own: Building the Next Era of the Internet",
+            "hostname": "boswellbooks.com",
+            "age": [
+                "Tuesday, January 30, 2024",
+                "2024-01-30",
+                "1020 days ago",
+                "2024-01-30T00:00:00Z"
+            ],
+            "snippet": "NEW YORK TIMES BESTSELLER • A potent exploration of the power of blockchains to reshape the future of the internet—and how that affects us all—from influential technology entrepreneur and startup investor Chris Dixon “A must for anyone who wants…"
+        },
+        "https://www.penguinrandomhouse.com/books/744504/read-write-own-by-chris-dixon/": {
+            "title": "Read Write Own by Chris Dixon: 9780593731390",
+            "hostname": "www.penguinrandomhouse.com",
+            "age": [
+                "Tuesday, February 18, 2025",
+                "2025-02-18",
+                "635 days ago",
+                "2025-02-18T00:00:00Z"
+            ],
+            "snippet": "With lucid and compelling prose—drawing from a twenty-five-year career in the software industry—Dixon shows how the internet has undergone three distinct eras, bringing us to the critical moment we’re in today."
+        }
+    },
+    "additional_vars": {
+        "label": "7653__read-write-own__Chris-Dixon"
+    }
+}

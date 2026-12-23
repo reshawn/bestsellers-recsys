@@ -1,0 +1,30 @@
+[Examples]
+
+1.
+user: Write an approximately 100-to-200-word description of the book, "The Robe" written by Lloyd C. Douglas. Answer clearly, objectively, and without creativity. Avoid marketing language. Use the most likely tokens.
+
+assistant: A Roman soldier, Marcellus, wins Christ's robe as a gambling prize. He then sets forth on a quest to find the truth about the Nazarene's robe-a quest that reaches to the very roots and heart of Christianity and is set against the vividly limned background of ancient Rome. Here is a timeless story of adventure, faith, and romance, a tale of spiritual longing and ultimate redemption.
+
+
+2.
+user: Write an approximately 100-to-200-word description of the book, "The Da Vinci Code" written by Dan Brown. Answer clearly, objectively, and without creativity. Avoid marketing language. Use the most likely tokens.
+
+assistant: The Da Vinci Code is a 2003 mystery thriller novel by Dan Brown. It is Brown's second novel to include the character Robert Langdon: the first was his 2000 novel Angels & Demons. The Da Vinci Code follows "symbologist" Robert Langdon and cryptologist Sophie Neveu after a murder in the Louvre Museum in Paris causes them to become involved in a battle between the Priory of Sion and Opus Dei over the possibility of Jesus Christ and Mary Magdalene having had a child together.
+
+
+3.
+user: Write an approximately 100-to-200-word description of the book, "Midnight in the Garden of Good and Evil" written by John Berendt. Answer clearly, objectively, and without creativity. Avoid marketing language. Use the most likely tokens.
+
+assistant: Read John Berendt's Midnight in the Garden of Good and Evil in Large Print. All Random House Large Print editions are published in a 16-point typefaceShots rang out in Savannah's grandest mansion in the misty,early morning hours of May 2, 1981.  Was it murder or self-defense?  For nearly a decade, the shooting and its aftermath reverberated throughout this hauntingly beautiful city of moss-hung oaks and shaded squares.  John Berendt's sharply observed, suspenseful, and witty narrative reads like a thoroughly engrossing novel, and yet it is a work of nonfiction.  Berendt skillfully interweaves a hugely entertaining first-person account of life in this isolated remnant of the Old South with the unpredictable twists and turns of a landmark murder case.It is a spellbinding story peopled by a gallery of remarkable characters: the well-bred society ladies of the Married Woman's Card Club; the turbulent young redneck gigolo; the hapless recluse who owns a bottle of poison so powerful it could kill every man, woman, and child in Savannah; the aging and profane Southern belle who is the "soul of pampered self-absorption"; the uproariously funny black drag queen; the acerbic and arrogant antiques dealer; the sweet-talking, piano-playing con artist; young blacks dancing the minuet at the black debutante ball; and Minerva, the voodoo priestess who works her magic in the graveyard at midnight.  These and other Savannahians act as a Greek chorus, with Berendt revealing the alliances, hostilities, and intrigues that thrive in a town where everyone knows everyone else.  Midnight in the Garden of Good and Evil: A Savannah Story  is a sublime and seductive reading experience.  Brilliantly conceived and masterfully written, this enormously engaging portrait of a most beguiling Southern city is certain to become a modern classic.From the Trade Paperback edition.
+
+
+4.
+user: Write an approximately 100-to-200-word description of the book, "Tuesdays with Morrie" written by Mitch Albom. Answer clearly, objectively, and without creativity. Avoid marketing language. Use the most likely tokens.
+
+assistant: Tuesdays with Morrie is a memoir by American author Mitch Albom about a series of visits Albom made to his former sociology professor Morrie Schwartz, as Schwartz gradually dies of ALS. The book topped the New York Times Non-Fiction Best-Sellers List for 23 combined weeks in 2000, and remained on the New York Times best-selling list for more than four years after. In 2006, Tuesdays with Morrie was the bestselling memoir of all time.
+
+[Task]
+
+user: Write an approximately 100-to-200-word description of the book, "{book_title}" written by {book_author}. Answer clearly, objectively, and without creativity. Avoid marketing language. Use the most likely tokens.
+
+assistant:

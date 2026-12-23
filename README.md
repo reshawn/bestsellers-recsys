@@ -1,2 +1,2 @@
 # bestsellers-recsys
-Analysis and RecSys of NYT bestsellers
+Analysis and RecSys of books

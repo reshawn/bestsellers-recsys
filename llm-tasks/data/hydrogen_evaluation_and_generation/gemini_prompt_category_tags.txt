@@ -1,0 +1,36 @@
+the file "hpl_merged_with_generated_fields" has fields called "generated_single_category_8_schema" and "generated_multi_category_8_schema". those fields were produced using the other fields. they are categories the book in the corresponding row belongs to. the constraints to the generation are as follows:
+
+"fiction" books can only use categories from these:
+
+ALLOWED_CATEGORIES = [
+    "Fantasy",
+    "Sci-Fi",
+    "Mystery",
+    "Thriller",
+    "Romance",
+    "Historical",
+    "Horror",
+    "Contemporary/General",
+]
+
+"non-fiction" books can only use categories from these:
+
+ALLOWED_CATEGORIES = [
+    "history_and_biography",
+    "society_politics_and_law",
+    "economics_business_and_finance",
+    "science_mathematics_and_technology",
+    "medicine_health_and_psychology",
+    "philosophy_religion_and_mythology",
+    "arts_literature_and_media",
+    "practical_arts_recreation_and_reference",
+]
+
+"generated_single_category_8_schema" can only include the single most primary category, while "generated_multi_category_8_schema" can include as many categories as necessary in a list. They contain no other text that the allowed strings.
+
+the fields "generated_single_category_100_schema" and "generated_multi_category_100_schema" had similar constraints, except the allowed strings for fiction are stored in the file "fiction_categories_reduced_100.json" and the allowed category strings for non-fiction are stored in the file "nonfiction_categories_reduced_100.json"
+Please evaluate all four of these generated fields in terms of their quality and correctness. Use a score range of 1 to 5 and save all corresponding scores in four new columns respective to the evaluated column.
+
+Please also generate four new columns, "generated_single_category_8_schema_hydrogen", "generated_multi_category_8_schema_hydrogen", "generated_single_category_100_schema_hydrogen", and "generated_single_category_100_schema_hydrogen" with the values you believe to be the correct and best choices, given the information available.
+
+Return the output as a file with the existing data plus the new columns. Respond with only the output file or a confirmation request if more steps need to be taken before producing the output file.

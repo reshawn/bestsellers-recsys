@@ -1,0 +1,15 @@
+the file "hpl_merged_with_category_tags_and_cards" contains various fields for books where each row is a book. The fields include descriptions, titles, category tags according to 8-category and 100-category schemas, etc. 
+
+the file "card_prompt_template" contains a prompt template for producing a new column of objects called "generated_card_info_hydrogen". the prompt template includes the json format of the object as well as attribute descriptions and examples.
+
+in the prompt template, {title} refers to a row's book title, {author} refers to a row's book author, and {info} refers to a row's {document} field which is an aggregation of some fields already present in the csv.
+
+{allowed_pace_tags_str} is equal to : ['slow', 'medium', 'fast']
+
+{allowed_mood_tags_str} is equal to : ['adventurous', 'challenging', 'dark', 'funny', 'hopeful', 'informative', 'inspiring', 'lighthearted', 'mysterious', 'reflective', 'relaxing', 'melancholic', 'tense', 'clever', 'feel-good', 'unsettling', 'analytical', 'passionate', 'immersive', 'practical', 'whimsical', 'thought-provoking'] with explanations of each option included in the prompt template.
+
+the field "generated_card_info" in the csv contains attempts at creating these objects. please create two columns evaluating these attempts. one with a score for the quality/correctness of the objects, from 1 to 5 where 1 is worst and 5 is best. and one with a score for the fairness or accuracy of the confidence scores within the objects given the quality/correctness of the objects, from 1 to 5 where 1 is worst and 5 is best.
+
+then, create one column, "generated_card_info_hydrogen" with the object values you believe to be the correct and best choices, given the information available.
+
+Return the output as a file with the existing data plus the new columns. Respond with only the output file or a confirmation request if more steps need to be taken before producing the output file.

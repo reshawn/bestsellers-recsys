@@ -1,0 +1,421 @@
+{
+    "grounding": {
+        "generic": [
+            {
+                "url": "https://en.wikipedia.org/wiki/Quantum_Supremacy",
+                "title": "Quantum Supremacy",
+                "snippets": [
+                    "# Quantum Supremacy\n## Overview\nThe book concentrates on quantum computing and its uses for various tasks. This is an accessible and engaging account of how quantum computers could radically change the world. Kaku not only explains complex science in simple terms but also paints a broad picture of the technology's implications for economics, medicine, security, artificial intelligence, and even philosophy.",
+                    "## Reception\nScott Aaronson, professor of computer science at the University of Texas at Austin, severely panned Kaku's book on his blog, Shtetl-Optimized. Aaronson wrote, \"beating out a crowded field, this is the worst book about quantum computing, for some definition of the word 'about,' that I’ve ever encountered\", describing the book as a \"kindergarten of lies\".",
+                    "After pointing out several substantial factual errors, Aaronson concluded that \"the bulk of the book is actually about stuff with no direct relation to quantum computing at all—the origin of life, climate change, energy generation, cancer, curing aging, etc.—except with ungrounded speculations tacked onto the end of each chapter about how quantum computers will someday revolutionize all of this.\"",
+                    "*Kirkus Reviews* wrote, \"As always, Kaku’s enthusiasm is contagious, and this latest book is an important guide to a crucial part of the tech future. An informative and highly entertaining read about the computing revolution already underway.\"",
+                    "A reviewer of *Publishers Weekly* commented, \"Despite Kaku’s best efforts, readers will likely be left scratching their heads at the descriptions of how different models of quantum computing work, with one that involves 'ion traps' in which atoms spin upward or downward and another that takes advantage of the polarization of light... Difficult to grasp and carrying a whiff of ungrounded techno-utopianism, this is a rare misfire for Kaku.\""
+                ]
+            },
+            {
+                "url": "https://allenc.com/review-quantum-supremacy/",
+                "title": "Review: Quantum Supremacy • in|retrospect",
+                "snippets": [
+                    "# Review: Quantum Supremacy\n*Quantum Supremacy* is the latest book by Michio Kaku, a theoretical physics professor at CUNY by title, but also a prolific author and media personality. It's a book that introduces quantum computing as an area of active research and technical development. Before Generative AI sucked all the oxygen out of the school, this was one of the most promising technological advancements post smartphones; the hype was and continues to be about what quantum computers can accomplish, well beyond the bounds of modern PCs and even supercomputers.",
+                    "Well, the book explains that quantum computing is about leveraging atoms as units of computation. Not only are atoms one of the smallest divisions of matter we can reasonably control—ignoring subatomic quarks for a second as we can barely observe them—but within the realm of quantum mechanics, atoms exhibit a property called quantum entanglement, where multiple atoms can impact each others' state as a part of a whole system.",
+                    "But back to the book—once Kaku gets satisfied with explaining the theoretical physics behind quantum computing, he spends a lot of the rest of his writing in pure speculation mode. Most of the chapters describe major problems in today's world: genetic modifications, nuclear fusion, weather predictions, etc., and then follow through with how a massive increase in compute, courtesy of quantum computers, could render solutions.",
+                    "*Quantum Supremacy* is a fun read. The accessible prose and metaphors echo those introductory physics books I read in high school, and it serves as a friendly gateway for those who want to dive deeper into the topic. It got a bit too fantastical for me by the end, but the breadth of examples is a reminder that we still don't understand much of how atoms interact: how diseases fundamentally manifest; how we can harness all the potential energy sources around us; how air particles interact to form weather systems."
+                ]
+            },
+            {
+                "url": "https://scottaaronson.blog/?p=7321",
+                "title": "Shtetl-Optimized » Blog Archive » Book Review: “Quantum Supremacy” by Michio Kaku (tl;dr DO NOT BUY)",
+                "snippets": [
+                    "# Shtetl-Optimized\n## Book Review: “Quantum Supremacy” by Michio Kaku (tl;dr DO NOT BUY)\nIn the spirit, perhaps, of the TikTokkers who eat live cockroaches or whatever to satisfy their viewers, I decided to oblige loyal *Shtetl-Optimized* fans by buying *Quantum Supremacy* and reading it. So I can now state with confidence: beating out a crowded field, this is **the worst book about quantum computing,** for some definition of the word “about,” that I’ve ever encountered.",
+                    "1. Quantum simulation speeding up progress in biochemistry, high-temperature superconductivity, and the like is at least *plausible*—though very far from guaranteed, since one has to beat the cleverest classical approaches that can be designed for the same problems (a point that Kaku nowhere grapples with).\n2. The stuff involving optimization, machine learning, and the like is almost entirely wishful thinking."
+                ]
+            },
+            {
+                "url": "https://www.penguinrandomhouse.com/books/697040/quantum-supremacy-by-michio-kaku/",
+                "title": "Quantum Supremacy by Michio Kaku: 9780593467008",
+                "snippets": [
+                    "# Quantum Supremacy\n## By Michio Kaku Read by Feodor Chin\n### Book Description\n***NEW YORK TIMES* BESTSELLER • An exhilarating tour of humanity’s next great technological achievement—quantum computing—which may supercharge artificial intelligence, solve some of humanity’s biggest problems, like global warming, world hunger, and incurable disease, and eventually illuminate the deepest mysteries of science, by the bestselling author of The God Equation. • “Expertly describes and rectifies common misconceptions about quantum computing.”",
+                    "*—Science* “[Kaku’s] lucid prose and thought process make abundant sense of this technological turning point.” *—The New York Times Book Review*** The runaway success of the microchip may finally be reaching its end. As shrinking transistors approach the size of atoms, the phenomenal growth of computational power inevitably collapses. But this change heralds the birth of a revolutionary new type of computer, one that calculates on atoms themselves.",
+                    "Quantum computers promise unprecedented gains in computing power, enabling advancements that could overturn every aspect of our daily lives. While the media has mainly focused on their startling potential to crack any known encryption method, the race is already on to exploit their incredible power to revolutionize industry. Automotive makers, medical researchers, and consulting firms are all betting on quantum computing to design more efficient vehicles, create life-saving new drugs, and streamline businesses.",
+                    "### Praise\n[Kaku’s] lucid prose and thought process make abundant sense of this technological turning point.” **—*The New York Times Book Review*** “Expertly describes and rectifies common misconceptions about quantum computing—a technology regarded by experts as one that is likely to have profound societal implications. . . . Kaku deftly navigates the relevant scientific landscape. . . . Lucid. . . . Kaku excels at developing understandable metaphors for the complexities of quantum mechanics and computing. . . .",
+                    "**—*Science*** “A renowned physicist explains the mind-blowing potential of quantum computing. Translating complicated scientific concepts into language that lay readers can understand is an art."
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/book/show/61965263-quantum-supremacy",
+                "title": "Quantum Supremacy by Michio Kaku",
+                "snippets": [
+                    "# Quantum Supremacy\n## Ratings & Reviews\n### Community Reviews\nKaku dives into our future with genetic medicine which will revolutionize our healthcare. Quantum Supremacy is definitely the best book on quantum computing, its expected integration to AI, and the startling results of this combination. His understanding of these technologies with helpful examples and detail will give every reader a clearer picture of the future.",
+                    "The essence of each of these was that quantum computing would allow us to jettison the need for real-world testing. Modeling could now be done virtually, thus drastically cutting down on the expense and resources required to make breakthroughs.",
+                    "Despite its title, Michio Kaku’s ‘Quantum Supremacy’ is about literally everything except quantum computing.",
+                    "The author glosses over terms potentially confusing to an uninformed reader such as neural networks, quarks, and superconductivity without batting an eye, yet takes the time to explain to you that plasma is in fact the fourth state of matter after solid, liquid, and gas (wow!). It’s entirely inconsistent, not that it really matters, as if you do find yourself understanding a majority of the content, there’s likely not a lot of new information in this book for you.",
+                    "This book gives a fun overview of the history of quantum physics and the major hot topics in science. The only thing it doesn't explain is how quantum computers *actually* work. Sure, it talks about qubits and superposition and quantum entanglement, but it doesn't really give a solid intuition as to how quantum computers make use of these properties. Moreover, a huge chunk of the book is devoted to all the amazing problems quantum computing could solve."
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/book/show/197516593",
+                "title": "Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything by Michio Kaku",
+                "snippets": [
+                    "# Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything\n### Michio Kaku\nNEW YORK TIMES BESTSELLER • An exhilarating tour of humanity's next great technological achievement—quantum computing—which may supercharge artificial intelligence, solve some of humanity's biggest problems, like global warming, world hunger, and incurable disease, and eventually illuminate the deepest mysteries of science, by the bestselling author of The God Equation . • “Expertly describes and rectifies common misconceptions about quantum computing.\" — Science \"[Kaku's] lucid prose and thought process make abundant sense of this technological turning point.”",
+                    "## Ratings & Reviews\n### Community Reviews\nEven better, because ultimately, all things tiny are quantum. Kaku dives into our future with genetic medicine which will revolutionize our healthcare.",
+                    "The book's saving grace is that it is peppered with Kaku's signature storytelling and analogies, but even these feel forced and lack the usual spark.",
+                    "Probably one of the worst science books I ever read (stopped after about 60%). You learn nothing about how quantum computers work. Most of the book just lists challenges that humanity faces, explains them very superficially, and then states that quantum computers will magically maybe, potentially solve them or something.",
+                    "The growth of technology is slowing due to the physical limitations of silicon chips. Quantum computing promises a revolution in computing power.  Michio Kaku is a brilliant and enthusiastic science communicator."
+                ]
+            },
+            {
+                "url": "https://www.kirkusreviews.com/book-reviews/michio-kaku/quantum-supremacy/",
+                "title": "QUANTUM SUPREMACY",
+                "snippets": [
+                    "# QUANTUM SUPREMACY\n### HOW THE QUANTUM COMPUTER REVOLUTION WILL CHANGE EVERYTHING\nby Michio Kaku ‧ RELEASE DATE: May 2, 2023\n\nAn informative and highly entertaining read about the computing revolution already underway.\n\nA renowned physicist explains the mind-blowing potential of quantum computing.",
+                    "As he writes, “quantum computers can tackle problems that digital computers can never solve, even with an infinite amount of time.” The key is that quantum computers utilize atoms arranged in precise patterns to vibrate in unison instead of using chips or transistors. Kaku examines the underlying physics of quantum mechanics, encountering a variety of colorful figures and scientific disputes along the way.",
+                    "# CALYPSO\nFor example, cashiers who say “have a blessed day” make him feel “like you’ve been sprayed against your will with God cologne.” But bad news has sharpened the author’s humor, and this book is defined by a persistent, engaging bafflement over how seriously or unseriously to take life when it’s increasingly filled with Trump and funerals."
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/en/book/show/61965263",
+                "title": "Quantum Supremacy by Michio Kaku",
+                "snippets": [
+                    "An exhilarating tour of humanity's next great technological achievement—quantum computing—…",
+                    "# Quantum Supremacy\n### Michio Kaku\nAn exhilarating tour of humanity's next great technological achievement—quantum computing—which may eventually illuminate the deepest mysteries of science and solve some of humanity's biggest problems, like global warming, world hunger, and incurable disease, by the bestselling author of The God Equation. The runaway success of the microchip processor may be reaching its end. Running up against the physical constraints of smaller and smaller sizes, traditional silicon chips are not likely to prove useful in solving humanity’s greatest challenges, from climate change, to global starvation, to incurable diseases.",
+                    "Told with Kaku’s signature clarity and enthusiasm, Quantum Supremacy is the story of this exciting frontier and the race to claim humanity’s future.",
+                    "## Ratings & Reviews\n### Community Reviews\nIf the reader is a bit suspicious of both the future of computing and AI and how it will affect our lives, Kaku’s effort is heads above the numerous books I’ve read on quantum computing work, separately, and the great potential when working together. Kaku produces great insights and explanations of how they work together. As a physicist, his investigation clears up many of the challenging technical issues that are glossed over by non-scientist authors.",
+                    "Despite its title, Michio Kaku’s ‘Quantum Supremacy’ is about literally everything except quantum computing. If that sounds like a good thing to you, let me assure you - it’s not. The author talks about the basic histories of an absurd number of issues that plague humanity, but refuses to go past the surface level for any of them.",
+                    "Creo que soy demasiado pesimista para creer que ese sería el futuro de todos y no el de un porcentaje pequeño y privilegiado, pero ese es otro tema. **Supremacía cuántica** es la nueva novela del famoso físico teórico Michio Kaku que nos presentó el mundo de los ordenadores cuánticos y todos los usos que tienen, y cómo estos podrían alterar la forma en que vivimos."
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/book/show/204417914-quantum-supremacy",
+                "title": "Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything by Michio Kaku",
+                "snippets": [
+                    "# Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything\n## Ratings & Reviews\n### Community Reviews\nThey are just so misleading about the present state of science. This book isn’t about Quantum Computing very much but instead the effect greater computing power generally will have on technology. He doesn’t discuss how QC works very much or the different theories behind it.",
+                    "It is more a broad survey of technological advances over the last century which really doesn’t provide any new information if you are decently knowledgeable of trends in physics and astronomy over the last 100 years or so. His explanations are pretty lacking and are not very high level or detailed.",
+                    "I have to say the book covers a wide range of options and topics - ranging from how quantum computers “could” help model climate change, the conditions of the Big Bang, nuclear fusion, cancer response etc.",
+                    "Una introducción general para quien no estuviera informado sobre la existencia de estos ordenadores o que no supiera, a rasgos general, en qué consiste la mecánica cuántica.",
+                    "Una imaginativa interesante que resumió bastante bien los puntos que presentó antes de forma más teórica, aunque, tengo que admitir, con la ingenuidad de quien cree que cada logro científico será usado para el bien global y no el de unos pocos."
+                ]
+            },
+            {
+                "url": "https://sobrief.com/books/quantum-supremacy",
+                "title": "Quantum Supremacy",
+                "snippets": [
+                    "# Quantum Supremacy\n## FAQ\n### What's Quantum Supremacy about?\n- **Exploration of Quantum Computing**: *Quantum Supremacy* by Michio Kaku explores the revolutionary potential of quantum computers, which can outperform traditional computers in specific tasks.\n- **Impact on Various Fields**: The book discusses how quantum computing could transform industries such as medicine, energy, and artificial intelligence.\n- **Historical Context and Future Implications**: Kaku provides a historical overview of computing and speculates on the future impact of quantum computing on society and the economy.",
+                    "### Why should I read Quantum Supremacy?\n- **Insightful Perspective**: Michio Kaku offers a unique perspective as a theoretical physicist, making complex topics accessible to a general audience.\n- **Relevance to Current Issues**: The book addresses pressing global challenges, such as climate change and food security, and discusses how quantum computing could provide solutions.\n- **Visionary Ideas**: Kaku presents visionary ideas about the future of humanity and technology, encouraging readers to think critically about the implications of quantum advancements.",
+                    "### What is quantum supremacy as defined in Quantum Supremacy?\n- **Definition of Quantum Supremacy**: Quantum supremacy is the point at which a quantum computer can perform a calculation that is infeasible for any classical computer.\n- **Examples of Achievements**: Google's Sycamore quantum computer solved a problem in 200 seconds that would take the fastest supercomputer 10,000 years.\n- **Implications for the Future**: Kaku discusses the broader implications of achieving quantum supremacy, including potential disruptions in various industries.",
+                    "### How does Quantum Supremacy address the future of quantum computing?\n- **Predictions for Advancement**: Kaku speculates on the rapid advancements in quantum computing technology, suggesting significant breakthroughs are imminent.\n- **Global Competition**: The book discusses the intense competition among nations and corporations to lead in quantum technology.\n- **Ethical Considerations**: Kaku raises questions about the ethical implications of quantum technology, particularly in areas like cryptography and data security.",
+                    "## Review Summary\n**Quantum Supremacy** receives mixed reviews. Some praise Kaku's explanations of quantum computing's potential impacts across various fields, while others criticize the book's repetitive nature and lack of in-depth explanations about quantum computing itself. Positive reviews highlight Kaku's enthusiasm and accessible writing style, while negative reviews point out the book's speculative nature and overreliance on \"may\" and \"might\" statements. Overall, readers found the book informative but often lacking in technical details about quantum computing's inner workings."
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/book/show/63222515-quantum-supremacy",
+                "title": "Quantum Supremacy: How Quantum Computers will Unlock the Mysteries of Science",
+                "snippets": [
+                    "An exhilarating guide to the astonishing future of quantum computing, from the internation…",
+                    "# Quantum Supremacy: How Quantum Computers will Unlock the Mysteries of Science – and Address Humanity’s Biggest Challenges\n### Michio Kaku\nAn exhilarating guide to the astonishing future of quantum computing, from the international bestselling physicist The runaway success of the microchip processor may be nearing its end, with profound implications for our economy, society and way of life, even leaving Silicon Valley as a new Rust Belt, its technology obsolete.",
+                    "Step forward the quantum computer, which harnesses the power and complexity of the atomic realm, and may be useful in solving humanity's greatest challenges from climate change, to global starvation, to incurable diseases.",
+                    "## Ratings & Reviews\n### Community Reviews\nEven better, because ultimately, all things tiny are quantum. Kaku dives into our future with genetic medicine which will revolutionize our healthcare.",
+                    "Even though Kaku takes great pains to simplify and explain, there are sections of the book that may require a second or third reading to fully comprehend. In a lot of ways, this book wasn’t so much about the essentials of quantum computing but the ramifications of the technology. He discusses the potential benefits, such as solving problems beyond the reach of classical computers, as well as the possible drawbacks, like the threat to current encryption methods.",
+                    "One thing I really don’t like is he doesn’t distinguish between well established science and wildly speculative theories.  His explanations are pretty lacking and are not very high level or detailed."
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/book/show/61860342-quantum-supremacy",
+                "title": "Quantum Supremacy by Michio Kaku",
+                "snippets": [
+                    "# Quantum Supremacy\n### Michio Kaku\n*ASIN moved from less recent edition* The runaway success of the microchip may finally be reaching its end. As shrinking transistors approach the size of atoms, the phenomenal growth of computational power inevitably collapses. But this change heralds the birth of a revolutionary new type of computer, one that calculates on atoms themselves. Quantum computers promise unprecedented gains in computing power, enabling advancements that could overturn every aspect of our daily lives.",
+                    "There is no single problem humanity faces that might not be addressed by quantum computers. With his signature clarity and enthusiasm, Dr. Michio Kaku, who has spent his entire professional life working on the quantum theory, tells the thrilling story of this exciting scientific frontier and the race to claim humanity’s future.",
+                    "## Ratings & Reviews\n### Community Reviews\nIt's about **what quantum computers \"might\" be able to do** in the future *if* we can build sophisticated enough ones to solve practical problems that require far too much data for digital computers. **Some of the problems and possible solutions Mr Kaku explores are:** •how to cure Alzheimer's, Parkinson's, and ALS, as well as all the kinds of cancer there are •how to build better batteries that can hold a lot more energy than they currently do •how to create a reliable renewable energy that can supply the entire world with clean, cheap",
+                    "He breaks the problems down to their molecular levels to show how they could be solved with enough computational power.",
+                    "It's like listening to a brilliant lecturer who, for some reason, just isn't able to connect with his audience this time around. If you're willing to grapple with some complex concepts and share in Kaku's enthusiasm for the future of quantum computing, then this book is certainly worth your time. It's a testament to Kaku's skill as a science communicator that he's able to make such a daunting topic accessible to the average reader. Even with its occasional complexities and repetitive last chapters, \"Quantum Supremacy\" is a good read.",
+                    "Cum va schimba totul revoluția computerelor cuantice. Michio Kaku O carte pe care iubitorii de fizică sau știință o să o placă, e descriere a evoluției cuantice în fizică, cuantică ce influențează pozitiv (sau negativ, depinde cum o folosești) viața oamenilor ."
+                ]
+            },
+            {
+                "url": "https://www.amazon.com/Quantum-Supremacy-Computer-Revolution-Everything/dp/0385548362",
+                "title": "Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything: Kaku, Michio: 9780385548366: Amazon.com: Books",
+                "snippets": [
+                    "# Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything\n### Purchase options and add-ons\n—The New York Times Book Review The runaway success of the microchip may finally be reaching its end. As shrinking transistors approach the size of atoms, the phenomenal growth of computational power inevitably collapses. But this change heralds the birth of a revolutionary new type of computer, one that calculates on atoms themselves. Quantum computers promise unprecedented gains in computing power, enabling advancements that could overturn every aspect of our daily lives.",
+                    "## Editorial Reviews\n### Review\nPraise for Michio Kaku's Quantum Supremacy \"Kaku spends much of [Quantum Supremacy] recounting the history of computing, bringing listeners back to the Turing machine and the invention of transistors as crucial foundations.  [Kaku's] lucid prose and thought process make abundant sense of this technological turning point.”",
+                    "—The New York Times Book Review “Expertly describes and rectifies common misconceptions about quantum computing—a technology regarded by experts as one that is likely to have profound societal implications. . . . Kaku deftly navigates the relevant scientific landscape. . . . Lucid. . . . Kaku excels at developing understandable metaphors for the complexities of quantum mechanics and computing. . . . Well written and accessible, offering readers a comprehensive overview of quantum computing, its underlying principles, and its potential.”",
+                    "—Science “A renowned physicist explains the mind-blowing potential of quantum computing. Translating complicated scientific concepts into language that lay readers can understand is an art. Kaku, a professor of physics at the City University of New York, is one of the best practitioners. . . . Kaku examines how quantum computing could profoundly affect biotechnology, medicine, energy, food production, and environmental modelling—virtually every aspect of human activity. . . ."
+                ]
+            },
+            {
+                "url": "https://thequantuminsider.com/2023/06/09/guest-post-michio-kakus-book-quantum-supremacy-neither-supreme-nor-particularly-quantum/",
+                "title": "Guest Post: Michio Kaku’s book “Quantum Supremacy” neither supreme nor particularly quantum",
+                "snippets": [
+                    "# Guest Post: Michio Kaku’s book “Quantum Supremacy” neither supreme nor particularly quantum\nFundamentally, this was a good thing—getting out of the spotlight gives researchers and startups valuable time to focus, rather than spending time fighting misconceptions. Michio Kaku’s new book “Quantum Supremacy,” and the media tour to promote it, recycles multiple talking points long since debunked within the quantum community and introduces new claims that are equally, if not more, specious.",
+                    "It’s practically impossible to overstate the absence of quality found in “Quantum Supremacy.”",
+                    "Scott Aaronson observed, in his review of Quantum Supremacy, the book “[perpetuates] two of the most basic, forehead-banging errors about what quantum computers can do,” by claiming that quantum computers change what can be computed, as well as claiming that a quantum computer “analyzes all possible paths at the same time.”",
+                    "Various other scientific points of contention exist, and Aaronson—as a scientist—is better-equipped to address them. However, the primary problem with Kaku’s book is not scientific, it is rhetorical: Kaku relies on outlandish claims about the impact quantum computing *could* have. These claims alternate between direct quotations and refactorizations of oft-repeated concepts commonly understood to be wrong.",
+                    "For what little there is, the detail provided alternates between overgeneralization and misinformation—Kaku attempts to explain the history of computing starting from the Antikythera mechanism onward, name-dropping scientists throughout the ages along the way, as well as philosophers and poets. In result, the book reads like a manuscript for a television program reminiscent of Carl Sagan’s Cosmos more than an explanation of quantum computing.",
+                    "Even with a generous interpretation of what could be possible with a quantum computer, Kaku indulges in ludicrous claims, such as “Quantum computers may also give us the ability to live forever digitally,” in the chapter on immortality, or using quantum computers to find aliens by way of signals processing."
+                ]
+            },
+            {
+                "url": "https://www.bookey.app/book/quantum-supremacy",
+                "title": "Quantum Supremacy Chapter Summary",
+                "snippets": [
+                    "# Quantum Supremacy Summary\n## Description\nIn \"Quantum Supremacy,\" renowned physicist Michio Kaku takes readers on a captivating journey into the realm of quantum computing, a groundbreaking technological frontier poised to tackle humanity's most pressing challenges. As traditional silicon chips approach their limits, the power of quantum computers emerges as a revolutionary force, promising unprecedented advancements that could reshape our daily lives. From enabling the development of clean nuclear fusion energy to improving healthcare by unraveling complex biological processes, quantum computing offers solutions to global issues like climate change, food shortages, and incurable diseases.",
+                    "With Kaku’s trademark clarity and enthusiasm, this book illuminates the immense potential of quantum technology, revealing a future where no problem is insurmountable.",
+                    "## Quantum Supremacy Summary\n### Chapter 1 \\| 1: End of the Age of Silicon\n| Section | Summary |\n| --- | --- |\n| Introduction to Quantum Supremacy | Breakthroughs in quantum computing from 2019-2020 showed quantum computers can outperform supercomputers, representing a significant technological shift. |\n| Comparative Speed and Power of Quantum Computers | Quantum computers utilize atoms instead of silicon, enabling them to solve complex problems, spurring competition among tech giants to build powerful machines. |\n| Investment and Research in Quantum Technology | Substantial investments from corporates and governments, with initiatives like the National Quantum Initiative Act in the U.S., are aimed at advancing quantum research. |\n| Challenges in Quantum Computing Development | Key challenges include maintaining coherence of quantum states, as current quantum computers require highly controlled conditions. |\n| Potential Applications of Quantum Computers | Applications include data analysis, complex simulations, improvements in chemical and biological processes, and advancements in medicine. |\n| Implications for Society and Economy | Quantum computing may disrupt current cybersecurity and economic systems by potentially breaking encryption standards, prompting governmental preparedness. |\n| End of Moore’s Law and the Shift to a Quantum Age | As silicon technology reaches limitations, Moore's Law may end, leading to a transformative shift toward quantum computing. |\n| Conclusion: A New Era on the Horizon | The rise of quantum technology heralds a new era with significant implications for various sectors, highlighting the potential to solve previously insurmountable problems. |"
+                ]
+            },
+            {
+                "url": "https://canecto.com/review-of-quantum-supremacy-how-the-quantum-computer-revolution-will-change-everything-by-michio-kaku/",
+                "title": "Review of Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything by Michio Kaku - Canecto",
+                "snippets": [
+                    "# Review of Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything by Michio Kaku\n## At a Glance\nQuantum Supremacy\n\nHow the Quantum Computer Revolution Will Change Everything by Michio Kaku is a forward-looking science-and-technology nonfiction book centered on the coming era of Quantum Computing. Set across our near-future global landscape rather than a single city or lab, it follows how quantum processors in research institutions, corporations, and governments race toward “quantum supremacy,” the point where quantum machines outperform classical computers.",
+                    "Kaku clearly explains how qubits, superposition, and entanglement function as the core mechanism behind this shift, and ties those concepts directly to Technological Advancement, Economic Impact, and Ethical Considerations. The reading experience is clearly shaped by an engaging narrative voice that often treats emerging technologies almost like characters in an unfolding drama about power, risk, and opportunity in a world whose digital foundations are about to be rewritten by quantum hardware and algorithms.",
+                    "## Comparative Context\nThe core mechanism in Quantum Supremacy is the technical and social system built around Quantum Computing, especially the global race to achieve and exploit quantum supremacy. As world rules, qubits, superposition, and entanglement define what is physically possible in this new computing paradigm, while quantum algorithms determine which problems these machines can crack.",
+                    "## Interpretive Commentary\nThe pacing in Quantum Supremacy is notably moderate: chapters build one upon another, alternating between explaining core ideas and sketching future scenarios rather than rushing from breakthrough to breakthrough. Cognitive load is also notably moderate, as Michio Kaku uses analogies and clear language to unpack Quantum Computing, yet still expects readers to track concepts like superposition, entanglement, and algorithmic complexity across multiple contexts.",
+                    "## Reader Fit\nIt leans into an engaging, almost dramatic tone rather than a purely instructional style, making the race toward quantum supremacy feel like a lived, global story instead of a niche engineering milestone. That blend of accessible explanation, moderate complexity, and high emotional intensity gives it a distinct profile among future-oriented technology narratives."
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/book/show/61860342",
+                "title": "Quantum Supremacy by Michio Kaku",
+                "snippets": [
+                    "# Quantum Supremacy\n## Ratings & Reviews\n### Community Reviews\nThis book was a complete disappointment. Kaku used the phrase \"quantum computing\" to excess without ever connecting with what the device really is or how they work. He constantly extolled the virtues of QC with no evidence or explanation of HOW those virtues might come to be. I was was shocked when I turned a page to find that the book had ended. This was the most bla, bla, bla science book that I have read...and in the end felt cheated.",
+                    "The growth of technology is slowing due to the physical limitations of silicon chips. Quantum computing promises a revolution in computing power. In the not-so-distant future, it could change our daily lives in unimaginable ways, and solve major challenges like climate change, the global food crisis, and deadly diseases. Michio Kaku is a brilliant and enthusiastic science communicator. In an easy-to-read style, this book paints an exciting and optimistic view of what the future could hold.",
+                    "This book does an excellent job of explaining the basics of Quantum Mechanics in laymen's terms. The second half of the book, which shows how quantum computers could be applied to major problems (medicine etc) is a bit repetitive."
+                ]
+            },
+            {
+                "url": "https://mitpressbookstore.mit.edu/book/9780593744239",
+                "title": "Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything",
+                "snippets": [
+                    "# Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything\n## Description\n***NEW YORK TIMES* BESTSELLER • An exhilarating tour of humanity's next great technological achievement—quantum computing—which may supercharge artificial intelligence, solve some of humanity's biggest problems, like global warming, world hunger, and incurable disease, and eventually illuminate the deepest mysteries of science, by the bestselling author of The God Equation. • “Expertly describes and rectifies common misconceptions about quantum computing.\" *—Science* \"[Kaku's] lucid prose and thought process make abundant sense of this technological turning point.”",
+                    "*—The New York Times Book Review*** The runaway success of the microchip may finally be reaching its end. As shrinking transistors approach the size of atoms, the phenomenal growth of computational power inevitably collapses. But this change heralds the birth of a revolutionary new type of computer, one that calculates on atoms themselves. Quantum computers promise unprecedented gains in computing power, enabling advancements that could overturn every aspect of our daily lives.",
+                    "## About the Author\n### Praise for Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything\n**Praise for Michio Kaku's *Quantum Supremacy*** \"Kaku spends much of [*Quantum Supremacy*] recounting the history of computing, bringing listeners back to the Turing machine and the invention of transistors as crucial foundations. That mind-blowing future is the focus. . . .",
+                    "Kaku excels at developing understandable metaphors for the complexities of quantum mechanics and computing.  Well written and accessible, offering readers a comprehensive overview of quantum computing, its underlying principles, and its potential.” **—*Science*** “A renowned physicist explains the mind-blowing potential of quantum computing. Translating complicated scientific concepts into language that lay readers can understand is an art.",
+                    "Kaku examines how quantum computing could profoundly affect biotechnology, medicine, energy, food production, and environmental modelling—virtually every aspect of human activity."
+                ]
+            },
+            {
+                "url": "https://johnwalterswriter.com/2025/04/19/book-review-quantum-supremacy-how-the-quantum-computer-revolution-will-change-everything-by-michio-kaku/",
+                "title": "Book Review: Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything by Michio Kaku",
+                "snippets": [
+                    "## Book Review: Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything by Michio Kaku\nThe book’s focus is the quantum computer and how it could possibly help solve some of the most pressing problems facing humankind, but the uncertainty factor is even more pronounced than in *The God Equation*.",
+                    "It is intriguing, for instance, that while he is giving a brief history of the basics of quantum physics he explains the background behind the concept of parallel universes and how they relate to the entanglement of particles that makes quantum computers possible. The ultimate takeaway, however, is that although intensive research is going on by governments and high-powered tech companies, quantum computers, which Kaku feels will eventually render digital computers obsolete, are still in the early stages of their growth.",
+                    "To accomplish this, Kaku delves in detail into the overwhelming difficulties facing researchers attempting, for instance, to create fertilizers capable of growing a sufficient amount of crops to feed the growing human population; find cures for baffling diseases such as cancer, AIDS, Covid-19, sickle cell anemia, cystic fibrosis, Alzheimer’s, Parkinson’s, ALS, and others; arrest and even reverse aging itself, leading to a drastic lengthening of the human lifespan and maybe even immortality; mitigate global",
+                    "Unfortunately, Kaku offers no possible solutions to any of them. After elaborate explanations about the present state of research, his only conclusion in each case is that quantum computers might be able to help solve this. His rationale is that the ability of quantum computers to calculate at presently-impossible speeds will make the tedious process of laboratory research redundant.",
+                    "At its heart, then, this book is mainly speculative."
+                ]
+            },
+            {
+                "url": "https://innovationvista.com/book-review/quantum-supremacy/",
+                "title": "Quantum Supremacy · Book Review · Innovation Vista",
+                "snippets": [
+                    "# Quantum Supremacy · Book Review\n“Quantum Supremacy,” authored by the renowned theoretical physicist Michio Kaku, is a captivating voyage into the realm of quantum mechanics and its potential to revolutionize the future of technology. In this 600-page tome, Kaku delves into the complex world of quantum physics, offering readers an accessible yet profound exploration of the promises and perils of the quantum era.",
+                    "Kaku’s book begins with a lucid and engaging introduction to the principles of quantum mechanics, ensuring that even those with limited prior knowledge of the subject can embark on this journey. He masterfully navigates through concepts like superposition, entanglement, and quantum computing, making them comprehensible without oversimplifying the intricacies of the field. This approach sets the stage for readers to grasp the significance of quantum supremacy—the point at which quantum computers outperform classical computers.",
+                    "One of the book’s standout features is its emphasis on the historical development of quantum theory. Kaku deftly traces the evolution of quantum physics from its inception in the early 20th century, highlighting the contributions of luminaries like Niels Bohr, Albert Einstein, and Richard Feynman.",
+                    "“Quantum Supremacy” excels in conveying the excitement and promise of quantum computing. Kaku paints a vivid picture of the transformative potential of quantum computers, from revolutionizing cryptography to accelerating drug discovery. He showcases real-world applications and research breakthroughs, making it abundantly clear that quantum supremacy is not a mere theoretical concept but a tangible and imminent reality.",
+                    "In conclusion, “Quantum Supremacy” is a captivating and insightful journey into the quantum realm by one of the foremost scientific communicators of our time. Michio Kaku’s passion for the subject matter is palpable, and his ability to distill complex concepts into digestible narratives is commendable. While the book may occasionally veer into the speculative, it succeeds in conveying the transformative potential of quantum computing and its profound implications for the future.",
+                    "For readers with a genuine curiosity about the quantum world and its burgeoning applications, “Quantum Supremacy” is a compelling and illuminating read. It bridges the gap between theoretical physics and practical technology, offering a tantalizing glimpse into a future where quantum supremacy reshapes the landscape of computing and scientific discovery. In a world increasingly shaped by the power of quantum mechanics, Kaku’s book serves as an indispensable guide, inviting readers to contemplate the quantum frontier with both awe and anticipation."
+                ]
+            }
+        ],
+        "map": []
+    },
+    "sources": {
+        "https://en.wikipedia.org/wiki/Quantum_Supremacy": {
+            "title": "Quantum Supremacy",
+            "hostname": "en.wikipedia.org",
+            "age": [
+                "Monday, July 20, 2026",
+                "2026-07-20",
+                "117 days ago",
+                "2026-07-20T16:10:27Z"
+            ],
+            "snippet": "**The book concentrates on quantum computing and its uses for various tasks**. This is an accessible and engaging account of how quantum computers could radically change the world. … Reviews from non-specialists were mixed to positive."
+        },
+        "https://allenc.com/review-quantum-supremacy/": {
+            "title": "Review: Quantum Supremacy • in|retrospect",
+            "hostname": "allenc.com",
+            "age": [
+                "Monday, April 06, 2026",
+                "2026-04-06",
+                "222 days ago",
+                "2026-04-06T23:46:49Z"
+            ],
+            "snippet": "Quantum Supremacy is the latest book by Michio Kaku, a theoretical physics professor at CUNY by title, but also a prolific author and media personality."
+        },
+        "https://scottaaronson.blog/?p=7321": {
+            "title": "Shtetl-Optimized » Blog Archive » Book Review: “Quantum Supremacy” by Michio Kaku (tl;dr DO NOT BUY)",
+            "hostname": "scottaaronson.blog",
+            "age": [
+                "Friday, June 09, 2023",
+                "2023-06-09",
+                "1255 days ago",
+                "2023-06-09T08:31:54Z"
+            ],
+            "snippet": "So I can now state with confidence: beating out a crowded field, this is the **worst book about quantum computing**, for some definition of the word “about,” that I’ve ever encountered."
+        },
+        "https://www.penguinrandomhouse.com/books/697040/quantum-supremacy-by-michio-kaku/": {
+            "title": "Quantum Supremacy by Michio Kaku: 9780593467008",
+            "hostname": "www.penguinrandomhouse.com",
+            "age": [],
+            "snippet": "…global warming, world hunger, and incurable disease, and eventually illuminate the deepest mysteries of science, by the bestselling author of The God Equation. • **“Expertly describes and rectifies common misconceptions about quantum computing.”**"
+        },
+        "https://www.goodreads.com/book/show/61965263-quantum-supremacy": {
+            "title": "Quantum Supremacy by Michio Kaku",
+            "hostname": "www.goodreads.com",
+            "age": [
+                "Tuesday, May 02, 2023",
+                "2023-05-02",
+                "1293 days ago",
+                "2023-05-02T00:00:00Z"
+            ],
+            "snippet": "Kaku dives into our future with genetic medicine which will revolutionize our healthcare. Quantum Supremacy is definitely the best book on quantum computing, its expected integration to AI, and the startling results of this combination."
+        },
+        "https://www.goodreads.com/book/show/197516593": {
+            "title": "Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything by Michio Kaku",
+            "hostname": "www.goodreads.com",
+            "age": [
+                "Tuesday, May 02, 2023",
+                "2023-05-02",
+                "1293 days ago",
+                "2023-05-02T00:00:00Z"
+            ],
+            "snippet": "Kaku dives into our future with genetic medicine which will revolutionize our healthcare. Quantum Supremacy is definitely the best book on quantum computing, its expected integration to AI, and the startling results of this combination."
+        },
+        "https://www.kirkusreviews.com/book-reviews/michio-kaku/quantum-supremacy/": {
+            "title": "QUANTUM SUPREMACY",
+            "hostname": "www.kirkusreviews.com",
+            "age": [
+                "Tuesday, May 02, 2023",
+                "2023-05-02",
+                "1293 days ago",
+                "2023-05-02T00:00:00Z"
+            ],
+            "snippet": "An informative and highly entertaining read about the computing revolution already underway. … A renowned physicist explains the mind-blowing potential of quantum computing. … Despite the gloom, however, frivolity still abides in the Sedaris clan."
+        },
+        "https://www.goodreads.com/en/book/show/61965263": {
+            "title": "Quantum Supremacy by Michio Kaku",
+            "hostname": "www.goodreads.com",
+            "age": [
+                "Tuesday, May 02, 2023",
+                "2023-05-02",
+                "1293 days ago",
+                "2023-05-02T00:00:00Z"
+            ],
+            "snippet": "Despite its title, Michio Kaku’s ‘Quantum Supremacy’ is about literally everything except quantum computing. If that sounds like a good thing to you, let me assure you - it’s not."
+        },
+        "https://www.goodreads.com/book/show/204417914-quantum-supremacy": {
+            "title": "Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything by Michio Kaku",
+            "hostname": "www.goodreads.com",
+            "age": [],
+            "snippet": "This book does an excellent job of explaining the basics of Quantum Mechanics in laymen's terms. The second half of the book, which shows how quantum computers could be applied to major problems (medicine etc) is a bit repetitive."
+        },
+        "https://sobrief.com/books/quantum-supremacy": {
+            "title": "Quantum Supremacy",
+            "hostname": "sobrief.com",
+            "age": [
+                "Saturday, January 25, 2025",
+                "2025-01-25",
+                "659 days ago",
+                "2025-01-25T04:46:23Z"
+            ],
+            "snippet": "Quantum Supremacy receives mixed reviews. Some praise Kaku's explanations of quantum computing's potential impacts across various fields, while others criticize the book's repetitive nature and lack of in-depth explanations about quantum computing…"
+        },
+        "https://www.goodreads.com/book/show/63222515-quantum-supremacy": {
+            "title": "Quantum Supremacy: How Quantum Computers will Unlock the Mysteries of Science",
+            "hostname": "www.goodreads.com",
+            "age": [
+                "Tuesday, May 02, 2023",
+                "2023-05-02",
+                "1293 days ago",
+                "2023-05-02T00:00:00Z"
+            ],
+            "snippet": "An exhilarating guide to the astonishing future of quantum computing, from the international bestselling physicist The runaway success of the microchip processor may be nearing its end, with profound implications for our economy, society and way…"
+        },
+        "https://www.goodreads.com/book/show/61860342-quantum-supremacy": {
+            "title": "Quantum Supremacy by Michio Kaku",
+            "hostname": "www.goodreads.com",
+            "age": [],
+            "snippet": "If you're willing to grapple with some complex concepts and share in Kaku's enthusiasm for the future of quantum computing, then this book is certainly worth your time. … Supremația cuantică. Cum va schimba totul revoluția computerelor cuantice."
+        },
+        "https://www.amazon.com/Quantum-Supremacy-Computer-Revolution-Everything/dp/0385548362": {
+            "title": "Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything: Kaku, Michio: 9780385548366: Amazon.com: Books",
+            "hostname": "www.amazon.com",
+            "age": [
+                "Tuesday, May 02, 2023",
+                "2023-05-02",
+                "1293 days ago",
+                "2023-05-02T00:00:00Z"
+            ],
+            "snippet": "Praise for Michio Kaku's Quantum Supremacy \"Kaku spends much of [Quantum Supremacy] recounting the history of computing, bringing listeners back to the Turing machine and the invention of transistors as crucial foundations."
+        },
+        "https://thequantuminsider.com/2023/06/09/guest-post-michio-kakus-book-quantum-supremacy-neither-supreme-nor-particularly-quantum/": {
+            "title": "Guest Post: Michio Kaku’s book “Quantum Supremacy” neither supreme nor particularly quantum",
+            "hostname": "thequantuminsider.com",
+            "age": [
+                "Saturday, April 20, 2024",
+                "2024-04-20",
+                "938 days ago",
+                "2024-04-20T21:50:45Z"
+            ],
+            "snippet": "For what little there is, the detail provided alternates between overgeneralization and misinformation—Kaku attempts to explain the history of computing starting from the Antikythera mechanism onward, name-dropping scientists throughout the ages…"
+        },
+        "https://www.bookey.app/book/quantum-supremacy": {
+            "title": "Quantum Supremacy Chapter Summary",
+            "hostname": "www.bookey.app",
+            "age": [
+                "Thursday, June 27, 2024",
+                "2024-06-27",
+                "871 days ago",
+                "2024-06-27T00:00:00Z"
+            ],
+            "snippet": "In \"Quantum Supremacy,\" renowned physicist Michio Kaku **takes readers on a captivating journey into the realm of quantum computing**, a groundbreaking technological frontier poised to tackle humanity's most pressing challenges."
+        },
+        "https://canecto.com/review-of-quantum-supremacy-how-the-quantum-computer-revolution-will-change-everything-by-michio-kaku/": {
+            "title": "Review of Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything by Michio Kaku - Canecto",
+            "hostname": "canecto.com",
+            "age": [
+                "Thursday, May 14, 2026",
+                "2026-05-14",
+                "184 days ago",
+                "2026-05-14T16:43:16Z"
+            ],
+            "snippet": "How the Quantum Computer Revolution Will Change Everything by Michio Kaku is a forward-looking science-and-technology nonfiction book centered on the coming era of Quantum Computing."
+        },
+        "https://www.goodreads.com/book/show/61860342": {
+            "title": "Quantum Supremacy by Michio Kaku",
+            "hostname": "www.goodreads.com",
+            "age": [],
+            "snippet": "This book does an excellent job of explaining the basics of Quantum Mechanics in laymen's terms. The second half of the book, which shows how quantum computers could be applied to major problems (medicine etc) is a bit repetitive."
+        },
+        "https://mitpressbookstore.mit.edu/book/9780593744239": {
+            "title": "Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything",
+            "hostname": "mitpressbookstore.mit.edu",
+            "age": [
+                "Tuesday, May 23, 2023",
+                "2023-05-23",
+                "1272 days ago",
+                "2023-05-23T00:00:00Z"
+            ],
+            "snippet": "Kaku excels at developing understandable metaphors for the complexities of quantum mechanics and computing. … Well written and accessible, offering readers a comprehensive overview of quantum computing, its underlying principles, and its potential.”"
+        },
+        "https://johnwalterswriter.com/2025/04/19/book-review-quantum-supremacy-how-the-quantum-computer-revolution-will-change-everything-by-michio-kaku/": {
+            "title": "Book Review: Quantum Supremacy: How the Quantum Computer Revolution Will Change Everything by Michio Kaku",
+            "hostname": "johnwalterswriter.com",
+            "age": [
+                "Saturday, April 19, 2025",
+                "2025-04-19",
+                "574 days ago",
+                "2025-04-19T14:28:08Z"
+            ],
+            "snippet": "The book’s focus is the quantum computer and how it could possibly help solve some of the most pressing problems facing humankind, but the uncertainty factor is even more pronounced than in The God Equation."
+        },
+        "https://innovationvista.com/book-review/quantum-supremacy/": {
+            "title": "Quantum Supremacy · Book Review · Innovation Vista",
+            "hostname": "innovationvista.com",
+            "age": [],
+            "snippet": "One of the book’s standout features is its **emphasis on the historical development of quantum theory**. … Kaku paints a vivid picture of the transformative potential of quantum computers, from revolutionizing cryptography to accelerating drug discovery."
+        }
+    },
+    "additional_vars": {
+        "label": "7557__quantum-supremacy__Michio-Kaku"
+    }
+}

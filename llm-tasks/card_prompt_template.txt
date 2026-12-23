@@ -1,0 +1,78 @@
+user:
+
+Given the following title and book information, please fill out the fields described below.
+Respond using this exact JSON format:
+
+{
+  "mood_tags": [
+    {
+      "tag": "<ALLOWED_MOOD_TAG>",
+      "confidence": 0.0
+    }
+  ],
+  "perceived_pace": "<slow | medium | fast>",
+  "plot_pace": "<slow | medium | fast>",
+  "valence": 0.0,
+  "arousal": 0.0,
+  "writing_style": "<Single sentence describing the book or author's most distinguishable writing style attribute.>",
+  "author_experience": "<Single sentence describing the author's experience at the time of publication.>",
+  "field_confidence": {
+    "mood_tags": 0.0,
+    "perceived_pace": 0.0,
+    "plot_pace": 0.0,
+    "valence": 0.0,
+    "arousal": 0.0,
+    "writing_style": 0.0,
+    "author_experience": 0.0
+  }
+}
+
+Respond with a single raw JSON object and no markdown formatting, no commentary, no explanation, and no extra text.
+Allowed tags, field constraints, and descriptions of each field are as follows:
+
+
+1. mood_tags (array of objects):
+   - Select 0 or more distinct mood tags that characterize the book's overall mood, tone, atmosphere, and expected reader feeling. Mood descriptions are as follows: [('adventurous':'focused on adventure, journey, exploration'), ('challenging':'higher effort to read, dense writing, sentences require more thought to understand'), ('dark':'grim, gothic, immoral'), ('funny':'humorous, comedic'), ('hopeful':'can create care to the point of wishing for a certain outcome'), ('informative':'educational, instructive, brings clarity to complexity'), ('inspiring':'can move the reader to action'), ('lighthearted':'casual and calm'), ('mysterious':'puzzle-like, unravelling answers to questions, investigative'), ('reflective':'retrospective, thinking of emotions and choices or abstract concepts'), ('relaxing':'soothing, peaceful'), ('melancholic':'sad, unfortunate, can be tragic'), ('tense':'suspense, heated, deadlocked'), ('clever':'unexpected twists, intelligently designed'), ('feel-good':'happy, uplifting'), ('unsettling':'scary, unnerving, uncomfortable'), ('analytical':'step by step planning, strategical, considerate of many possibilities'), ('passionate':'flowery, excitement, deep care'), ('immersive':'vivid, detailed, empathetic perspectives'), ('practical':'useful, good to know, helpful in common scenarios'), ('whimsical':'witty, playful, colorful'), ('thought-provoking':'topical, empathy-increasing, conversation-starting')]
+   - Each object must contain:
+     - "tag": Must be one of the exact strings from:
+       [${allowed_mood_tags_str}]
+     - "confidence": Float from 0.0 to 1.0 indicating confidence that this specific tag applies.
+
+2. perceived_pace (string):
+   - How quickly the book feels to read based on prose density, sentence structure, cognitive load, and character reflection.
+   - Allowed values: [${allowed_pace_tags_str}]
+
+3. plot_pace (string):
+   - How quickly external events, turning points, or structural developments progress.
+   - Allowed values: [${allowed_pace_tags_str}]
+
+4. valence (float):
+   - Overall emotional pleasantness of the book on a continuous scale from -1.0 (negative: bleak, distressing, unpleasant) to 1.0 (positive: uplifting, pleasant, joyful), with 0.0 as neutral.
+
+5. arousal (float):
+   - Overall emotional activation or intensity on a continuous scale from -1.0 (low-intensity: calm, subdued, low-energy) to 1.0 (high-intensity: high-energy, urgent, intense), with 0.0 as neutral.
+
+6. writing_style (string):
+   - Exactly one complete sentence describing the book's or author's most distinguishable writing style attribute (for example, vivid prose, poetic way with words, wit, plot twists, character types).
+
+7. author_experience (string):
+   - Exactly one complete sentence describing the author's background at the time of the book's publication (for example, number of prior books published or years of domain experience outside of writing).
+
+8. field_confidence (object):
+   - Confidence score from 0.0 to 1.0 for each top-level field based on the available evidence and prior knowledge if applicable:
+     - "mood_tags": Float (0.0 to 1.0)
+     - "perceived_pace": Float (0.0 to 1.0)
+     - "plot_pace": Float (0.0 to 1.0)
+     - "valence": Float (0.0 to 1.0)
+     - "arousal": Float (0.0 to 1.0)
+     - "writing_style": Float (0.0 to 1.0)
+     - "author_experience": Float (0.0 to 1.0)
+
+
+The information about the book this task should be done for is as follows:
+
+Title: ${title}
+Author: ${author}
+Book Information: ${info}
+
+assistant:

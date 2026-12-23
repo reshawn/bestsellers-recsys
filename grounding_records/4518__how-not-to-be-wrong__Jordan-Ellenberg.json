@@ -1,0 +1,434 @@
+{
+    "grounding": {
+        "generic": [
+            {
+                "url": "https://en.wikipedia.org/wiki/How_Not_to_Be_Wrong",
+                "title": "How Not to Be Wrong",
+                "snippets": [
+                    "# How Not to Be Wrong\n***How Not to Be Wrong: The Power of Mathematical Thinking***, written by Jordan Ellenberg, is a *New York Times Bestselling* book that connects various economic and societal philosophies with basic mathematics and statistical principles.",
+                    "## Summary\n*How Not to Be Wrong* explains the mathematics behind some of simplest day-to-day thinking. It then goes into more complex decisions people make. For example, Ellenberg explains many misconceptions about lotteries and whether or not they can be mathematically beaten.\n\nEllenberg uses mathematics to examine real-world issues ranging from the loving of straight lines in the reporting of obesity to the game theory of missing flights, from the relevance to digestion of regression to the mean to the counter-intuitive Berkson's paradox.",
+                    "## Reception\n*The Washington Post* reported that the book is \"brilliantly engaging... part of the sheer intellectual joy of the book is watching the author leap nimbly from topic to topic, comparing slime molds to the Bush–Gore Florida vote, criminology to Beethoven's Ninth Symphony. The final effect is of one enormous mosaic unified by mathematics.\"",
+                    "*The Wall Street Journal* said, \"Mr. Ellenberg writes, a kind of 'X-ray specs that reveal hidden structures underneath the messy and chaotic surface of the world.\" *The Guardian* wrote, \"Ellenberg's prose is a delight – informal and robust, irreverent yet serious.\"\n\nBusiness Insider said it's \"A collection of fascinating examples of math and its surprising applications...*How Not To Be Wrong* is full of interesting and weird mathematical tools and observations\".",
+                    "Publishers Weekly writes \"Wry, accessible, and entertaining... Ellenberg finds the common-sense math at work in the every day world, and his vivid examples and clear descriptions show how 'math is woven into the way we reason'\".\n\nTimes Higher Education notes \"*How Not To Be Wrong* is beautifully written, holding the reader's attention throughout with well-chosen material, illuminating exposition, wit, and helpful examples...Ellenberg shares Gardner's remarkable ability to write clearly and entertainingly, bringing in deep mathematical ideas without the reader registering their difficulty\".",
+                    "Salon describes the book as \"A poet-mathematician offers an empowering and entertaining primer for the age of Big Data...A rewarding popular math book for just about anyone\"."
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/book/show/18693884-how-not-to-be-wrong",
+                "title": "How Not to Be Wrong: The Power of Mathematical Thinking by Jordan Ellenberg",
+                "snippets": [
+                    "# How Not to Be Wrong: The Power of Mathematical Thinking\n### Jordan Ellenberg\n**The *Freakonomics* of math**—**a math-world superstar unveils the hidden beauty and logic of the world and puts its power in our hands** The math we learn in school can seem like a dull set of rules, laid down by the ancients and not to be questioned. In *How Not to Be Wrong*, Jordan Ellenberg shows us how terribly limiting this view is: Math isn’t confined to abstract incidents that never occur in real life, but rather touches everything we do—the whole world is shot through with it.",
+                    "*How Not to Be Wrong* presents the surprising revelations behind all of these questions and many more, using the mathematician’s method of analyzing life and exposing the hard-won insights of the academic community to the layman—minus the jargon.",
+                    "## Ratings & Reviews\n### Community Reviews\nThis book was an excellent guide to the many ways in which our intuitions and poorly understood statistical training can lead us astray. One of the areas that it covers is regression to the mean, a concept which pretty much everyone needs to be aware of, since a better awareness of its ubiquity would prevent a lot of errors.",
+                    "Enjoyable, entry-level book, particularly recommended to any lover of applied maths who did not get prior significant exposure to the main concepts of statistics and probability calculus. The author writes in a very engaging and conversational manner, and his enthusiasm for maths is quite contagious; I like how he manages to compellingly convey the message that math is a creative process, not a sterile, procedural slog.",
+                    "Um ótimo livro sobre como pensamento matemático é importante e onde ele muitas vezes falha. Um \"O Homem que calculava\", mas com exemplos do mundo real (e muita explicação didática também). Tem alguns exemplos comuns de outros livros, como a relação entre cigarro e câncer (para discutir causa e efeito), retorno à média e afins. Que ficam um pouco batidos para quem já leu outros livros do tema, mas são uma ótima introdução ao assunto.",
+                    "He’s clearly quite brilliant and the writing itself is above average for the genre but that doesn’t make up for the lack of focus and poor structure of the book 2/10",
+                    "Overall, this book is an amazing package for both popular and ardent math-lovers or at least for math-enthusiasts! His narratives are so informal, delightful, yet serious!"
+                ]
+            },
+            {
+                "url": "https://forcesofhabit.com/how-not-to-be-wrong/",
+                "title": "Book Summary: How Not to Be Wrong by Jordan Ellenberg",
+                "snippets": [
+                    "# How Not to Be Wrong: The Power of Mathematical Thinking by Jordan Ellenberg\n## The Essence\nBeing wrong a lot less of the time means understanding that mathematics holds the secrets of navigating a world ruled by probabilities.",
+                    "How not to be wrong takes what math has learned about the world, and makes it palatable enough to avoid being mathematical bested by our lives (or at least understand when we are)."
+                ]
+            },
+            {
+                "url": "https://askeladdencapital.com/jordan-ellenbergs-how-not-to-be-wrong-the-power-of-mathematical-thinking-book-review-notes-analysis/",
+                "title": "Jordan Ellenberg's \"How Not To Be Wrong: The Power of Mathematical Thinking\" - Book Review, Notes + Analysis - Askeladden Capital",
+                "snippets": [
+                    "**Blurb/Description:** Novelist and mathematician Jordan Ellenberg combines his love for math and flair for snappy writing into an engaging, accessible book providing an overview of a number of important mathematical concepts for a lay audience.",
+                    "Ellenberg establishes right up front that his goal is to talk about practical math, and with occasional exceptions on uninteresting/impractical/abstract topics like twin primes, set paradoxes, and Pascal’s Wager, he mostly sticks to that goal, providing great discussion of a number of mental models like **sample size**, **correlation vs. causation**, **contrast bias**, and so on.  Ellenberg provides a lot of nuance on a number of important concepts.",
+                    "The book lives up to its title and, relative to my broad reading, is the best book I’ve seen summing up major mathematical concepts for a lay audience.",
+                    "**Highlights:** In addition to the solid content, Ellenberg is a great science/math writer, one of the most engaging this side of Jonathan Waldman – this book is even more well-written than Nate Silver’s *The Signal and the Noise* (SigN review + notes – which I still prefer anyway).  Ellenberg is almost Richard Thaler-like in his witty irreverence.  The footnotes are fantastic.",
+                    "### More Detailed Notes + Analysis (SPOILERS BELOW):\n**Pages 15 – 17:** Ellenberg creates a four-quadrant Matrix that is sort of directionally like the Covey quadrant, except for math.  He lays out his thesis for the book: to stick to *“simple and profound”* mathematical ideas that *“can be engaged with directly and profitably*.”  He mostly sticks to this, although as stated, some stuff (like the sets and number theory stuff) have no business being included.",
+                    "Ellenberg provides a nice matrix showing true positives, false positives, true negatives, and false negatives.  The significance test does what it’s supposed to do, but that doesn’ tnecessarily tell you anything useful. He provides a great, memorable example of the peril of small sample sizes (do ovulating women prefer Romney or Obama?) on page 149, as well as a genomic example for complex polygenic traits on page 150.",
+                    "**Pages 178 – 180:** Here, Ellenberg discusses Bayesian reasoning, in somewhat more qualitative a way than Nate Silver in *The Signal and the Noise*.  Addressing readers’ concerns about whether or not it’s appropriate to apply prior beliefs to evaluating new evidence, he notes the **be a filter, not a sponge** model implicitly."
+                ]
+            },
+            {
+                "url": "https://www.getstoryshots.com/books/how-not-to-be-wrong-summary/",
+                "title": "How Not to Be Wrong Summary & Review",
+                "snippets": [
+                    "# How Not to Be Wrong Summary & Review \\| Jordan Ellenberg\n## Introduction\n*How Not to Be Wrong* by Jordan Ellenberg discusses ways we can make life simpler by thinking mathematically.\n\nThe book dives into the world of mathematics and explores its applications in everyday life. By looking at simple and complex decisions, Ellenberg reveals our mistaken beliefs that lead to common errors in our thinking.",
+                    "## About Jordan Ellenberg\n*How Not to Be Wrong* is a popular book that explores the ways mathematical thinking can help us understand and solve everyday problems.",
+                    "## StoryShot #2: Understand That Math Is Part of Everything You Do\nAt least theoretically. If math and its fixed rules are at the heart of everything we do, then following the rules of math should always lead to the correct outcome.",
+                    "## StoryShot #8: Anything Can Be Proven from a Contradiction\nThere is, of course, a degree of math behind this concept, which Ellenberg goes into in some detail. But the takeaway is that being wrong has value because it has the power to lead us to a new conclusion.",
+                    "## Final Summary and Review\n*How Not to Be Wrong* examines how mathematical thinking affects our lives. It is ideal for anyone interested in math, problem-solving, or critical thinking. By using non-linear thinking and the rules of mathematics, you can increase your chances of being right more often than wrong. You can do this by making problems simpler, forming conclusions based on logic, and applying basic math skills to everyday life."
+                ]
+            },
+            {
+                "url": "https://www.bookbrowse.com/bb_briefs/detail/index.cfm/ezine_preview_number/9639/how-not-to-be-wrong",
+                "title": "Summary and Reviews of How Not to Be Wrong by Jordan Ellenberg",
+                "snippets": [
+                    "# Book Summary and Reviews of How Not to Be Wrong by Jordan Ellenberg\n## How Not to Be Wrong\n### Book Summary\nArmed with the tools of mathematics, we can see through to the true meaning of information we take for granted: How early should you get to the airport?",
+                    "Ellenberg chases mathematical threads through a vast range of time and space, from the everyday to the cosmic, encountering, among other things, baseball, Reaganomics, daring lottery schemes, Voltaire, the replicability crisis in psychology, Italian Renaissance painting, artificial languages, the development of non-Euclidean geometry, the coming obesity apocalypse, Antonin Scalia's views on crime and punishment, the psychology of slime molds, what Facebook can and can't figure out about you, and the existence of God.",
+                    "Ellenberg pulls from history as well as from the latest theoretical developments to provide those not trained in math with the knowledge they need.",
+                    "#### Reviews\n###### Media Reviews\n\"Starred Review. [A] wry, accessible, and entertaining exploration of everyday math.\" - Publishers Weekly \"A bracing encounter with mathematics that matters.\" - Booklist \"Witty and expansive, Ellenberg's math will leave readers informed, intrigued and armed with plenty of impressive conversation starters.\""
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/book/show/31076722-summary-of-how-not-to-be-wrong",
+                "title": "Summary of How Not To Be Wrong: by Jordan Ellenberg",
+                "snippets": [
+                    "How Not to Be Wrong by Jordan Ellenberg attempts to demonstrate real-life applications of ma…",
+                    "# Summary of How Not To Be Wrong: by Jordan Ellenberg \\| Includes Analysis\n### Instaread Summaries\nHow Not to Be Wrong by Jordan Ellenberg attempts to demonstrate real-life applications of mathematics.",
+                    "## Ratings & Reviews\n### Community Reviews\nAccording to the summary, the content of the book is more within the realm of math literacy, it is the goal of the author to explain mathematical concepts to the general reader.",
+                    "“Nevertheless, there is little material to instruct readers how to make better decisions or apply mathematics to their individual lives. Most of the lessons appear tailored to making the reader a more educated consumer of statistics and data.”",
+                    "We can all remember studying math in school, and wondering how the formulae and theorems we were forced to memorize had any relationship to real life, right? Well, Jordon Ellerberg’s book, How Not to Be Wrong, offers a demonstration of real-life applications of mathematics. While some parts of the book are quite technical, much of it is in layman’s language, showing even the less-mathematically inclined how to understand numbers and apply them in making rational decisions."
+                ]
+            },
+            {
+                "url": "https://www.jordanellenberg.com/book/how-not-to-be-wrong/",
+                "title": "How Not To Be Wrong",
+                "snippets": [
+                    "# How Not To Be Wrong\n## How Not To Be Wrong\n### The Power Of Mathematical Thinking\nThe math we learn in school can seem like a dull set of rules, laid down by the ancients and not to be questioned. In *How Not to Be Wrong*, Jordan Ellenberg shows us how wrong this view is: Math touches everything we do, allowing us to see the hidden structures beneath the messy and chaotic surface of our daily lives. It’s a science of not being wrong, worked out through centuries of hard work and argument.",
+                    "What’s the best way to get rich playing the lottery? *How Not to Be Wrong* presents the surprising revelations behind these and many more questions, using the mathematician’s methods and hard-won insights, minus the jargon. Ellenberg guides general readers along the way with rigor, humor and lively irreverence.",
+                    "## Praise & Reviews\n“Witty, compelling, and just plain fun to read…. How Not to Be Wrong can help you explore your mathematical superpowers.”\n\n“A poet-mathematician offers an empowering and entertaining primer for the age of Big Data…. A rewarding popular math book for just about anyone.”",
+                    "“The title of this wonderful book explains what it adds to the honorable genre of popular writing on mathematics. Like Lewis Carroll, George Gamow, and Martin Gardner before him, Jordan Ellenberg shows how mathematics can delight and stimulate the mind. But he also shows that mathematical thinking should be in the toolkit of every thoughtful person–of everyone who wants to avoid fallacies, superstitions, and other ways of being wrong.”",
+                    "“Through a powerful mathematical lens Jordan Ellenberg engagingly examines real-world issues ranging from the fetishizing of straight lines in the reporting of obesity to the game theory of missing flights, from the relevance to digestion of regression to the mean to the counter-intuitive Berkson’s paradox, which may explain why handsome men don’t seem to be as nice as not so handsome ones. The coverage is broad, but not shallow and the exposition is non-technical and sprightly.”",
+                    "“Brilliant and fascinating! Ellenberg shows his readers how to magnify common sense using the tools usually only accessible to those who have studied higher mathematics. I highly recommend it to anyone interested in expanding their worldly savviness—and math IQ!”"
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/book/show/40816735",
+                "title": "How Not to be Wrong by Jordan Ellenberg",
+                "snippets": [
+                    "# How Not to be Wrong\n### Jordan Ellenberg\nIn How Not to be Wrong, Ellenberg explores the mathematician's method of analyzing life, from the everyday to the cosmic, showing us which numbers to defend, which ones to ignore and when to change the equation entirely. Along the way, he explains calculus in a single page, describes Gödel's theorem using only one-syllable words and reveals how early you actually need to get to the airport.",
+                    "## Ratings & Reviews\n### Community Reviews\nHow Not To Be Wrong is, in terms of quality of prose, the best written book on applied math and statistics I've ever read.  The title isn't quite right, though. The book is really about \"how to try to be right even though you know you're going to make mistakes now and then.\"  There's a lot of useful and thoughtful material here mixed in with the elegant writing.",
+                    "This is a wonderful book about mathematics and its application to everyday life. Jordan Ellenberg shows that the certainty that people associate with math is often misplaced; some areas of math are devoted to uncertainty, and that's where things get very interesting. Ellenberg starts the book with a beautiful example of application of mathematics, logic, and thinking out of the box.",
+                    "Critics seemed to have ignored the fact that he was *not* wrong by this many states--in fact he correctly predicted the outcome in all 50 states! I highly recommend this book to all people who are even vaguely interested in math, probability, logic, and the application to everyday life. This is an excellent book!",
+                    "หนังสือเกี่ยวกับคณิตศาสตร์และหลักสถิติเบื้องต้นที่ดีที่สุดเล่มหนึ่งที่เคยอ่าน อธิบายด้วยภาษาที่เข้าใจง่าย ตัวอย่างน่าสนใจ แถมคนเขียนยังมีลีลาแพรวพราว เชื่อมโยงต่อจุดเรื่องราวต่างๆ ที่ตอนแรกดูไม่รู้ว่าเกี่ยวอะไรกัน เข้าด้วยกันอย่างสนุกสนาน (ตอนอ่านทำให้นึกถึงสารคดีโทรทัศน์ชุด Connections ของ James Burke ที่เคยดูตอนเด็กๆ) ชอบครึ่งแรกของหนังสือมากเป็นพิเศษ โดยเฉพาะบทที่อธิบายแนวคิด expected value ผ่านการเล่าเรื่องกลุ่มคนฉลาดที่รวยจากล็อตเตอรี่ได้เพราะคำนวณ expected value เป็น, บทที่อธิบายความแตกต่างระหว่าง",
+                    "The real and harder question is - \"when am I not going to use this?\" There's something in this book for everyone because it offers great perspective on mathematical reasoning in daily life."
+                ]
+            },
+            {
+                "url": "https://aperiodical.com/2014/06/book-review-jordan-ellenbergs-how-not-to-be-wrong/",
+                "title": "Book review: Jordan Ellenberg’s How Not To Be Wrong",
+                "snippets": [
+                    "# Book review: Jordan Ellenberg’s How Not To Be Wrong\nWhether you think this is sounds like a genuine mathematical insight or a flash of inspiration that a trained social scientist could equally have arrived at, we see plenty of evidence that Wald’s maths training played a huge role in properly utilising this realisation, including a page of his actual mathematics, typewritten in the terrifying pre-LaTeX days.",
+                    "The bulk of *How Not To Be Wrong* is split into five sections: *Linearity*, *Inference*, *Expectation*, *Regression*, *Existence*. The first four-and-a-half of these are collections of clearly and entertainingly described discussions of “maths in real life”-type topics (plus a decent amount of pure maths to keep people like me happy).",
+                    "But there is plenty otherwise to keep you occupied, including a brilliant explanation of why everyone will (not) be obese by 2048; the maths of the Bible Code; why you should miss more trains; and a hearteningly excellent discussion of topics related to the 1+2+3… furore (the recently-controversial series isn’t directly mentioned but a brief diversion into the Grandi series and a well-chosen G. H. Hardy quote should settle the nerves of anyone still on edge about the whole affair – very probably just",
+                    "The book concludes, as books should, on its soapbox, with a rousing defence of the necessary uncertainty that goes with a mathematical approach to life.",
+                    "For me as a mathematician, the book, especially in the opening and closing parts, displays exactly the philosophy and tone (and quality of diagram) I associate with the subject."
+                ]
+            },
+            {
+                "url": "https://www.goodreads.com/book/show/25710705-how-not-to-be-wrong",
+                "title": "How Not to Be Wrong: The Hidden Maths of Everyday Life by Jordan Ellenberg",
+                "snippets": [
+                    "# How Not to Be Wrong: The Hidden Maths of Everyday Life\n### Jordan Ellenberg\nIn *How Not to Be Wrong*, Jordan Ellenberg shows us how terribly limiting this view is: Math isn’t confined to abstract incidents that never occur in real life, but rather touches everything we do—the whole world is shot through with it.   Math allows us to see the hidden structures underneath the messy and chaotic surface of our world. It’s a science of not being wrong, hammered out by centuries of hard work and argument.",
+                    "## Ratings & Reviews\n### Community Reviews\nThe final chapter is also great, and it represents a passionate defence of mathematics and rationality as fundamental tools for a sceptical, commonsensical, balanced, realistic view of reality, as opposed to the false ideologically motivated \"certainties\" that permeate some circles (and at which the author pokes some great fun).",
+                    "หนังสือเกี่ยวกับคณิตศาสตร์และหลักสถิติเบื้องต้นที่ดีที่สุดเล่มหนึ่งที่เคยอ่าน อธิบายด้วยภาษาที่เข้าใจง่าย ตัวอย่างน่าสนใจ แถมคนเขียนยังมีลีลาแพรวพราว เชื่อมโยงต่อจุดเรื่องราวต่างๆ ที่ตอนแรกดูไม่รู้ว่าเกี่ยวอะไรกัน เข้าด้วยกันอย่างสนุกสนาน (ตอนอ่านทำให้นึกถึงสารคดีโทรทัศน์ชุด Connections ของ James Burke ที่เคยดูตอนเด็กๆ) ชอบครึ่งแรกของหนังสือมากเป็นพิเศษ โดยเฉพาะบทที่อธิบายแนวคิด expected value ผ่านการเล่าเรื่องกลุ่มคนฉลาดที่รวยจากล็อตเตอรี่ได้เพราะคำนวณ expected value",
+                    "But it's more about the elegance and beauty of mathematical thinking and concepts that underlie many common events and observations of modern life. Ellenberg hardly uses any mathematical jargons or calculations. He explains the stuffs so naturally and qualitatively that the book is really a comfortable read! And obviously he never oversimplified or understated any concept!",
+                    "Along the way he shows us the uses and risks of straight lines in forecasting and understanding data, the power (and danger) of using methods of inference, how to use expected value, the realities of regression to the mean and the interplay between correlation and causality, and some fascinating observations on why traditional statistics can be very misleading when it comes to public opinion.",
+                    "While I don't think is this as practical a book as Nisbett's, it is full of fascination for anyone who likes a bit of applied mathematics, but can't be bothered with the formulae - there is very little that is scary in that line here. What's more, if you have any exposure to scientists, this book contains by far the best explanation of p-values, what they really mean and where they are meaningless that I've ever seen."
+                ]
+            },
+            {
+                "url": "https://distilshelf.com/books/how-not-to-be-wrong",
+                "title": "How Not to Be Wrong Summary — Key Ideas & Honest Verdict",
+                "snippets": [
+                    "# How Not to Be Wrong\n## What is How Not to Be Wrong about?\nMathematician Jordan Ellenberg argues math is not a distant technical subject but common sense sharpened, an extension of everyday reasoning. Through stories from lottery schemes to wartime armor placement, he shows how linear thinking, misread statistics, and misunderstanding of inference lead smart people astray, and how mathematical thinking corrects course.",
+                    "## Key ideas from How Not to Be Wrong\n### Improbable Is Not Impossible\nWith millions of trials, someone will win the lottery twice and some study will hit statistical significance by luck. Ellenberg dissects p-values and regression to the mean to show why headlines routinely mistake noise for miracles.",
+                    "## Is How Not to Be Wrong worth reading?\nRead it fully if you want to genuinely upgrade your reasoning about statistics, studies, and headlines, since Ellenberg is funny, rigorous, and honest about uncertainty. The middle chapters on expected value and geometry demand patience, and readers wanting quick takeaways may prefer a tighter book. As numeracy training disguised as entertainment, it is hard to beat."
+                ]
+            },
+            {
+                "url": "https://blog.commonwealth.com/independent-market-observer/how-not-to-be-wrong-by-jordan-ellenberg-a-book-review",
+                "title": "How Not to Be Wrong, by Jordan Ellenberg: A Book Review",
+                "snippets": [
+                    "# How Not to Be Wrong, by Jordan Ellenberg: A Book Review\n##### Identifying potential traps\n1. “Linearity” takes on the folly of trying to turn a straight line into a prediction.\n2. “Inference” looks at the details behind lies, damn lies, and (of course) statistics.\n3. “Expectation” discusses how to really think about expected values.\n4. “Regression” focuses on causality, correlation, and regression to the mean.\n5. “Existence” reviews the criticality of assumptions—and why they are not always what they seem.",
+                    "##### Entertaining, but useful, stories\nIn each part of the book, Ellenberg provides illuminating and memorable illustrations and stories that help you internalize and remember the points to watch for.",
+                    "The stories I remember immediately include one about the dead salmon that could (with statistical significance) recognize human emotions in pictures, a projection of the date when everyone in the U.S. will be obese (2048, if you were wondering), and an in-depth discussion of the problem of oracles who divine the future by examining the entrails of deal animals (chapter 9, “The International Journal of Haruspicy”).",
+                    "The stories here are many and varied. But, for analysts and investors, they are also an incredibly effective way to present the information.",
+                    "##### Don't let the math scare you\nThe thing that might keep readers away is the subtitle, as math creates a sense of foreboding for many. But make no mistake: although this is a math book, it is math in the sense of “the extension of common sense by other means,” a phrase Ellenberg uses early and often. By using the tools of math to aid understanding and help define the limits—and probable errors—of the solution, readers can benefit not only in their own work but also in reading and reviewing anything else.",
+                    "##### Verdict: Highly recommend\nThis is reputed to be one of Bill Gates’s 10 favorite books, and I can certainly see why. It combines a sound analytical foundation; practical and relevant, if whimsical, examples; and clear explanations as to why each point matters and how it can be used—providing the best introduction about how *not* to be fooled by math that I have seen. Read this book and you really will learn how not to be wrong."
+                ]
+            },
+            {
+                "url": "https://www.theguardian.com/books/2014/jun/13/how-not-to-be-wrong-hidden-maths-jordan-ellenberg-review",
+                "title": "How Not to Be Wrong: The Hidden Maths of Everyday Life by Jordan Ellenberg",
+                "snippets": [
+                    "# How Not to Be Wrong: The Hidden Maths of Everyday Life by Jordan Ellenberg – review\nDon't do it! Ellenberg's passionate manifesto for the uses of mathematical thinking is full of simple yet effective observations about modern life",
+                    "Ellenberg writes that by explaining the ruse, Brown was \"probably doing more for maths education in the UK than a dozen sober BBC specials\". The crucial message is that we must always consider the bigger picture, especially when dealing in probabilities. It's a valuable lesson, since, even though there probably never was such a stockbroker from Baltimore, in spirit he is alive and well in less blatantly fraudulent but equally misleading ways.",
+                    "The Baltimore stockbroker also appears in science, where the phenomenon is known as the \"file drawer problem\". Ellenberg shows us expertly how having a threshold for statistical significance leads to scientists \"running the con on themselves\". Results that fall just below the threshold are filed away in drawers, and results that are just over get published in journals. The scientific community only gets to hear about the \"statistically significant\" result – it never knows how many times the same experiment has failed.",
+                    "*How Not to Be Wrong* is a cheery manifesto for the utility of mathematical thinking. Ellenberg's prose is a delight – informal and robust, irreverent yet serious. Maths is \"an atomic-powered prosthesis that you attach to your common sense, vastly multiplying its reach and strength,\" he writes. Doing maths \"is to be, at once, touched by fire and bound by reason. Logic forms a narrow channel through which intuition flows with vastly augmented force.\"",
+                    "A child prodigy – he scored full marks in his maths Sats aged 12, and twice won a gold medal at the International Mathematics Olympiad – he is now a professor of maths at Wisconsin university, where he specialises in number theory. *How Not to Be Wrong*, however, concentrates on statistics and probability, areas of mathematics for which there are more obvious applications.",
+                    "Still, *How Not to Be Wrong* is an impressive work of popular mathematics. It's low on formulae and numbers, and big on ideas. From mathematics we learn that \"there is structure in the world; that we can hope to understand some of it and not just gape at what our senses present to us, [and] that our intuition is stronger with a formal exoskeleton than without one.\""
+                ]
+            },
+            {
+                "url": "https://ww2.ams.org/journals/notices/201603/rnoti-p301.pdf",
+                "title": "How Not to Be Wrong",
+                "snippets": [
+                    "It is explicitly against the backdrop of this paradoxical state of affairs that Jordan Ellenberg has written his\n\nwonderful book *How Not to Be Wrong*.\n\nthe book takes as one point of departure a pragmatic view\n\nof mathematics as a conceptual framework for organizing",
+                    "and trying to understand the wildly confusing and incomplete data provided by the world. But Ellenberg’s text is a\n\nmultifarious enterprise: it simultaneously advocates for\n\nthe value of research mathematics, explains what mathematics can do, encourages readers to experiment and\n\nview mathematics as something that they too can make\n\ntheir own, and strives to reveal the surprising beauty of\n\nmathematical explanation.",
+                    "Ellenberg is an engaging and fluid\n\nstoryteller, and one of the pleasures\n\nof the book is the discussion of the\n\nmathematical personalities involved\n\nin the topics he covers.\n\nattractive aspect of his treatment is an\n\nenthusiasm for the compelling stories\n\nof mathematical discovery (ranging",
+                    "I think the book will do a service for the mathematical community by explaining what we do and why we\n\ndo it. And if nothing else, Ellenberg’s tone throughout is so\n\nreasonable and thoughtful and he seems like such a nice\n\nnormal guy that he’s a good ambassador for the field."
+                ]
+            },
+            {
+                "url": "https://www.getabstract.com/en/summary/how-not-to-be-wrong/24747",
+                "title": "How Not to Be Wrong Free Summary by Jordan Ellenberg",
+                "snippets": [
+                    "# How Not to Be Wrong\n### What's inside?\nProfessor Jordan Ellenberg’s lively text demonstrates the value, utility and pleasures of math.",
+                    "## Recommendation\nEven though Jordan Ellenberg is a professor of mathematics at the University of Wisconsin-Madison, he doesn’t write like an academic. He writes like a snappy, online commentator. His style works for and against him. He’s funny, not a quality you normally associate with mathematicians. He’s sincere in his love for – and desire to evangelize about – math and how it infiltrates daily life. Ellenberg wants you to apply mathematical thinking to your everyday experiences and your long-term decision making.",
+                    "The superficial claim for this book’s merits is that applying mathematical thinking will make you wrong less often. Perhaps so. But Ellenberg’s love of math at times leads him to confuse rather than illuminate. You may savor his stories, only to skip the math and formulas that he intends to explain in his tales. The more math you know, the more benefit and new knowledge you’re likely to gain."
+                ]
+            },
+            {
+                "url": "https://www.ams.org/publications/journals/notices/201603/rnoti-p301.pdf",
+                "title": "How Not to Be Wrong",
+                "snippets": [
+                    "As an aspect of this, Ellenberg\n\nworks to make it clear to ordinary readers why the pursuit of mathematics is important and why even seemingly\n\n“nonapplicable” mathematics is potentially important. His\n\nremarks in this direction are thoughtful and realistic and\n\nwork towards demystifying what it is",
+                    "of the book: a focus on a fundamentally progressive\n\nand egalitarian view of mathematics, a faith that there",
+                    "There is enough depth for the book to be engaging reading for a working mathematician (especially one\n\nwithout recent formal training in statistics or probability),\n\nbut of course the real virtue of the book is its value to a\n\nnonmathematical audience. It is no exaggeration to say\n\nthat this book covers as many of the things I would want",
+                    "the style is friendly, warm, and surprisingly funny."
+                ]
+            },
+            {
+                "url": "https://www.bostonglobe.com/arts/books/2014/07/05/review-how-not-wrong-the-power-mathematical-thinking-jordan-ellenberg/tuiRxNR2ziFp7uVPeZzXUL/story.html",
+                "title": "‘How Not to Be Wrong’ by Jordan Ellenberg - The Boston Globe",
+                "snippets": [
+                    "# ‘How Not to Be Wrong’ by Jordan Ellenberg\nWe can’t all be mathematicians, but we certainly ought to try. So says math scholar Jordan Ellenberg in this demanding, fascinating book.",
+                    "It’s about thinking. “Math,” writes Ellenberg, “is like an atomic-powered prosthesis that you attach to your common sense, vastly multiplying its reach and strength.” The complex, tedious calculations that made no sense to most of us are like the exercises that the New England Patriots perform in training camp. They’re mainly useful in preparing our brains to use mathematical principles as a guide to accurate thinking about the world.",
+                    "The book is divided into five sections, each devoted to a math concept with frequent applications to real life — linearity, inference, expectation, regression, and existence.",
+                    "Ellenberg shows time and again how a mathematician’s knack for asking the right question can avoid all manner of mistakes.",
+                    "Ellenberg also has some fun with the idea that the orderliness of the universe proves it was created.  But with a bit of math, he shows how a universe run by multiple gods is an even more plausible explanation. For that matter, so is the idea that we’re all software running inside a computer created by more intelligent creatures than ourselves. Ellenberg’s not taking sides on the existence of God; he’s merely noting that it’s one of those rare questions about which mathematics can tell us nothing.",
+                    "There are plenty more practical insights here. For instance, Ellenberg warns that many scientific research studies may be worthless, because of the method used to calculate the reliability of the results. He explains why red-hot, home-run hitters inevitably cool off, and spectacularly successful businesses always lose their edge over time. (I’m looking at you, Microsoft, and Apple, too.) And in a dazzling confirmation of what we already know, Ellenberg proves that it makes no sense to play Powerball — unless the jackpot is really, really big."
+                ]
+            },
+            {
+                "url": "https://www.kirkusreviews.com/book-reviews/jordan-ellenberg/how-not-to-be-wrong/",
+                "title": "HOW NOT TO BE WRONG",
+                "snippets": [
+                    "# HOW NOT TO BE WRONG\n### THE POWER OF MATHEMATICAL THINKING\nThe author avoids heavy jargon and relies on real-world anecdotes and basic equations and illustrations to communicate how even simple math is a powerful tool. In addition to grand applications like those used in calculus or physics, mathematical principles can be wielded pragmatically to improve decision-making and better parse splashy claims made about the stock market or lottery—or, more humorously, claims that hidden codes embedded in the Bible can predict the future.",
+                    "Importantly, Ellenberg insists that improbable things happen all the time, and they can’t be taken at face value; there is frequently more information available that will improve a calculation’s result and eliminate statistical anomalies, however tempting those are to believe. The author writes that, at its core, math is a special thing and produces a feeling of understanding unattainable elsewhere: “You feel you’ve reached into the universe’s guts and put your hand on the wire.”",
+                    "Witty and expansive, Ellenberg’s math will leave readers informed, intrigued and armed with plenty of impressive conversation starters.",
+                    "# THE MYTH OF SISYPHUS\n### AND OTHER ESSAYS\nThis a book of earlier, philosophical essays concerned with the essential \"absurdity\" of life and the concept that- to overcome the strong tendency to suicide in every thoughtful man-one must accept life on its own terms with its values of revolt, liberty and passion. A dreary thesis- derived from and distorting the beliefs of the founders of existentialism, Jaspers, Heldegger and Kierkegaard, etc., the point of view seems peculiarly outmoded.",
+                    "# ROSE BOOK OF BIBLE CHARTS, MAPS AND TIME LINES\nOverall, the authors take a traditionalist, conservative approach. For instance, they list Moses as the author of the Pentateuch (the first five books of the Hebrew Bible) without making mention of claims to the contrary. When comparing various Christian sects and world religions, the emphasis is on doctrine and orthodox theology. Some chapters, however, may not completely align with the needs of Catholic and Orthodox churches. But the authors’ leanings are muted enough and do not detract from the work’s usefulness.",
+                    "As a resource, it’s well organized, inviting and visually stimulating."
+                ]
+            },
+            {
+                "url": "https://www.bookey.app/book/how-not-to-be-wrong",
+                "title": "How Not To Be Wrong Chapter Summary",
+                "snippets": [
+                    "# How Not To Be Wrong Summary\n## Description\nIn \"How Not to Be Wrong,\" Jordan Ellenberg transforms our perception of mathematics, revealing it not as a mundane collection of rules but as a powerful lens through which we can better understand our complex world. This engaging exploration illustrates how math is woven into the fabric of everyday life, from the timing of flights to the intricacies of public opinion and beyond. Ellenberg breaks down complicated concepts into accessible insights, guiding readers through a diverse array of topics—including baseball, economics, the psychology behind decision-making, and even the nature of existence itself.",
+                    "By equipping us with the tools of mathematics, he empowers us to discern the hidden structures of reality, challenging us to think critically and make informed choices. \"How Not to Be Wrong\" is not just about avoiding errors; it's about unlocking a new level of understanding and clarity in a chaotic world.",
+                    "## How Not to Be Wrong Summary\n### Chapter 1 \\| WHEN AM I GOING TO USE THIS?\nThe text emphasizes that while some mathematics may appear abstract, it ultimately aims to enhance human reasoning and intuition about the world. The author posits that genuine understanding of mathematical concepts arises from engagement and application rather than rote learning. **WHAT KINDS OF MATHEMATICS WILL APPEAR IN THIS BOOK?** The book aims to break away from conventional education, which often presents mathematics as a rigid set of rules.",
+                    "The author intends to explore simple yet profound mathematical concepts, allowing readers to engage with accessible principles that extend beyond mere facts. The exploration of these ideas will involve practical applications rather than complex theories, inviting readers to participate actively in understanding mathematics' role in real-life situations and various fields. The narrative suggests that grappling with mathematical concepts and their implications will foster a deeper understanding and appreciation for the subject, regardless of one's prior experience or educational background in mathematics.",
+                    "### Chapter 7 \\| HOW TO BE RIGHT\nWhile traditional pundits sought absolute predictions, Silver's nuanced approach revealed a more substantial and truthful perspective. **Critique of Precision in Predictions** The author critiques the misleading nature of overly precise numerical predictions in political contexts, using examples like the 2000 Florida election to demonstrate the absurdity of claiming certainty in close results. He advocates for recognizing the inherent uncertainty in these situations. **The Complex Nature of Mathematical Thought** The author discusses the nature of mathematical certainty versus everyday beliefs."
+                ]
+            }
+        ],
+        "map": []
+    },
+    "sources": {
+        "https://en.wikipedia.org/wiki/How_Not_to_Be_Wrong": {
+            "title": "How Not to Be Wrong",
+            "hostname": "en.wikipedia.org",
+            "age": [
+                "Sunday, November 08, 2026",
+                "2026-11-08",
+                "7 days ago",
+                "2026-11-08T04:27:37Z"
+            ],
+            "snippet": "How Not to Be Wrong: The Power of Mathematical Thinking, written by Jordan Ellenberg, is a New York Times Bestselling book that connects various economic and societal philosophies with basic mathematics and statistical principles."
+        },
+        "https://www.goodreads.com/book/show/18693884-how-not-to-be-wrong": {
+            "title": "How Not to Be Wrong: The Power of Mathematical Thinking by Jordan Ellenberg",
+            "hostname": "www.goodreads.com",
+            "age": [
+                "Thursday, May 29, 2014",
+                "2014-05-29",
+                "4553 days ago",
+                "2014-05-29T00:00:00Z"
+            ],
+            "snippet": "Enjoyable, entry-level book, particularly recommended to any lover of applied maths who did not get prior significant exposure to the main concepts of statistics and probability calculus. … **His narratives are so informal, delightful, yet serious**!"
+        },
+        "https://forcesofhabit.com/how-not-to-be-wrong/": {
+            "title": "Book Summary: How Not to Be Wrong by Jordan Ellenberg",
+            "hostname": "forcesofhabit.com",
+            "age": [
+                "Wednesday, May 15, 2019",
+                "2019-05-15",
+                "2740 days ago",
+                "2019-05-15T16:13:05Z"
+            ],
+            "snippet": "How not to be wrong takes what math has learned about the world, and makes it palatable enough to avoid being mathematical bested by our lives (or at least understand when we are)."
+        },
+        "https://askeladdencapital.com/jordan-ellenbergs-how-not-to-be-wrong-the-power-of-mathematical-thinking-book-review-notes-analysis/": {
+            "title": "Jordan Ellenberg's \"How Not To Be Wrong: The Power of Mathematical Thinking\" - Book Review, Notes + Analysis - Askeladden Capital",
+            "hostname": "askeladdencapital.com",
+            "age": [
+                "Monday, July 02, 2018",
+                "2018-07-02",
+                "3058 days ago",
+                "2018-07-02T04:17:13Z"
+            ],
+            "snippet": "Blurb/Description: Novelist and mathematician Jordan Ellenberg combines his love for math and flair for snappy writing into an engaging, accessible book providing an overview of a number of important mathematical concepts for a lay audience."
+        },
+        "https://www.getstoryshots.com/books/how-not-to-be-wrong-summary/": {
+            "title": "How Not to Be Wrong Summary & Review",
+            "hostname": "www.getstoryshots.com",
+            "age": [
+                "Friday, October 20, 2023",
+                "2023-10-20",
+                "1121 days ago",
+                "2023-10-20T11:18:19Z"
+            ],
+            "snippet": "How Not to Be Wrong by Jordan Ellenberg **discusses ways we can make life simpler by thinking mathematically**. … How Not to Be Wrong is a popular book that explores the ways mathematical thinking can help us understand and solve everyday problems."
+        },
+        "https://www.bookbrowse.com/bb_briefs/detail/index.cfm/ezine_preview_number/9639/how-not-to-be-wrong": {
+            "title": "Summary and Reviews of How Not to Be Wrong by Jordan Ellenberg",
+            "hostname": "www.bookbrowse.com",
+            "age": [
+                "Tuesday, June 03, 2014",
+                "2014-06-03",
+                "4548 days ago",
+                "2014-06-03T00:00:00Z"
+            ],
+            "snippet": "In How Not to Be Wrong, Jordan Ellenberg shows us how terribly limiting this view is: Math isn't confined to abstract incidents that never occur in real life, but rather touches everything we do - the whole world is shot through with it."
+        },
+        "https://www.goodreads.com/book/show/31076722-summary-of-how-not-to-be-wrong": {
+            "title": "Summary of How Not To Be Wrong: by Jordan Ellenberg",
+            "hostname": "www.goodreads.com",
+            "age": [
+                "Sunday, July 10, 2016",
+                "2016-07-10",
+                "3780 days ago",
+                "2016-07-10T00:00:00Z"
+            ],
+            "snippet": "Most of the lessons appear tailored to making the reader a more educated consumer of statistics and data.” … Well, Jordon Ellerberg’s book, How Not to Be Wrong, **offers a demonstration of real-life applications of mathematics**."
+        },
+        "https://www.jordanellenberg.com/book/how-not-to-be-wrong/": {
+            "title": "How Not To Be Wrong",
+            "hostname": "www.jordanellenberg.com",
+            "age": [
+                "Saturday, December 05, 2020",
+                "2020-12-05",
+                "2170 days ago",
+                "2020-12-05T15:56:17Z"
+            ],
+            "snippet": "The coverage is broad, but not shallow and the exposition is non-technical and sprightly.” … Ellenberg shows his readers how to magnify common sense using the tools usually only accessible to those who have studied higher mathematics."
+        },
+        "https://www.goodreads.com/book/show/40816735": {
+            "title": "How Not to be Wrong by Jordan Ellenberg",
+            "hostname": "www.goodreads.com",
+            "age": [],
+            "snippet": "How Not To Be Wrong is, in terms of quality of prose, the **best written book on applied math and statistics I've ever read**. The author has an MFA as well as a math Ph. D., so maybe that's not surprising."
+        },
+        "https://aperiodical.com/2014/06/book-review-jordan-ellenbergs-how-not-to-be-wrong/": {
+            "title": "Book review: Jordan Ellenberg’s How Not To Be Wrong",
+            "hostname": "aperiodical.com",
+            "age": [
+                "Friday, June 20, 2014",
+                "2014-06-20",
+                "4530 days ago",
+                "2014-06-20T13:19:29Z"
+            ],
+            "snippet": "For me as a mathematician, the book, especially in the opening and closing parts, displays exactly the philosophy and tone (and quality of diagram) I associate with the subject."
+        },
+        "https://www.goodreads.com/book/show/25710705-how-not-to-be-wrong": {
+            "title": "How Not to Be Wrong: The Hidden Maths of Everyday Life by Jordan Ellenberg",
+            "hostname": "www.goodreads.com",
+            "age": [
+                "Thursday, May 29, 2014",
+                "2014-05-29",
+                "4553 days ago",
+                "2014-05-29T00:00:00Z"
+            ],
+            "snippet": "In How Not to Be Wrong, Jordan Ellenberg shows us how terribly limiting this view is: Math isn’t confined to abstract incidents that never occur in real life, but rather touches everything we do—the whole world is shot through with it."
+        },
+        "https://distilshelf.com/books/how-not-to-be-wrong": {
+            "title": "How Not to Be Wrong Summary — Key Ideas & Honest Verdict",
+            "hostname": "distilshelf.com",
+            "age": [],
+            "snippet": "Read it fully if you want to genuinely upgrade your reasoning about statistics, studies, and headlines, since **Ellenberg is funny, rigorous, and honest about uncertainty**. … As numeracy training disguised as entertainment, it is hard to beat."
+        },
+        "https://blog.commonwealth.com/independent-market-observer/how-not-to-be-wrong-by-jordan-ellenberg-a-book-review": {
+            "title": "How Not to Be Wrong, by Jordan Ellenberg: A Book Review",
+            "hostname": "blog.commonwealth.com",
+            "age": [
+                "Wednesday, August 16, 2017",
+                "2017-08-16",
+                "3378 days ago",
+                "2017-08-16T00:00:00Z"
+            ],
+            "snippet": "This is reputed to be one of Bill Gates’s 10 favorite books, and I can certainly see why. It combines a sound analytical foundation; practical and relevant, if whimsical, examples; and clear explanations as to why each point matters and how it can…"
+        },
+        "https://www.theguardian.com/books/2014/jun/13/how-not-to-be-wrong-hidden-maths-jordan-ellenberg-review": {
+            "title": "How Not to Be Wrong: The Hidden Maths of Everyday Life by Jordan Ellenberg",
+            "hostname": "www.theguardian.com",
+            "age": [
+                "Wednesday, November 29, 2017",
+                "2017-11-29",
+                "3272 days ago",
+                "2017-11-29T12:46:37Z"
+            ],
+            "snippet": "How Not to Be Wrong is a **cheery manifesto for the utility of mathematical thinking**. **Ellenberg's prose is a delight – informal and robust, irreverent yet serious**."
+        },
+        "https://ww2.ams.org/journals/notices/201603/rnoti-p301.pdf": {
+            "title": "How Not to Be Wrong",
+            "hostname": "ww2.ams.org",
+            "age": [],
+            "snippet": "Ellenberg is an engaging and fluid"
+        },
+        "https://www.getabstract.com/en/summary/how-not-to-be-wrong/24747": {
+            "title": "How Not to Be Wrong Free Summary by Jordan Ellenberg",
+            "hostname": "www.getabstract.com",
+            "age": [],
+            "snippet": "He writes like a snappy, online commentator. … But Ellenberg’s love of math at times leads him to confuse rather than illuminate. You may savor his stories, only to skip the math and formulas that he intends to explain in his tales."
+        },
+        "https://www.ams.org/publications/journals/notices/201603/rnoti-p301.pdf": {
+            "title": "How Not to Be Wrong",
+            "hostname": "www.ams.org",
+            "age": [
+                "Tuesday, March 01, 2016",
+                "2016-03-01",
+                "3911 days ago",
+                "2016-03-01T00:00:00Z"
+            ],
+            "snippet": "These discussions give a flavor of the interconnectedness of mathematical ideas. … There is enough depth for the book to be engaging reading for a working mathematician (especially one"
+        },
+        "https://www.bostonglobe.com/arts/books/2014/07/05/review-how-not-wrong-the-power-mathematical-thinking-jordan-ellenberg/tuiRxNR2ziFp7uVPeZzXUL/story.html": {
+            "title": "‘How Not to Be Wrong’ by Jordan Ellenberg - The Boston Globe",
+            "hostname": "www.bostonglobe.com",
+            "age": [
+                "Saturday, July 05, 2014",
+                "2014-07-05",
+                "4515 days ago",
+                "2014-07-05T22:00:00Z"
+            ],
+            "snippet": "So says math scholar Jordan Ellenberg in this demanding, fascinating book. … For instance, Ellenberg warns that many scientific research studies may be worthless, because of the method used to calculate the reliability of the results."
+        },
+        "https://www.kirkusreviews.com/book-reviews/jordan-ellenberg/how-not-to-be-wrong/": {
+            "title": "HOW NOT TO BE WRONG",
+            "hostname": "www.kirkusreviews.com",
+            "age": [
+                "Tuesday, June 03, 2014",
+                "2014-06-03",
+                "4548 days ago",
+                "2014-06-03T00:00:00Z"
+            ],
+            "snippet": "Witty and expansive, Ellenberg’s math will leave readers informed, intrigued and armed with plenty of impressive conversation starters. … Overall, the **authors take a traditionalist, conservative approach**."
+        },
+        "https://www.bookey.app/book/how-not-to-be-wrong": {
+            "title": "How Not To Be Wrong Chapter Summary",
+            "hostname": "www.bookey.app",
+            "age": [
+                "Monday, November 17, 2025",
+                "2025-11-17",
+                "363 days ago",
+                "2025-11-17T00:00:00Z"
+            ],
+            "snippet": "In \"How Not to Be Wrong,\" Jordan Ellenberg transforms our perception of mathematics, revealing it not as a mundane collection of rules but as a powerful lens through which we can better understand our complex world."
+        }
+    },
+    "additional_vars": {
+        "label": "4518__how-not-to-be-wrong__Jordan-Ellenberg"
+    }
+}

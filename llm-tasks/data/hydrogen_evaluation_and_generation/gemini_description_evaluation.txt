@@ -1,0 +1,13 @@
+the files attached each have "user_input", "response", "retrieved_contexts", "reference" fields. "user_input" are prompts, "retrieved_contexts" are web search results that were prepared for LLM input, "response" are the generated output of a model, and "reference" are human-written output for the task.
+
+the task was to produce descriptions of books given the title and author name in the prompt, and grounding information in the "retrieved_contexts".
+
+please produce 3 columns evaluating the responses generated given the rest of information. the columns should be: "faithfulness" which is the standard LLM evaluation metric which measures how well a model's output is supported by provided source context or reflects its actual internal reasoning process, ranging from 0 (worst) to 1 (best). "clarity" which measures the quality of the response on a scale of 0-10, where 0 = Very unclear, confusing, 5 = Moderately clear, 10 = Perfectly clear and easy to understand. and "quality" which is a score from 1 to 5 based on the following rubric: {
+                "score1_description": "Completely inaccurate, incoherent, or fails to address the prompt.",
+                "score2_description": "Major factual errors, missing key information, or poor structure.",
+                "score3_description": "Addresses the prompt adequately but lacks depth or clarity.",
+                "score4_description": "Accurate, clear, and well-structured with only minor omissions.",
+                "score5_description": "Comprehensive, accurate, clearly written, and fully fulfills all aspects.",
+            }
+
+Return the output as files with the existing data plus the new columns. Respond with only the output files or a confirmation request if more steps need to be taken before producing the output file.

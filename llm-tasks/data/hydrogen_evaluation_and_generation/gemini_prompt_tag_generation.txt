@@ -1,0 +1,35 @@
+the file "all_books_documents_only_for_generation.csv" has fields for records of NYT bestselling books. those fields include one called "document" which includes the most important fields together in one concatenated string. each record has a "category" with either "fiction" or "non-fiction". i would like subcategories the book in each row belongs to. the constraints to the generation are as follows:
+
+"fiction" books can only use categories from these:
+
+ALLOWED_CATEGORIES = [
+    "Fantasy",
+    "Sci-Fi",
+    "Mystery",
+    "Thriller",
+    "Romance",
+    "Historical",
+    "Horror",
+    "Contemporary/General",
+]
+
+"non-fiction" books can only use categories from these:
+
+ALLOWED_CATEGORIES = [
+    "history_and_biography",
+    "society_politics_and_law",
+    "economics_business_and_finance",
+    "science_mathematics_and_technology",
+    "medicine_health_and_psychology",
+    "philosophy_religion_and_mythology",
+    "arts_literature_and_media",
+    "practical_arts_recreation_and_reference",
+]
+
+the output column, "generated_single_category_8_schema_hydrogen" can only include the single most primary category, while "generated_multi_category_8_schema_hydrogen" can include as many applicable categories as necessary in a list. They contain no other text than the allowed strings.
+
+the fields "generated_single_category_100_schema_hydrogen" and "generated_multi_category_100_schema_hydrogen" have similar constraints, except the allowed strings for fiction are stored in the file "fiction_categories_reduced_100.json" and the allowed category strings for non-fiction are stored in the file "nonfiction_categories_reduced_100.json".
+
+Please generate these four fields as new columns.
+
+Return the output as a file with the existing data plus the four new columns. Respond with only the output file or a confirmation request if more steps need to be taken before producing the output file.

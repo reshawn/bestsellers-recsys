@@ -2,12 +2,20 @@
 
 from contextlib import closing
 import os
-from typing import Any
+from typing import Any, Literal
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 
 try:
+    from .auth_store import (
+        check_and_increment_quota,
+        get_firestore_client,
+        log_chat_turn,
+        verify_firebase_token,
+        write_user_profile,
+    )
     from .db import (
         MAX_PAGE_SIZE,
         connect_ro,
@@ -16,7 +24,15 @@ try:
         get_moods,
         query_books,
     )
+    from .llm import run_chat
 except ImportError:
+    from auth_store import (
+        check_and_increment_quota,
+        get_firestore_client,
+        log_chat_turn,
+        verify_firebase_token,
+        write_user_profile,
+    )
     from db import (
         MAX_PAGE_SIZE,
         connect_ro,
@@ -25,6 +41,7 @@ except ImportError:
         get_moods,
         query_books,
     )
+    from llm import run_chat
 
 app = FastAPI(title="Bestsellers RecSys API")
 
@@ -37,9 +54,18 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
     allow_credentials=True,
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=4000)
+
+
+class ChatRequest(BaseModel):
+    messages: list[ChatMessage] = Field(..., min_length=1, max_length=40)
 
 
 @app.get("/api/health")
@@ -108,3 +134,44 @@ def book_detail(book_id: int) -> dict[str, Any]:
     if book is None:
         raise HTTPException(status_code=404, detail="Book not found")
     return book
+
+
+@app.post("/api/chat")
+def chat(
+    payload: ChatRequest,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    """Authenticated, quota-limited grounded chat endpoint (no history-read API in v1)."""
+    user = verify_firebase_token(authorization)
+    if payload.messages[-1].role != "user":
+        raise HTTPException(
+            status_code=400, detail="Last message in conversation must be from 'user'"
+        )
+
+    firestore_db = get_firestore_client()
+    quota = check_and_increment_quota(firestore_db, user)
+    write_user_profile(firestore_db, user)
+
+    llm_messages = [{"role": m.role, "content": m.content} for m in payload.messages]
+    try:
+        with closing(connect_ro()) as conn:
+            result = run_chat(llm_messages, conn=conn)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    log_chat_turn(
+        firestore_db,
+        user,
+        user_message=payload.messages[-1].content,
+        assistant_reply=result["reply"],
+        book_cards=result["book_cards"],
+        tools_used=result["tools_used"],
+        model=result["model"],
+        date_str=quota["date"],
+    )
+
+    return {
+        "reply": result["reply"],
+        "book_cards": result["book_cards"],
+        "quota": quota,
+    }

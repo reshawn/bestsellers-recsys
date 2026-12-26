@@ -1,0 +1,190 @@
+"""Firebase Auth verification, daily quota enforcement, and write-only Firestore logging."""
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+import os
+from typing import Any
+
+from fastapi import HTTPException
+import firebase_admin
+from firebase_admin import auth as firebase_auth
+from firebase_admin import firestore as firebase_firestore
+
+DEFAULT_ANON_DAILY_CHAT_LIMIT = 5
+DEFAULT_AUTH_DAILY_CHAT_LIMIT = 25
+
+
+@dataclass(frozen=True)
+class AuthUser:
+    uid: str
+    provider: str
+    is_anonymous: bool
+    email: str | None = None
+    display_name: str | None = None
+
+
+def get_anon_daily_limit() -> int:
+    return int(os.environ.get("ANON_DAILY_CHAT_LIMIT", DEFAULT_ANON_DAILY_CHAT_LIMIT))
+
+
+def get_auth_daily_limit() -> int:
+    return int(os.environ.get("AUTH_DAILY_CHAT_LIMIT", DEFAULT_AUTH_DAILY_CHAT_LIMIT))
+
+
+def daily_limit_for_user(user: AuthUser) -> int:
+    return get_anon_daily_limit() if user.is_anonymous else get_auth_daily_limit()
+
+
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def today_utc() -> str:
+    return _utc_now().strftime("%Y-%m-%d")
+
+
+def _ensure_firebase_app() -> firebase_admin.App:
+    """Initialize the default Firebase Admin app lazily using ADC / env config."""
+    if not firebase_admin._apps:
+        return firebase_admin.initialize_app()
+    return firebase_admin.get_app()
+
+
+def get_firestore_client() -> Any:
+    """Return a Firestore client for the default Firebase Admin app."""
+    _ensure_firebase_app()
+    return firebase_firestore.client()
+
+
+def extract_bearer_token(authorization: str | None) -> str:
+    """Extract the raw JWT from an 'Authorization: Bearer <token>' header."""
+    if not authorization:
+        raise HTTPException(status_code=401, detail="Missing Authorization header")
+    parts = authorization.strip().split(" ", 1)
+    if len(parts) != 2 or parts[0].lower() != "bearer" or not parts[1].strip():
+        raise HTTPException(
+            status_code=401, detail="Authorization header must be 'Bearer <token>'"
+        )
+    return parts[1].strip()
+
+
+def verify_firebase_token(authorization: str | None) -> AuthUser:
+    """Verify a Firebase ID token and classify anonymous vs authenticated users."""
+    token = extract_bearer_token(authorization)
+    _ensure_firebase_app()
+    try:
+        decoded = firebase_auth.verify_id_token(token)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(
+            status_code=401, detail="Invalid or expired authentication token"
+        ) from exc
+
+    uid = decoded.get("uid") or decoded.get("user_id")
+    if not uid or not isinstance(uid, str):
+        raise HTTPException(status_code=401, detail="Token missing user identifier")
+
+    firebase_info = decoded.get("firebase") or {}
+    provider = str(firebase_info.get("sign_in_provider") or "").strip().lower()
+    # Treat missing/unknown provider conservatively as anonymous.
+    is_anonymous = provider == "anonymous" or not provider
+
+    return AuthUser(
+        uid=uid,
+        provider=provider or "anonymous",
+        is_anonymous=is_anonymous,
+        email=decoded.get("email"),
+        display_name=decoded.get("name"),
+    )
+
+
+def check_and_increment_quota(
+    db: Any,
+    user: AuthUser,
+    *,
+    date_str: str | None = None,
+) -> dict[str, Any]:
+    """Enforce and increment users/{uid}/usage/{YYYY-MM-DD} in Firestore."""
+    day = date_str or today_utc()
+    limit = daily_limit_for_user(user)
+    usage_ref = (
+        db.collection("users").document(user.uid).collection("usage").document(day)
+    )
+
+    snapshot = usage_ref.get()
+    current_data = snapshot.to_dict() if snapshot.exists else {}
+    current_count = int((current_data or {}).get("count", 0))
+
+    if current_count >= limit:
+        detail = (
+            f"Daily chat limit reached ({limit}/day). "
+            "Sign in with Google for a higher limit."
+            if user.is_anonymous
+            else f"Daily chat limit reached ({limit}/day). Please try again tomorrow."
+        )
+        raise HTTPException(status_code=429, detail=detail)
+
+    new_count = current_count + 1
+    now_iso = _utc_now().isoformat()
+    usage_ref.set(
+        {
+            "date": day,
+            "count": new_count,
+            "limit": limit,
+            "is_anonymous": user.is_anonymous,
+            "provider": user.provider,
+            "updated_at": now_iso,
+        },
+        merge=True,
+    )
+
+    return {
+        "date": day,
+        "used": new_count,
+        "limit": limit,
+        "remaining": max(0, limit - new_count),
+    }
+
+
+def write_user_profile(db: Any, user: AuthUser) -> None:
+    """Upsert basic user profile metadata at users/{uid} (write-only for v1)."""
+    profile: dict[str, Any] = {
+        "uid": user.uid,
+        "provider": user.provider,
+        "is_anonymous": user.is_anonymous,
+        "last_seen_at": _utc_now().isoformat(),
+    }
+    if user.email:
+        profile["email"] = user.email
+    if user.display_name:
+        profile["display_name"] = user.display_name
+    db.collection("users").document(user.uid).set(profile, merge=True)
+
+
+def log_chat_turn(
+    db: Any,
+    user: AuthUser,
+    *,
+    user_message: str,
+    assistant_reply: str,
+    book_cards: list[dict[str, Any]],
+    tools_used: list[str],
+    model: str,
+    date_str: str | None = None,
+) -> None:
+    """Append a chat turn to users/{uid}/messages as a write-only log (no read API)."""
+    day = date_str or today_utc()
+    record: dict[str, Any] = {
+        "uid": user.uid,
+        "user_message": user_message,
+        "assistant_reply": assistant_reply,
+        "book_cards": book_cards,
+        "tools_used": tools_used,
+        "model": model,
+        "provider": user.provider,
+        "is_anonymous": user.is_anonymous,
+        "date": day,
+        "created_at": _utc_now().isoformat(),
+    }
+    db.collection("users").document(user.uid).collection("messages").add(record)

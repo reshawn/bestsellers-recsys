@@ -1,0 +1,67 @@
+import { useState } from 'react'
+
+export default function ChatBookCard({ book }) {
+  const [expanded, setExpanded] = useState(false)
+
+  const subtitle = [book.first_author, book.year].filter(Boolean).join(' · ')
+  const tags = [book.category, book.cat8_single].filter(Boolean)
+
+  return (
+    <article className={`chat-book-card ${expanded ? 'expanded' : ''}`}>
+      <button
+        type="button"
+        className="chat-book-toggle"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((prev) => !prev)}
+      >
+        <div className="chat-book-main">
+          <div className="chat-book-title">{book.title}</div>
+          {subtitle && <div className="chat-book-meta">{subtitle}</div>}
+        </div>
+        <span className="chat-book-caret" aria-hidden="true">
+          {expanded ? 'Hide details' : 'Details'}
+        </span>
+      </button>
+
+      {expanded && (
+        <div className="chat-book-details">
+          {tags.length > 0 && (
+            <div className="mood-pills">
+              {tags.map((tag) => (
+                <span key={tag} className="pill">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="chat-book-grid">
+            {book.perceived_pace && (
+              <div>
+                <div className="detail-field-label">Perceived pace</div>
+                <div className="detail-field-value">{book.perceived_pace}</div>
+              </div>
+            )}
+            {book.plot_pace && (
+              <div>
+                <div className="detail-field-label">Plot pace</div>
+                <div className="detail-field-value">{book.plot_pace}</div>
+              </div>
+            )}
+            {typeof book.valence === 'number' && (
+              <div>
+                <div className="detail-field-label">Valence</div>
+                <div className="detail-field-value">{book.valence.toFixed(2)}</div>
+              </div>
+            )}
+            {typeof book.arousal === 'number' && (
+              <div>
+                <div className="detail-field-label">Arousal</div>
+                <div className="detail-field-value">{book.arousal.toFixed(2)}</div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </article>
+  )
+}

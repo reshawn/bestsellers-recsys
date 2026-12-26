@@ -1,35 +1,61 @@
+import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { LINKS } from '../config/links.js'
+import { useAuth } from '../context/AuthContext.jsx'
+import SignInModal from './SignInModal.jsx'
 
 export default function TopNav() {
   const { pathname } = useLocation()
+  const { user, signOut } = useAuth()
+  const [modalOpen, setModalOpen] = useState(false)
+
+  const isSignedIn = Boolean(user && !user.isAnonymous)
+  const label = isSignedIn
+    ? user.displayName || user.email || 'Signed in'
+    : 'Guest'
 
   return (
-    <header className="top-nav">
-      <div className="top-nav-links">
-        <Link to="/" className="top-nav-brand">
-          Bestsellers
-        </Link>
-        <nav aria-label="Primary" className="top-nav-links">
-          <Link
-            to="/"
-            className={`top-nav-link ${pathname === '/' ? 'active' : ''}`}
-          >
-            Chat
+    <>
+      <header className="top-nav">
+        <div className="top-nav-links">
+          <Link to="/" className="top-nav-brand">
+            Bestsellers
           </Link>
-          <Link
-            to={LINKS.tableRoute}
-            className={`top-nav-link ${pathname === LINKS.tableRoute ? 'active' : ''}`}
-          >
-            Catalog
-          </Link>
-        </nav>
-      </div>
+          <nav aria-label="Primary" className="top-nav-links">
+            <Link
+              to="/"
+              className={`top-nav-link ${pathname === '/' ? 'active' : ''}`}
+            >
+              Chat
+            </Link>
+            <Link
+              to={LINKS.tableRoute}
+              className={`top-nav-link ${pathname === LINKS.tableRoute ? 'active' : ''}`}
+            >
+              Catalog
+            </Link>
+          </nav>
+        </div>
 
-      {/* Unobtrusive Auth status slot (wired in Prompt 5) */}
-      <div className="auth-slot" data-testid="auth-slot" aria-label="Account status">
-        Guest
-      </div>
-    </header>
+        <div className="auth-slot" data-testid="auth-slot" aria-label="Account status">
+          <span>{label}</span>
+          {isSignedIn ? (
+            <button type="button" className="auth-slot-btn" onClick={() => signOut()}>
+              Sign out
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="auth-slot-btn"
+              onClick={() => setModalOpen(true)}
+            >
+              Sign in
+            </button>
+          )}
+        </div>
+      </header>
+
+      <SignInModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
+    </>
   )
 }

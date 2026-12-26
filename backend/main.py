@@ -1,0 +1,110 @@
+"""Minimal FastAPI service exposing the read-only bestsellers catalog."""
+
+from contextlib import closing
+import os
+from typing import Any
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+
+try:
+    from .db import (
+        MAX_PAGE_SIZE,
+        connect_ro,
+        get_book,
+        get_health,
+        get_moods,
+        query_books,
+    )
+except ImportError:
+    from db import (
+        MAX_PAGE_SIZE,
+        connect_ro,
+        get_book,
+        get_health,
+        get_moods,
+        query_books,
+    )
+
+app = FastAPI(title="Bestsellers RecSys API")
+
+_raw_origins = os.environ.get(
+    "ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+)
+allowed_origins = [o.strip() for o in _raw_origins.split(",") if o.strip()]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/api/health")
+def health() -> dict[str, Any]:
+    with closing(connect_ro()) as conn:
+        return get_health(conn)
+
+
+@app.get("/api/moods")
+def list_moods() -> dict[str, list[str]]:
+    with closing(connect_ro()) as conn:
+        return get_moods(conn)
+
+
+@app.get("/api/books")
+def list_books(
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=25, ge=1, le=MAX_PAGE_SIZE),
+    sort_by: str = Query(default="hpl_index"),
+    sort_dir: str = Query(default="asc"),
+    q: str | None = Query(default=None),
+    mood: list[str] | None = Query(default=None),
+    category: str | None = Query(default=None),
+    cat8_single: str | None = Query(default=None),
+    cat100_single: str | None = Query(default=None),
+    perceived_pace: str | None = Query(default=None),
+    plot_pace: str | None = Query(default=None),
+    first_author: str | None = Query(default=None),
+    valence_min: float | None = Query(default=None),
+    valence_max: float | None = Query(default=None),
+    arousal_min: float | None = Query(default=None),
+    arousal_max: float | None = Query(default=None),
+) -> dict[str, Any]:
+    filters = {
+        "category": category,
+        "cat8_single": cat8_single,
+        "cat100_single": cat100_single,
+        "perceived_pace": perceived_pace,
+        "plot_pace": plot_pace,
+        "first_author": first_author,
+    }
+    try:
+        with closing(connect_ro()) as conn:
+            return query_books(
+                conn,
+                page=page,
+                page_size=page_size,
+                sort_by=sort_by,
+                sort_dir=sort_dir,
+                q=q,
+                moods=mood,
+                filters=filters,
+                valence_min=valence_min,
+                valence_max=valence_max,
+                arousal_min=arousal_min,
+                arousal_max=arousal_max,
+            )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/books/{book_id}")
+def book_detail(book_id: int) -> dict[str, Any]:
+    with closing(connect_ro()) as conn:
+        book = get_book(conn, book_id)
+    if book is None:
+        raise HTTPException(status_code=404, detail="Book not found")
+    return book

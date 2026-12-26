@@ -1,0 +1,15 @@
+{
+  "note": "Minimal bootstrap config; run /env-setup to update once backend/ and frontend/ are scaffolded.",
+  "checks": {
+    "python": "python3 --version"
+  },
+  "install": {
+    "backend": "if [ -f backend/requirements.txt ]; then pip install -r backend/requirements.txt && ([ -f backend/requirements-dev.txt ] && pip install -r backend/requirements-dev.txt || true); fi",
+    "frontend": "if [ -f frontend/package.json ]; then npm --prefix frontend install; fi"
+  },
+  "test": {
+    "backend": "if [ -d backend/tests ]; then pytest backend/tests; fi",
+    "jobs": "if [ -d jobs/tests ]; then pytest jobs/tests; fi",
+    "frontend": "if [ -f frontend/package.json ]; then npm --prefix frontend test; fi"
+  }
+}

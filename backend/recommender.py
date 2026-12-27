@@ -45,8 +45,10 @@ from __future__ import annotations
 
 from contextlib import closing
 from difflib import SequenceMatcher
+from functools import lru_cache
 import json
 import logging
+import os
 import re
 from pathlib import Path
 from typing import Any, Sequence
@@ -68,6 +70,8 @@ logger = logging.getLogger(__name__)
 _NORM_RE = re.compile(r"[^a-z0-9]+")
 _DEFAULT_MAX_LEN = 50
 _DEFAULT_FUZZY_THRESHOLD = 0.72
+_DEFAULT_MODEL_PATH = Path("artifacts/sasrec_metadata_only.onnx")
+_DEFAULT_ID_MAP_PATH = Path("artifacts/sasrec_id_map.json")
 
 
 def _normalize_title(title: str) -> str:
@@ -101,8 +105,8 @@ class SASRecRecommender:
         self,
         db_path: Path | None = None,
         *,
-        model_path: Path | None = None,
-        id_map_path: Path | None = None,
+        model_path: Path | str | None = None,
+        id_map_path: Path | str | None = None,
         fuzzy_threshold: float = _DEFAULT_FUZZY_THRESHOLD,
     ) -> None:
         self.db_path = Path(db_path or get_db_path())
@@ -120,10 +124,18 @@ class SASRecRecommender:
         self._session: Any = None
         self._input_names: set[str] = set()
 
-        if id_map_path is not None:
-            self._load_id_map(Path(id_map_path))
-        if model_path is not None:
-            self._load_model(Path(model_path))
+        resolved_id_map = (
+            id_map_path
+            or os.environ.get("SASREC_ID_MAP_PATH", "").strip()
+            or _DEFAULT_ID_MAP_PATH
+        )
+        resolved_model = (
+            model_path
+            or os.environ.get("SASREC_MODEL_PATH", "").strip()
+            or _DEFAULT_MODEL_PATH
+        )
+        self._load_id_map(Path(resolved_id_map))
+        self._load_model(Path(resolved_model))
 
     @property
     def is_ready(self) -> bool:
@@ -428,3 +440,9 @@ class SASRecRecommender:
             "used_ids": used_ids,
             "skipped_ids": skipped_ids,
         }
+
+
+@lru_cache(maxsize=1)
+def get_recommender() -> SASRecRecommender:
+    """Return a process-level SASRecRecommender singleton."""
+    return SASRecRecommender()

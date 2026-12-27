@@ -29,8 +29,10 @@ Graceful degradation during local tests or missing GCS artifacts:
 from __future__ import annotations
 
 from contextlib import closing
+from functools import lru_cache
 import json
 import logging
+import os
 import pickle
 import re
 import sqlite3
@@ -200,9 +202,9 @@ class CatalogRetriever:
         self,
         db_path: Path | None = None,
         *,
-        embeddings_path: Path | None = None,
-        book_ids_path: Path | None = None,
-        bm25_path: Path | None = None,
+        embeddings_path: Path | str | None = None,
+        book_ids_path: Path | str | None = None,
+        bm25_path: Path | str | None = None,
         rrf_k: int = _DEFAULT_RRF_K,
         pool_size: int = _DEFAULT_POOL_SIZE,
         query_encoder: Callable[[str], np.ndarray] | None = None,
@@ -222,8 +224,15 @@ class CatalogRetriever:
         self._bm25_book_ids: list[int] = []
         self._bm25_id_to_row: dict[int, int] = {}
 
-        self._load_embeddings(embeddings_path, book_ids_path)
-        self._load_or_build_bm25(bm25_path)
+        emb_val = embeddings_path or os.environ.get("RAG_EMBEDDINGS_PATH", "").strip()
+        ids_val = book_ids_path or os.environ.get("RAG_BOOK_IDS_PATH", "").strip()
+        bm25_val = bm25_path or os.environ.get("RAG_BM25_PATH", "").strip()
+
+        self._load_embeddings(
+            Path(emb_val) if emb_val else None,
+            Path(ids_val) if ids_val else None,
+        )
+        self._load_or_build_bm25(Path(bm25_val) if bm25_val else None)
 
     @property
     def has_embeddings(self) -> bool:
@@ -434,3 +443,14 @@ class CatalogRetriever:
             book["retrieval_mode"] = mode
             results.append(book)
         return results
+
+
+@lru_cache(maxsize=1)
+def get_retriever() -> CatalogRetriever:
+    """Return a process-level CatalogRetriever singleton."""
+    return CatalogRetriever()
+
+
+def search_books_hybrid(query: str, top_k: int = 8) -> list[dict[str, Any]]:
+    """Run catalog search via the process-level CatalogRetriever singleton."""
+    return get_retriever().search_catalog(query, top_k=top_k)

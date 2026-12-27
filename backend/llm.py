@@ -222,60 +222,6 @@ def _run_search_books_hybrid(query: str, top_k: int) -> dict[str, Any]:
     return {"query": query, "results": list(results)}
 
 
-def _run_recommend_with_sasrec(seed_ids: list[int], top_k: int) -> dict[str, Any]:
-    """Delegate sequential recommendations to backend/sasrec.py when present."""
-    try:
-        try:
-            from . import sasrec
-        except ImportError:
-            import sasrec  # type: ignore[import-not-found]
-    except ImportError:
-        return {
-            "recommendations": [],
-            "error": "SASRec recommender module (sasrec.py) is not available.",
-        }
-    recs = sasrec.recommend_from_ids(seed_ids, top_k=top_k)
-    return {"recommendations": list(recs)}
-
-
-def _resolve_seed_titles(
-    conn: sqlite3.Connection, seed_titles: list[str]
-) -> tuple[list[dict[str, Any]], list[str]]:
-    """Resolve user-supplied book titles to catalog rows using exact then FTS lookup."""
-    matched: list[dict[str, Any]] = []
-    seen_ids: set[int] = set()
-    unmatched: list[str] = []
-
-    for raw_title in seed_titles:
-        title = str(raw_title).strip()
-        if not title:
-            continue
-
-        row = conn.execute(
-            "SELECT hpl_index, title, first_author, category, cat8_single, "
-            "perceived_pace, plot_pace, valence, arousal "
-            "FROM books WHERE LOWER(title) = LOWER(?) LIMIT 1",
-            (title,),
-        ).fetchone()
-
-        if row is not None:
-            item = dict(row)
-        else:
-            fallback = query_books(conn, q=title, page=1, page_size=1)
-            item = fallback["items"][0] if fallback["items"] else None
-
-        if item is None:
-            unmatched.append(title)
-            continue
-
-        book_id = int(item["hpl_index"])
-        if book_id not in seen_ids:
-            seen_ids.add(book_id)
-            matched.append(item)
-
-    return matched, unmatched
-
-
 def _run_query_catalog_sql(
     conn: sqlite3.Connection, tool_input: dict[str, Any]
 ) -> dict[str, Any]:
@@ -369,16 +315,23 @@ def dispatch_tool(
             return {"error": "seed_titles must be a list of strings"}, []
         top_k = max(1, min(int(tool_input.get("top_k", 8)), MAX_TOOL_LIMIT))
 
-        if conn is not None:
-            matched, unmatched = _resolve_seed_titles(conn, raw_titles)
-        else:
-            with closing(connect_ro()) as ro_conn:
-                matched, unmatched = _resolve_seed_titles(ro_conn, raw_titles)
+        try:
+            try:
+                from . import recommender
+            except ImportError:
+                import recommender  # type: ignore[import-not-found]
+        except ImportError:
+            return {
+                "recommendations": [],
+                "error": "SASRec recommender module (recommender.py) is not available.",
+            }, []
 
-        if not matched:
+        rec = recommender.get_recommender()
+        resolved = rec.resolve_titles(raw_titles)
+        if not resolved["matches"]:
             return {
                 "matched_seeds": [],
-                "unmatched_titles": unmatched,
+                "unmatched_titles": resolved["unmatched_titles"],
                 "recommendations": [],
                 "message": (
                     "No matching books were found in the catalog. "
@@ -386,18 +339,24 @@ def dispatch_tool(
                 ),
             }, []
 
-        seed_ids = [int(b["hpl_index"]) for b in matched]
-        rec_payload = _run_recommend_with_sasrec(seed_ids, top_k)
-        recommendations = rec_payload.get("recommendations", [])
+        rec_payload = rec.recommend_from_history(resolved["matched_ids"], top_k=top_k)
+        recommendations = list(rec_payload.get("items", []))
         payload = {
+            "status": rec_payload.get("status"),
+            "reason": rec_payload.get("reason"),
             "matched_seeds": [
-                {"hpl_index": b["hpl_index"], "title": b["title"]} for b in matched
+                {
+                    "id": m["id"],
+                    "title": m["title"],
+                    "sasrec_eligible": m["sasrec_eligible"],
+                }
+                for m in resolved["matches"]
             ],
-            "unmatched_titles": unmatched,
+            "unmatched_titles": resolved["unmatched_titles"],
+            "used_ids": rec_payload.get("used_ids", []),
+            "skipped_ids": rec_payload.get("skipped_ids", []),
             "recommendations": recommendations,
         }
-        if "error" in rec_payload:
-            payload["error"] = rec_payload["error"]
         cards = [
             c
             for item in recommendations

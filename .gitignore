@@ -180,6 +180,7 @@ cython_debug/
 .cursorignore
 .cursorindexingignore
 
+node_modules/
 .env
 .env.local
 serviceAccount.json

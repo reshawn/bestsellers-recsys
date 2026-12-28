@@ -42,6 +42,9 @@ from typing import Any, Callable
 import numpy as np
 from rank_bm25 import BM25Okapi
 
+from typing import Iterable, Sequence
+import torch
+
 try:
     from .build_db import ALLOWED_COLUMNS
     from .db import SUMMARY_SQL_COLUMNS, _parse_mood_dict, connect_ro, get_db_path, parse_mood_params
@@ -67,6 +70,89 @@ _BM25_TEXT_COLUMNS = (
     "writing_style",
 )
 
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+
+_ENCODER_CACHE: dict[tuple[str, str, str], object] = {}
+
+
+def _l2_normalize_rows(mat: np.ndarray) -> np.ndarray:
+    norms = np.linalg.norm(mat, axis=1, keepdims=True)
+    return np.where(norms > 0.0, mat / np.maximum(norms, 1e-12), 0.0).astype(np.float32)
+
+
+def _get_encoder(
+    model_name: str = "Qwen/Qwen3-Embedding-4B",
+    device: str | None = None,
+    dtype: str = "float16",
+):
+    """Lazily load and cache a SentenceTransformer encoder per (model, device, dtype)."""
+    from sentence_transformers import SentenceTransformer
+
+    resolved_device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    cache_key = (model_name, resolved_device, dtype)
+    if cache_key not in _ENCODER_CACHE:
+        model = SentenceTransformer(model_name, device=resolved_device)
+        if resolved_device.startswith("cuda") and dtype in {"float16", "fp16", "half"}:
+            try:
+                model.half()
+            except Exception:
+                pass
+        _ENCODER_CACHE[cache_key] = model
+    return _ENCODER_CACHE[cache_key]
+
+
+def _encode(
+    texts: Sequence[str] | Iterable[str],
+    *,
+    model_name: str = "Qwen/Qwen3-Embedding-4B",
+    batch_size: int = 16,
+    normalize: bool = True,
+    keep_empty_as_zeros: bool = True,
+    prompt_name: str | None = None,
+    device: str | None = None,
+    dtype: str = "float16",
+    output_dtype: np.dtype | type = np.float32,
+    show_progress_bar: bool = False,
+) -> np.ndarray:
+    """
+    Encode texts into a (N, D) embedding matrix.
+
+    - Preserves input order.
+    - Optionally keeps blank/whitespace strings as exact zero vectors (matching the notebook).
+    - Safe to call repeatedly from RAG retrieval or ingestion code.
+    """
+    text_list = ["" if t is None else str(t) for t in texts]
+    if not text_list:
+        return np.empty((0, 0), dtype=output_dtype)
+
+    encoder = _get_encoder(model_name=model_name, device=device, dtype=dtype)
+
+    if keep_empty_as_zeros:
+        non_empty_idx = [i for i, t in enumerate(text_list) if t.strip()]
+        if not non_empty_idx:
+            dim = int(encoder.get_sentence_embedding_dimension())
+            return np.zeros((len(text_list), dim), dtype=output_dtype)
+        payload = [text_list[i] for i in non_empty_idx]
+    else:
+        non_empty_idx = list(range(len(text_list)))
+        payload = text_list
+
+    encode_kwargs = {
+        "batch_size": batch_size,
+        "normalize_embeddings": normalize,
+        "convert_to_numpy": True,
+        "show_progress_bar": show_progress_bar,
+    }
+    if prompt_name is not None:
+        encode_kwargs["prompt_name"] = prompt_name
+
+    emb_valid = encoder.encode(payload, **encode_kwargs).astype(np.float32)
+    if normalize:
+        emb_valid = _l2_normalize_rows(emb_valid)
+
+    full = np.zeros((len(text_list), emb_valid.shape[1]), dtype=np.float32)
+    full[non_empty_idx] = emb_valid
+    return full.astype(output_dtype, copy=False)
 
 def tokenize(text: str) -> list[str]:
     """Lowercase alphanumeric tokenizer matching the evaluation notebook."""
@@ -445,10 +531,22 @@ class CatalogRetriever:
         return results
 
 
+# bm25 only # ALSO comment the embeddings and book ids paths in .env
+# @lru_cache(maxsize=1)
+# def get_retriever() -> CatalogRetriever:
+#     """Return a process-level CatalogRetriever singleton."""
+#     return CatalogRetriever()
+
+
+# def search_books_hybrid(query: str, top_k: int = 8) -> list[dict[str, Any]]:
+#     """Run catalog search via the process-level CatalogRetriever singleton."""
+#     return get_retriever().search_catalog(query, top_k=top_k)
+
+# bm25+dense with all-MiniLM-L6-v2
 @lru_cache(maxsize=1)
 def get_retriever() -> CatalogRetriever:
     """Return a process-level CatalogRetriever singleton."""
-    return CatalogRetriever()
+    return CatalogRetriever(query_encoder=_encode)
 
 
 def search_books_hybrid(query: str, top_k: int = 8) -> list[dict[str, Any]]:

@@ -4,7 +4,15 @@ export default function ChatBookCard({ book }) {
   const [expanded, setExpanded] = useState(false)
 
   const subtitle = [book.first_author, book.year].filter(Boolean).join(' · ')
-  const tags = [book.category, book.cat8_single].filter(Boolean)
+  const tags = [
+    ...new Set([book.category, book.cat8_single, book.cat100_single].filter(Boolean)),
+  ]
+  const moods =
+    book.mood_weights && typeof book.mood_weights === 'object'
+      ? Object.entries(book.mood_weights)
+          .filter(([, weight]) => typeof weight === 'number' && weight > 0)
+          .sort((a, b) => b[1] - a[1])
+      : []
 
   return (
     <article className={`chat-book-card ${expanded ? 'expanded' : ''}`}>
@@ -34,6 +42,28 @@ export default function ChatBookCard({ book }) {
               ))}
             </div>
           )}
+          {book.description && (
+            <div>
+              <div className="detail-field-label">Description</div>
+              <div className="detail-field-value">{book.description}</div>
+            </div>
+          )}
+          {moods.length > 0 && (
+            <div>
+              <div className="detail-field-label">Moods</div>
+              <div className="mood-pills">
+                {moods.map(([mood, weight]) => (
+                  <span
+                    key={mood}
+                    className="pill"
+                    title={`${mood}: ${weight.toFixed(2)}`}
+                  >
+                    {mood}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="chat-book-grid">
             {book.perceived_pace && (
               <div>
@@ -60,6 +90,18 @@ export default function ChatBookCard({ book }) {
               </div>
             )}
           </div>
+          {book.writing_style && (
+            <div>
+              <div className="detail-field-label">Writing style</div>
+              <div className="detail-field-value">{book.writing_style}</div>
+            </div>
+          )}
+          {book.author_experience && (
+            <div>
+              <div className="detail-field-label">Author style</div>
+              <div className="detail-field-value">{book.author_experience}</div>
+            </div>
+          )}
         </div>
       )}
     </article>

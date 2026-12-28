@@ -4,6 +4,7 @@ import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
   linkWithCredential,
+  linkWithPopup,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInAnonymously,
@@ -92,29 +93,28 @@ export function AuthProvider({ children }) {
   }, [ensureSignedIn])
 
   const signInWithGoogle = useCallback(async () => {
-    const provider = new GoogleAuthProvider()
-    const activeUser = auth.currentUser || user
+    const provider = new GoogleAuthProvider();
+    const activeUser = auth.currentUser || user;
 
     if (activeUser?.isAnonymous) {
       try {
-        const credential = GoogleAuthProvider.credentialFromResult?.(null) || provider
-        const result = await linkWithCredential(activeUser, credential)
-        setUser(result.user)
-        return result.user
+        const result = await linkWithPopup(activeUser, provider);
+        setUser(result.user);
+        return result.user;
       } catch (err) {
         if (GOOGLE_IN_USE_CODES.has(err?.code)) {
-          const result = await signInWithPopup(auth, provider)
-          setUser(result.user)
-          return result.user
+          const result = await signInWithPopup(auth, provider);
+          setUser(result.user);
+          return result.user;
         }
-        throw err
+        throw err;
       }
     }
 
-    const result = await signInWithPopup(auth, provider)
-    setUser(result.user)
-    return result.user
-  }, [user])
+    const result = await signInWithPopup(auth, provider);
+    setUser(result.user);
+    return result.user;
+  }, [user]);
 
   const signInWithEmail = useCallback(async (email, password) => {
     const result = await signInWithEmailAndPassword(auth, email.trim(), password)

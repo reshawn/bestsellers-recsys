@@ -15,6 +15,7 @@ from contextlib import closing
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 from typing import Any
 
@@ -22,15 +23,16 @@ import anthropic
 
 try:
     from .build_db import ALLOWED_COLUMNS, ALLOWED_MOODS
-    from .db import connect_ro, query_books
+    from .db import _parse_mood_dict, connect_ro, query_books
 except ImportError:
     from build_db import ALLOWED_COLUMNS, ALLOWED_MOODS
-    from db import connect_ro, query_books
+    from db import _parse_mood_dict, connect_ro, query_books
 
 MODEL_NAME = "claude-haiku-5-5"
 MAX_TOKENS = 800
-MAX_TOOL_ROUNDS = 3
+MAX_TOOL_CALLS = 3
 MAX_TOOL_LIMIT = 20
+MAX_SUGGESTION_CARDS = 5
 
 AGGREGATABLE_COLUMNS: frozenset[str] = frozenset(
     {"category", "cat8_single", "cat100_single", "perceived_pace", "plot_pace"}
@@ -41,6 +43,12 @@ SYSTEM_PROMPT = (
     "Answer strictly from tool results returned in this conversation. "
     "Never fabricate book titles, authors, publication years, moods, or other metadata. "
     "Cite book titles and publication years cleanly when present in tool output. "
+    f"You have a maximum of {MAX_TOOL_CALLS} total tool calls per turn across all "
+    "rounds (parallel calls count individually). Prioritize the most essential queries "
+    "and combine filters or seed titles into fewer calls when possible. "
+    f"When recommending or listing books, present at most {MAX_SUGGESTION_CARDS} "
+    "suggestions so your reply matches the displayed cards, using exact titles from "
+    "tool output. "
     "If no valid catalog match exists, state that clearly. "
     "For recommendations based on books the user enjoyed, call recommend_with_sasrec "
     "with the mentioned title(s) so IDs are verified first; if zero valid titles match, "
@@ -393,22 +401,110 @@ def _serialize_assistant_content(content_blocks: list[Any]) -> list[dict[str, An
             )
     return serialized
 
+def _normalize_for_match(text: str) -> str:
+    return re.sub(r"[\W_]+", " ", text.lower()).strip()
 
+def _select_cards(
+    cards: list[dict[str, Any]], reply_text: str, limit: int
+) -> list[dict[str, Any]]:
+    """Prioritize cards cited in reply_text (in mention order), then cap to limit."""
+    if limit <= 0 or not cards:
+        return []
+    if not reply_text:
+        return cards[:limit]
+
+    norm_reply = _normalize_for_match(reply_text)
+    cited: list[tuple[int, int, int, dict[str, Any]]] = []
+    uncited: list[dict[str, Any]] = []
+    for idx, card in enumerate(cards):
+        title = _normalize_for_match(str(card.get("title") or ""))
+        match = (
+            re.search(rf"(?<!\w){re.escape(title)}(?!\w)", norm_reply)
+            if title
+            else None
+        )
+        if match:
+            cited.append((match.start(), -len(title), idx, card))
+        else:
+            uncited.append(card)
+
+    cited.sort(key=lambda item: (item[0], item[1], item[2]))
+    return ([card for _, _, _, card in cited] + uncited)[:limit]
+
+
+HYDRATE_COLUMNS = (
+    "hpl_index",
+    "mood_weights_json",
+    "writing_style",
+    "author_experience",
+    "cat100_single",
+    "description"
+)
+
+DISPLAY_FIELDS = (
+    *CARD_FIELDS,
+    "mood_weights",
+    "cat100_single",
+    "writing_style",
+    "author_experience",
+    "description"
+)
+
+
+def _hydrate_cards(
+    cards: list[dict[str, Any]],
+    conn: sqlite3.Connection | None = None,
+) -> list[dict[str, Any]]:
+    """Attach display-only metadata from SQLite strictly to final selected cards."""
+    ids = [c["hpl_index"] for c in cards if c.get("hpl_index") is not None]
+    if not ids:
+        return cards
+
+    placeholders = ", ".join("?" for _ in ids)
+    sql = (
+        f"SELECT {', '.join(HYDRATE_COLUMNS)} FROM books "
+        f"WHERE hpl_index IN ({placeholders})"
+    )
+    if conn is not None:
+        rows = conn.execute(sql, ids).fetchall()
+    else:
+        with closing(connect_ro()) as ro_conn:
+            rows = ro_conn.execute(sql, ids).fetchall()
+
+    by_id: dict[Any, dict[str, Any]] = {}
+    for row in rows:
+        item = dict(row)
+        item["mood_weights"] = _parse_mood_dict(item.pop("mood_weights_json", None))
+        by_id[item["hpl_index"]] = item
+
+    hydrated: list[dict[str, Any]] = []
+    for card in cards:
+        merged = {**card, **by_id.get(card.get("hpl_index"), {})}
+        hydrated.append(
+            {
+                k: merged[k]
+                for k in DISPLAY_FIELDS
+                if k in merged and merged[k] is not None
+            }
+        )
+    return hydrated
+    
 def run_chat(
     messages: list[dict[str, Any]],
     *,
     client: Any | None = None,
     conn: sqlite3.Connection | None = None,
 ) -> dict[str, Any]:
-    """Run grounded tool-calling chat with prompt caching and bounded iterations."""
+    """Run grounded tool-calling chat with prompt caching and a hard tool-call budget."""
     llm_client = client if client is not None else get_anthropic_client()
     conversation = [dict(m) for m in messages]
     collected_cards: list[dict[str, Any]] = []
     seen_card_keys: set[Any] = set()
     tools_used: list[str] = []
     last_text = ""
+    needs_final_reply = False
 
-    for _round in range(MAX_TOOL_ROUNDS):
+    while len(tools_used) < MAX_TOOL_CALLS:
         response = llm_client.messages.create(
             model=MODEL_NAME,
             max_tokens=MAX_TOKENS,
@@ -434,12 +530,40 @@ def run_chat(
             }
         )
 
+        print(tool_uses)
         tool_results: list[dict[str, Any]] = []
         for tool_call in tool_uses:
+            if len(tools_used) >= MAX_TOOL_CALLS:
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": tool_call.id,
+                        "is_error": True,
+                        "content": json.dumps(
+                            {
+                                "error": (
+                                    f"Tool call skipped: maximum of {MAX_TOOL_CALLS} "
+                                    "tool calls per turn reached. Answer now using "
+                                    "the completed results."
+                                ),
+                                "tool_calls_remaining": 0,
+                            }
+                        ),
+                    }
+                )
+                continue
+
             tools_used.append(tool_call.name)
             payload, cards = dispatch_tool(
                 tool_call.name, dict(tool_call.input or {}), conn=conn
             )
+            remaining = MAX_TOOL_CALLS - len(tools_used)
+            payload["tool_calls_remaining"] = remaining
+            if remaining == 0:
+                payload["note"] = (
+                    "Tool-call limit reached. Answer now using the tool results gathered so far."
+                )
+
             for card in cards:
                 key = card.get("hpl_index", card.get("title"))
                 if key not in seen_card_keys:
@@ -455,15 +579,27 @@ def run_chat(
 
         conversation.append({"role": "user", "content": tool_results})
 
-    if not last_text:
-        last_text = (
-            "I reached the tool-call limit before completing a summary. "
-            "Please refine your question or try again."
-        )
+        if len(tools_used) >= MAX_TOOL_CALLS:
+            needs_final_reply = True
+            break
 
+    if needs_final_reply:
+        final_response = llm_client.messages.create(
+            model=MODEL_NAME,
+            max_tokens=MAX_TOKENS,
+            system=SYSTEM_BLOCKS,
+            tools=TOOLS,
+            tool_choice={"type": "none"},
+            messages=conversation,
+        )
+        final_text = _extract_text(final_response.content)
+        if final_text:
+            last_text = final_text
+
+    selected = _select_cards(collected_cards, last_text, MAX_SUGGESTION_CARDS)
     return {
         "reply": last_text,
-        "book_cards": collected_cards,
+        "book_cards": _hydrate_cards(selected, conn=conn),
         "tools_used": tools_used,
         "model": MODEL_NAME,
     }

@@ -655,7 +655,9 @@ select {
 .chat-book-list {
   margin-top: 12px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  /* below is the original grid-like card layout, not 1 per row */
+  /* grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));  */
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 

@@ -1,5 +1,8 @@
 """Minimal FastAPI service exposing the read-only bestsellers catalog."""
 
+from dotenv import load_dotenv
+load_dotenv()
+
 from contextlib import closing
 import os
 from typing import Any, Literal

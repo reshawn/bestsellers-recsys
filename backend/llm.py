@@ -530,6 +530,7 @@ def run_chat(
             }
         )
 
+        print("\n\nTOOL USES:")
         print(tool_uses)
         tool_results: list[dict[str, Any]] = []
         for tool_call in tool_uses:
@@ -576,6 +577,8 @@ def run_chat(
                     "content": json.dumps(payload),
                 }
             )
+            print("\n\nTOOL PAYLOAD:")
+            print(payload)
 
         conversation.append({"role": "user", "content": tool_results})
 

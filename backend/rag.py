@@ -482,7 +482,7 @@ class CatalogRetriever:
             pool = max(self.pool_size, top_k)
             q_vec = query_embedding
             if q_vec is None and self._query_encoder is not None and self.has_embeddings:
-                q_vec = self._query_encoder(query)
+                q_vec = self._query_encoder([query], model_name="sentence-transformers/all-MiniLM-L6-v2")
 
             dense_scores: dict[int, float] = {}
             dense_ranked: list[int] = []

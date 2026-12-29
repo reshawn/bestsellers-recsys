@@ -76,11 +76,13 @@ def _parse_mood_dict(raw: str | None) -> dict[str, float]:
     if not isinstance(parsed, dict):
         return {}
     return {
-        k.strip().lower(): float(v)
+        k.strip(): float(v)
         for k, v in parsed.items()
         if isinstance(k, str) and not isinstance(v, bool) and isinstance(v, (int, float))
     }
 
+
+_MOOD_CANONICAL: dict[str, str] = {m.lower(): m for m in ALLOWED_MOODS}
 
 def parse_mood_params(raw_moods: list[str] | None) -> list[str]:
     """Parse repeatable/comma-separated mood inputs, normalize, deduplicate, and validate."""
@@ -89,12 +91,13 @@ def parse_mood_params(raw_moods: list[str] | None) -> list[str]:
     seen: dict[str, None] = {}
     for entry in raw_moods:
         for token in entry.split(","):
-            mood = token.strip().lower()
-            if not mood:
+            raw_key = token.strip().lower()
+            if not raw_key:
                 continue
-            if mood not in ALLOWED_MOODS:
-                raise ValueError(f"Invalid mood filter: {mood!r}")
-            seen[mood] = None
+            canonical = _MOOD_CANONICAL.get(raw_key)
+            if canonical is None:
+                raise ValueError(f"Invalid mood filter: {token.strip()!r}")
+            seen[canonical] = None
     return list(seen)
 
 
@@ -207,10 +210,26 @@ def query_books(
     ).fetchone()[0]
 
     sort_col = ALLOWED_COLUMNS[sort_by]
+    if sort_by == "first_list_appearance":
+        iso_expr = (
+            "substr(b.first_list_appearance, 7, 4) || '-' || "
+            "substr(b.first_list_appearance, 4, 2) || '-' || "
+            "substr(b.first_list_appearance, 1, 2)"
+        )
+        is_valid = (
+            "b.first_list_appearance GLOB '[0-9][0-9]/[0-9][0-9]/[0-9][0-9][0-9][0-9]'"
+        )
+        order_by_sql = (
+            f"CASE WHEN {is_valid} THEN 0 ELSE 1 END ASC, "
+            f"CASE WHEN {is_valid} THEN {iso_expr} END {direction.upper()}, "
+            f"b.hpl_index ASC"
+        )
+    else:
+        order_by_sql = f"b.{sort_col} {direction.upper()}, b.hpl_index ASC"
     summary_cols = ", ".join(f"b.{c}" for c in SUMMARY_SQL_COLUMNS)
     rows = conn.execute(
         f"SELECT {summary_cols}, b.mood_weights_json FROM {from_sql} {where_sql} "
-        f"ORDER BY b.{sort_col} {direction.upper()}, b.hpl_index ASC "
+        f"ORDER BY {order_by_sql} "
         f"LIMIT ? OFFSET ?",
         [*params, page_size, offset],
     ).fetchall()

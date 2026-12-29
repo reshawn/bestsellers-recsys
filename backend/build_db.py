@@ -185,7 +185,7 @@ def _parse_mood_rows(hpl_index: int, raw: str | None) -> list[tuple[int, str, fl
     for key, val in parsed.items():
         if not isinstance(key, str) or isinstance(val, bool) or not isinstance(val, (int, float)):
             continue
-        mood = key.strip().lower()
+        mood = key.strip()
         if mood:
             rows.append((hpl_index, mood, float(val)))
     return rows

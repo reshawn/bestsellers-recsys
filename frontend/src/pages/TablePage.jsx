@@ -18,8 +18,8 @@ const features = tableFeatures({
 const PAGE_SIZE = 25
 const DEBOUNCE_MS = 300
 
-const CATEGORY_OPTIONS = ['Fiction', 'Nonfiction']
-const PACE_OPTIONS = ['Slow', 'Moderate', 'Fast']
+const CATEGORY_OPTIONS = ['Fiction', 'Non-Fiction']
+const PACE_OPTIONS = ['Slow', 'Medium', 'Fast']
 
 function formatNumber(value) {
   if (typeof value !== 'number' || Number.isNaN(value)) return '—'
@@ -220,6 +220,11 @@ export default function TablePage() {
         header: 'Arousal',
         cell: (info) => <span className="cell-num">{formatNumber(info.getValue())}</span>,
       },
+      {
+        accessorKey: 'first_list_appearance',
+        header: 'First Appeared',
+        cell: (info) => <span className="cell-num">{info.getValue() || '—'}</span>,
+      },
     ],
     [],
   )
@@ -258,6 +263,25 @@ export default function TablePage() {
 
   const updateFilter = (setter) => (e) => {
     setter(e.target.value)
+    setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }))
+  }
+
+  const dateSortValue =
+    sorting[0]?.id === 'first_list_appearance'
+      ? sorting[0].desc
+        ? 'newest'
+        : 'oldest'
+      : ''
+
+  const handleDateSortChange = (e) => {
+    const val = e.target.value
+    if (val === 'newest') {
+      setSorting([{ id: 'first_list_appearance', desc: true }])
+    } else if (val === 'oldest') {
+      setSorting([{ id: 'first_list_appearance', desc: false }])
+    } else {
+      setSorting([{ id: 'title', desc: false }])
+    }
     setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }))
   }
 
@@ -362,6 +386,20 @@ export default function TablePage() {
                 {opt}
               </option>
             ))}
+          </select>
+        </div>
+
+        <div className="control-group">
+          <label htmlFor="sort-appearance">List Appearance</label>
+          <select
+            id="sort-appearance"
+            className="select"
+            value={dateSortValue}
+            onChange={handleDateSortChange}
+          >
+            <option value="">Default (Title)</option>
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
           </select>
         </div>
 

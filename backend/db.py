@@ -22,6 +22,7 @@ SUMMARY_SQL_COLUMNS = (
     "plot_pace",
     "valence",
     "arousal",
+    "first_list_appearance",
 )
 
 SUMMARY_COLUMNS = (*SUMMARY_SQL_COLUMNS, "mood_weights")
@@ -89,7 +90,7 @@ def parse_mood_params(raw_moods: list[str] | None) -> list[str]:
     seen: dict[str, None] = {}
     for entry in raw_moods:
         for token in entry.split(","):
-            mood = token.strip().lower()
+            # mood = token.strip().lower()
             if not mood:
                 continue
             if mood not in ALLOWED_MOODS:

@@ -22,6 +22,7 @@ SUMMARY_SQL_COLUMNS = (
     "plot_pace",
     "valence",
     "arousal",
+    "first_list_appearance",
 )
 
 SUMMARY_COLUMNS = (*SUMMARY_SQL_COLUMNS, "mood_weights")

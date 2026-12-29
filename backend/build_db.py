@@ -10,7 +10,7 @@ from pathlib import Path
 
 DEFAULT_CSV_PATH = (
     Path(__file__).resolve().parent.parent
-    / "llm-tasks/data/hydrogen_evaluation_and_generation/df_hydrogen_prepared.csv"
+    / "llm-tasks/data/hydrogen_evaluation_and_generation/df_hydrogen_prepared_for_live.csv"
 )
 DEFAULT_DB_PATH = Path(__file__).resolve().parent / "catalog.db"
 
@@ -28,6 +28,7 @@ ALLOWED_COLUMNS: dict[str, str] = {
     "plot_pace_ord": "plot_pace_ord",
     "valence": "valence",
     "arousal": "arousal",
+    "first_list_appearance": "first_list_appearance"
 }
 
 SORTABLE_COLUMNS: frozenset[str] = frozenset(ALLOWED_COLUMNS)
@@ -35,28 +36,28 @@ SORTABLE_COLUMNS: frozenset[str] = frozenset(ALLOWED_COLUMNS)
 # Explicit 22-mood allowlist derived from df_hydrogen_prepared.csv mood_weights_json keys.
 ALLOWED_MOODS: frozenset[str] = frozenset(
     {
-        "adventurous",
-        "analytical",
-        "challenging",
-        "clever",
-        "dark",
-        "feel-good",
-        "funny",
-        "hopeful",
-        "immersive",
-        "informative",
-        "inspiring",
-        "lighthearted",
-        "melancholic",
-        "mysterious",
-        "passionate",
-        "practical",
-        "reflective",
-        "relaxing",
-        "tense",
-        "thought-provoking",
-        "unsettling",
-        "whimsical",
+        "Adventurous",
+        "Analytical",
+        "Challenging",
+        "Clever",
+        "Dark",
+        "Feel-Good",
+        "Funny",
+        "Hopeful",
+        "Immersive",
+        "Informative",
+        "Inspiring",
+        "Lighthearted",
+        "Melancholic",
+        "Mysterious",
+        "Passionate",
+        "Practical",
+        "Reflective",
+        "Relaxing",
+        "Tense",
+        "Thought-Provoking",
+        "Unsettling",
+        "Whimsical",
     }
 )
 
@@ -85,6 +86,7 @@ CSV_COLUMNS = (
     "arousal",
     "writing_style",
     "author_experience",
+    "first_list_appearance",
 )
 
 INT_COLUMNS = {"hpl_index", "perceived_pace_ord", "plot_pace_ord"}
@@ -115,7 +117,8 @@ CREATE TABLE books (
     valence REAL,
     arousal REAL,
     writing_style TEXT,
-    author_experience TEXT
+    author_experience TEXT,
+    first_list_appearance TEXT
 );
 
 CREATE TABLE meta (
@@ -141,6 +144,7 @@ CREATE INDEX idx_books_perceived_pace ON books(perceived_pace);
 CREATE INDEX idx_books_plot_pace ON books(plot_pace);
 CREATE INDEX idx_books_valence ON books(valence);
 CREATE INDEX idx_books_arousal ON books(arousal);
+CREATE INDEX idx_books_first_list_appearance ON books(first_list_appearance);
 
 CREATE VIRTUAL TABLE books_fts USING fts5(
     title,

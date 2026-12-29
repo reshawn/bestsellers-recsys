@@ -4,6 +4,7 @@ import ChatBookCard from '../components/ChatBookCard.jsx'
 import SignInModal from '../components/SignInModal.jsx'
 import { links } from '../config/links.js'
 import { useAuth } from '../context/AuthContext.jsx'
+import ReactMarkdown from 'react-markdown'
 
 export default function ChatPage() {
   const { user, ensureSignedIn, getIdToken } = useAuth()
@@ -150,7 +151,23 @@ export default function ChatPage() {
             key={msg.id}
             className={`chat-bubble ${msg.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-assistant'}`}
           >
-            <p className="chat-bubble-text">{msg.content}</p>
+            {msg.role === 'assistant' ? (
+              <div className="chat-bubble-text chat-bubble-markdown">
+                <ReactMarkdown
+                  components={{
+                    a: ({ href, children }) => (
+                      <a href={href} target="_blank" rel="noopener noreferrer">
+                        {children}
+                      </a>
+                    ),
+                  }}
+                >
+                  {msg.content}
+                </ReactMarkdown>
+              </div>
+            ) : (
+              <p className="chat-bubble-text">{msg.content}</p>
+            )}
             {msg.bookCards && msg.bookCards.length > 0 && (
               <div className="chat-book-list" aria-label="Recommended books">
                 {msg.bookCards.map((book, idx) => (

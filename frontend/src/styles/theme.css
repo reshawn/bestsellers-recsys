@@ -647,6 +647,40 @@ select {
   white-space: pre-wrap;
 }
 
+.chat-bubble-markdown {
+  white-space: normal;
+}
+
+.chat-bubble-markdown > :first-child {
+  margin-top: 0;
+}
+
+.chat-bubble-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.chat-bubble-markdown p,
+.chat-bubble-markdown ul,
+.chat-bubble-markdown ol {
+  margin: 0.45rem 0;
+}
+
+.chat-bubble-markdown ul,
+.chat-bubble-markdown ol {
+  padding-left: 1.25rem;
+}
+
+.chat-bubble-markdown li + li {
+  margin-top: 0.25rem;
+}
+
+.chat-bubble-markdown h1,
+.chat-bubble-markdown h2,
+.chat-bubble-markdown h3 {
+  font-size: 1rem;
+  margin: 0.6rem 0 0.25rem;
+}
+
 .chat-loading {
   color: var(--ink-muted);
   font-style: italic;

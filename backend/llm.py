@@ -53,6 +53,8 @@ SYSTEM_PROMPT = (
     "For recommendations based on books the user enjoyed, call recommend_with_sasrec "
     "with the mentioned title(s) so IDs are verified first; if zero valid titles match, "
     "ask the user to clarify exact titles."
+    # "Format replies with lightweight Markdown (bold titles, brief bullet or numbered lists); "
+    # "do not use headings, tables, raw HTML, or external links unless returned in tool output."
 )
 
 SYSTEM_BLOCKS: list[dict[str, Any]] = [
@@ -444,7 +446,7 @@ def _extract_text(content_blocks: list[Any]) -> str:
         for block in content_blocks
         if getattr(block, "type", None) == "text" and getattr(block, "text", None)
     ]
-    return "\n".join(parts).strip()
+    return "\n\n".join(parts).strip()
 
 
 def _serialize_assistant_content(content_blocks: list[Any]) -> list[dict[str, Any]]:

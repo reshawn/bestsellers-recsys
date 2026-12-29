@@ -13,6 +13,9 @@ const HIDDEN_KEYS = new Set([
   'mood_weights_json',
   'cat8_multi_json',
   'cat100_multi_json',
+  'perceived_pace_ord',
+  'plot_pace_ord',
+
 ])
 
 const SUMMARY_KEYS = ['description', 'summary', 'blurb', 'overview']

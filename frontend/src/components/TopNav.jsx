@@ -55,7 +55,13 @@ export default function TopNav() {
         </div>
       </header>
 
-      <SignInModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
+      <SignInModal 
+        isOpen={modalOpen} 
+        onClose={() => setModalOpen(false)}
+        reason={
+          'Sign in with Google or Email/Password to unlock a higher daily usage limit. This is just for reducing the risk of abuse/overuse.'
+        }
+      />
     </>
   )
 }

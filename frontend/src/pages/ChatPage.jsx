@@ -223,7 +223,7 @@ export default function ChatPage() {
               className="link-btn"
               onClick={() => setSignInOpen(true)}
             >
-              Sign in (Google or Email)
+              Sign in for a higher daily quota
             </button>
           )}
         </div>
@@ -234,7 +234,7 @@ export default function ChatPage() {
         onClose={() => setSignInOpen(false)}
         reason={
           quotaPrompt ||
-          'Sign in with Google or Email/Password to unlock a higher daily chat limit.'
+          'Sign in with Google or Email/Password to unlock a higher daily usage limit. This is just for reducing the risk of abuse/overuse.'
         }
       />
     </main>

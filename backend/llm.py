@@ -63,6 +63,27 @@ SYSTEM_BLOCKS: list[dict[str, Any]] = [
     }
 ]
 
+CATEGORY_VALUES: tuple[str, ...] = ("Fiction", "Non-Fiction")
+PACE_VALUES: tuple[str, ...] = ("Fast", "Medium", "Slow")
+CAT8_VALUES: tuple[str, ...] = (
+    "Contemporary/General",
+    "Fantasy",
+    "Historical",
+    "Horror",
+    "Mystery",
+    "Romance",
+    "Sci-Fi",
+    "Thriller",
+    "arts_literature_and_media",
+    "economics_business_and_finance",
+    "history_and_biography",
+    "medicine_health_and_psychology",
+    "philosophy_religion_and_mythology",
+    "practical_arts_recreation_and_reference",
+    "science_mathematics_and_technology",
+    "society_politics_and_law",
+)
+
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "search_books_hybrid",
@@ -95,22 +116,64 @@ TOOLS: list[dict[str, Any]] = [
         "input_schema": {
             "type": "object",
             "properties": {
-                "q": {"type": "string", "description": "Optional keyword filter."},
+                "q": {
+                    "type": "string",
+                    "description": (
+                        "Optional FTS5 keyword filter over title, first_author, and "
+                        "description only (all words must match)."
+                    ),
+                },
                 "moods": {
                     "type": "array",
-                    "items": {"type": "string"},
-                    "description": f"Mood filters (allowlist: {', '.join(sorted(ALLOWED_MOODS))}).",
+                    "items": {"type": "string", "enum": sorted(ALLOWED_MOODS)},
+                    "description": (
+                        "Mood filters; multiple moods use AND matching (books must have all listed moods)."
+                    ),
                 },
-                "category": {"type": "string"},
-                "cat8_single": {"type": "string"},
-                "cat100_single": {"type": "string"},
-                "perceived_pace": {"type": "string"},
-                "plot_pace": {"type": "string"},
-                "first_author": {"type": "string"},
-                "valence_min": {"type": "number"},
-                "valence_max": {"type": "number"},
-                "arousal_min": {"type": "number"},
-                "arousal_max": {"type": "number"},
+                "category": {
+                    "type": "string",
+                    "enum": list(CATEGORY_VALUES),
+                },
+                "cat8_single": {
+                    "type": "string",
+                    "enum": list(CAT8_VALUES),
+                    "description": "Broad genre/category (Title Case for Fiction, snake_case for Non-Fiction).",
+                },
+                "cat100_single": {
+                    "type": "string",
+                    "description": (
+                        "Exact fine-grained subcategory (158 distinct values). Prefer "
+                        "cat8_single or search_books_hybrid unless the exact stored string is known."
+                    ),
+                },
+                "perceived_pace": {
+                    "type": "string",
+                    "enum": list(PACE_VALUES),
+                },
+                "plot_pace": {
+                    "type": "string",
+                    "enum": list(PACE_VALUES),
+                },
+                "first_author": {
+                    "type": "string",
+                    "description": "Substring match in 'First Last' order.",
+                },
+                "valence_min": {
+                    "type": "number",
+                    "description": "Minimum emotional valence (dataset range: -0.9 to 0.85).",
+                },
+                "valence_max": {
+                    "type": "number",
+                    "description": "Maximum emotional valence (dataset range: -0.9 to 0.85).",
+                },
+                "arousal_min": {
+                    "type": "number",
+                    "description": "Minimum arousal/intensity (dataset range: -0.6 to 0.85).",
+                },
+                "arousal_max": {
+                    "type": "number",
+                    "description": "Maximum arousal/intensity (dataset range: -0.6 to 0.85).",
+                },
                 "sort_by": {
                     "type": "string",
                     "enum": sorted(ALLOWED_COLUMNS),
@@ -124,7 +187,7 @@ TOOLS: list[dict[str, Any]] = [
                 "group_by": {
                     "type": "string",
                     "enum": sorted(AGGREGATABLE_COLUMNS),
-                    "description": "Optional column to return counts grouped by.",
+                    "description": "Optional column to return unfiltered counts grouped by.",
                 },
                 "limit": {
                     "type": "integer",
@@ -587,18 +650,34 @@ def run_chat(
             break
 
     if needs_final_reply:
-        final_response = llm_client.messages.create(
-            model=MODEL_NAME,
-            max_tokens=MAX_TOKENS,
-            system=SYSTEM_BLOCKS,
-            tools=TOOLS,
-            tool_choice={"type": "none"},
-            messages=conversation,
-        )
+        try:
+            final_response = llm_client.messages.create(
+                model=MODEL_NAME,
+                max_tokens=MAX_TOKENS,
+                system=SYSTEM_BLOCKS,
+                tools=TOOLS,
+                tool_choice={"type": "none"},
+                messages=conversation,
+            )
+            print("\n\nFINAL RESPONSE:", final_response.stop_reason, final_response.content)
+        except Exception as exc:
+            print("\n\nFINAL RESPONSE ERROR:", type(exc).__name__, exc)
+            raise
         final_text = _extract_text(final_response.content)
         if final_text:
             last_text = final_text
 
+        if not last_text:
+            last_text = (
+                "I reached the tool-call limit for this turn before generating a summary. "
+                "Here are the closest catalog matches found so far."
+                if collected_cards
+                else "I reached the tool-call limit for this turn without producing a final reply. Please try a narrower query."
+            )
+    if not last_text and not needs_final_reply:
+        last_text = (
+            "I'm sorry. Something went wrong, and I'm not sure what."
+        )
     selected = _select_cards(collected_cards, last_text, MAX_SUGGESTION_CARDS)
     return {
         "reply": last_text,

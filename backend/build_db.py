@@ -7,6 +7,7 @@ import os
 import sqlite3
 import sys
 from pathlib import Path
+import ast
 
 DEFAULT_CSV_PATH = (
     Path(__file__).resolve().parent.parent
@@ -182,7 +183,10 @@ def _parse_mood_rows(hpl_index: int, raw: str | None) -> list[tuple[int, str, fl
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError:
-        return []
+        try:
+            parsed = ast.literal_eval(raw)
+        except (ValueError, SyntaxError):
+            return []
     if not isinstance(parsed, dict):
         return []
     rows: list[tuple[int, str, float]] = []
@@ -226,12 +230,15 @@ def build_db(csv_path: Path, db_path: Path) -> int:
 
             batch = []
             mood_batch: list[tuple[int, str, float]] = []
+            mood_col_idx = CSV_COLUMNS.index("mood_weights_json")
             for row in reader:
-                coerced = tuple(_coerce(c, row.get(c, "")) for c in CSV_COLUMNS)
-                batch.append(coerced)
-                mood_batch.extend(
-                    _parse_mood_rows(coerced[0], row.get("mood_weights_json"))
+                coerced = [_coerce(c, row.get(c, "")) for c in CSV_COLUMNS]
+                mood_rows = _parse_mood_rows(coerced[0], row.get("mood_weights_json"))
+                coerced[mood_col_idx] = (
+                    json.dumps({m: w for _, m, w in mood_rows}) if mood_rows else None
                 )
+                batch.append(tuple(coerced))
+                mood_batch.extend(mood_rows)
                 if len(batch) >= 1000:
                     conn.executemany(insert_sql, batch)
                     if mood_batch:

@@ -4,6 +4,7 @@ const HIDDEN_KEYS = new Set([
   'first_author',
   'category',
   'cat8_single',
+  'first_list_appearance',
   'perceived_pace',
   'plot_pace',
   'valence',
@@ -79,7 +80,7 @@ export default function BookDetailCard({ book, loading, error }) {
         <div>
           <h3>{book.title}</h3>
           <div className="detail-subtitle">
-            {[book.first_author, book.category, book.cat8_single].filter(Boolean).join(' · ')}
+            {[book.first_author, book.category, book.cat8_single, book.first_list_appearance && `Became a bestseller on ${book.first_list_appearance}`].filter(Boolean).join(' · ')}
           </div>
         </div>
         {moodEntries.length > 0 && (

@@ -222,7 +222,7 @@ export default function TablePage() {
       },
       {
         accessorKey: 'first_list_appearance',
-        header: 'First Appeared',
+        header: 'First Listed',
         cell: (info) => <span className="cell-num">{info.getValue() || '—'}</span>,
       },
     ],
@@ -390,7 +390,7 @@ export default function TablePage() {
         </div>
 
         <div className="control-group">
-          <label htmlFor="sort-appearance">List Appearance</label>
+          <label htmlFor="sort-appearance">Sort by</label>
           <select
             id="sort-appearance"
             className="select"

@@ -212,17 +212,12 @@ def query_books(
 
     sort_col = ALLOWED_COLUMNS[sort_by]
     if sort_by == "first_list_appearance":
-        iso_expr = (
-            "substr(b.first_list_appearance, 7, 4) || '-' || "
-            "substr(b.first_list_appearance, 4, 2) || '-' || "
-            "substr(b.first_list_appearance, 1, 2)"
-        )
         is_valid = (
-            "b.first_list_appearance GLOB '[0-9][0-9]/[0-9][0-9]/[0-9][0-9][0-9][0-9]'"
+            "b.first_list_appearance GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
         )
         order_by_sql = (
             f"CASE WHEN {is_valid} THEN 0 ELSE 1 END ASC, "
-            f"CASE WHEN {is_valid} THEN {iso_expr} END {direction.upper()}, "
+            f"CASE WHEN {is_valid} THEN b.first_list_appearance END {direction.upper()}, "
             f"b.hpl_index ASC"
         )
     else:

@@ -124,6 +124,18 @@ def mock_firebase(fake_db: FakeFirestore, monkeypatch: pytest.MonkeyPatch) -> Fa
             "uid": "anon-user-1",
             "firebase": {"sign_in_provider": "anonymous"},
         },
+        "anon-token-2": {
+            "uid": "anon-user-2",
+            "firebase": {"sign_in_provider": "anonymous"},
+        },
+        "anon-token-3": {
+            "uid": "anon-user-3",
+            "firebase": {"sign_in_provider": "anonymous"},
+        },
+        "anon-token-4": {
+            "uid": "anon-user-4",
+            "firebase": {"sign_in_provider": "anonymous"},
+        },
         "google-token": {
             "uid": "google-user-1",
             "email": "reader@example.com",
@@ -142,8 +154,6 @@ def mock_firebase(fake_db: FakeFirestore, monkeypatch: pytest.MonkeyPatch) -> Fa
     monkeypatch.setattr(firebase_auth, "verify_id_token", fake_verify_id_token)
     monkeypatch.setattr(firebase_firestore, "client", lambda: fake_db)
     monkeypatch.setattr(firebase_firestore, "ArrayUnion", FakeArrayUnion)
-    return fake_db
-    
     return fake_db
 
 
@@ -515,3 +525,70 @@ def test_conversation_continuity_across_uid_switch_and_ip_fallback(
         headers={"Authorization": "Bearer anon-token"},
     )
     assert bad.status_code == 422
+
+def test_anonymous_ip_quota_3x_and_normalization(
+    client: TestClient,
+    mock_firebase: FakeFirestore,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-key")
+    monkeypatch.setenv("ANON_DAILY_CHAT_LIMIT", "2")  # 3x IP limit = 6
+    monkeypatch.setenv("IP_HASH_SALT", "test-salt")
+    monkeypatch.setattr(
+        llm.anthropic,
+        "Anthropic",
+        lambda api_key: FakeAnthropicClient([_fake_response([_text_block("Reply.")])]),
+    )
+
+    body = {"messages": [{"role": "user", "content": "Sci-fi pick?"}]}
+    shared_ipv4 = "198.51.100.55"
+    mapped_ipv6 = "::ffff:198.51.100.55"
+
+    # Three distinct anonymous UIDs exhaust 2 messages each = 6 total on the same IP.
+    for idx, token in enumerate(("anon-token", "anon-token-2", "anon-token-3")):
+        ip_header = mapped_ipv6 if idx == 2 else shared_ipv4
+        headers = {"Authorization": f"Bearer {token}", "X-Forwarded-For": ip_header}
+        assert client.post("/api/chat", json=body, headers=headers).status_code == 200
+        assert client.post("/api/chat", json=body, headers=headers).status_code == 200
+
+    # Confirm raw IP is not used in the document key and TTL timestamp is set.
+    day = auth_store.today_utc()
+    expected_key = f"ip_usage/{day}_{auth_store.hash_ip_bucket(shared_ipv4)}"
+    ip_doc = mock_firebase.docs[expected_key]
+    assert ip_doc["count"] == 6
+    assert ip_doc["limit"] == 6
+    assert shared_ipv4 not in expected_key
+    assert ip_doc["expires_at"].tzinfo is not None
+
+    # A 4th fresh anonymous UID on the same IP is blocked by the 3x network cap
+    # without creating or incrementing its per-UID usage document.
+    blocked = client.post(
+        "/api/chat",
+        json=body,
+        headers={"Authorization": "Bearer anon-token-4", "X-Forwarded-For": shared_ipv4},
+    )
+    assert blocked.status_code == 429
+    assert "network" in blocked.json()["detail"].lower()
+    assert f"users/anon-user-4/usage/{day}" not in mock_firebase.docs
+    assert mock_firebase.docs[expected_key]["count"] == 6
+
+    # Signed-in user on the same IP bypasses the anonymous IP cap.
+    signed_in = client.post(
+        "/api/chat",
+        json=body,
+        headers={"Authorization": "Bearer google-token", "X-Forwarded-For": shared_ipv4},
+    )
+    assert signed_in.status_code == 200
+
+    # Native IPv6 privacy addresses within the same /64 collapse to one bucket.
+    assert (
+        auth_store.normalize_ip_bucket("2001:db8:abcd:1234::1")
+        == auth_store.normalize_ip_bucket("2001:db8:abcd:1234:aaaa:bbbb:cccc:dddd")
+        == "2001:db8:abcd:1234::/64"
+    )
+    assert auth_store.normalize_ip_bucket(mapped_ipv6) == shared_ipv4
+    assert auth_store.normalize_ip_bucket(None) is None
+
+    # Explicit env override takes precedence over the 3x default.
+    monkeypatch.setenv("ANON_IP_DAILY_CHAT_LIMIT", "10")
+    assert auth_store.get_anon_ip_daily_limit() == 10

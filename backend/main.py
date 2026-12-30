@@ -3,14 +3,21 @@
 from dotenv import load_dotenv
 load_dotenv()
 
-from contextlib import closing
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, closing
 import os
 from typing import Any, Literal
+
 
 from uuid import uuid4
 from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+
+try:
+    from .rag import warmup_retriever
+except ImportError:
+    from rag import warmup_retriever
 
 try:
     from .auth_store import (
@@ -47,7 +54,13 @@ except ImportError:
     )
     from llm import run_chat
 
-app = FastAPI(title="Bestsellers RecSys API")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    warmup_retriever()
+    yield
+
+app = FastAPI(title="Bestsellers RecSys API", lifespan=lifespan)
 
 _raw_origins = os.environ.get(
     "ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
@@ -176,7 +189,7 @@ def chat(
     client_ip = extract_client_ip(request)
 
     firestore_db = get_firestore_client()
-    quota = check_and_increment_quota(firestore_db, user)
+    quota = check_and_increment_quota(firestore_db, user, client_ip=client_ip)
     write_user_profile(firestore_db, user)
 
     llm_messages = [{"role": m.role, "content": m.content} for m in payload.messages]

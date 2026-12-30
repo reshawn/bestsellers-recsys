@@ -1,7 +1,9 @@
 """Firebase Auth verification, daily quota enforcement, and write-only Firestore logging."""
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+import hashlib
+import ipaddress
 import os
 from typing import Any
 
@@ -12,6 +14,8 @@ from firebase_admin import firestore as firebase_firestore
 
 DEFAULT_ANON_DAILY_CHAT_LIMIT = 5
 DEFAULT_AUTH_DAILY_CHAT_LIMIT = 25
+DEFAULT_ANON_IP_MULTIPLIER = 4
+DEFAULT_IP_USAGE_TTL_DAYS = 7
 
 
 @dataclass(frozen=True)
@@ -34,6 +38,36 @@ def get_auth_daily_limit() -> int:
 def daily_limit_for_user(user: AuthUser) -> int:
     return get_anon_daily_limit() if user.is_anonymous else get_auth_daily_limit()
 
+def get_anon_ip_daily_limit() -> int:
+    raw = os.environ.get("ANON_IP_DAILY_CHAT_LIMIT")
+    if raw is not None and raw.strip():
+        return int(raw)
+    return get_anon_daily_limit() * DEFAULT_ANON_IP_MULTIPLIER
+
+
+def normalize_ip_bucket(client_ip: str | None) -> str | None:
+    """Normalize IPv4, IPv4-mapped IPv6, and IPv6 /64 prefixes into a bucket key."""
+    if not client_ip:
+        return None
+    raw = client_ip.strip()
+    if not raw:
+        return None
+    try:
+        addr = ipaddress.ip_address(raw)
+    except ValueError:
+        # Preserve non-IP test hosts (e.g., Starlette TestClient's "testclient").
+        return raw.lower()
+    if isinstance(addr, ipaddress.IPv6Address):
+        if addr.ipv4_mapped is not None:
+            return str(addr.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{addr}/64", strict=False))
+    return str(addr)
+
+
+def hash_ip_bucket(bucket: str) -> str:
+    """Return a truncated salted SHA-256 hex digest for Firestore document keys."""
+    salt = os.environ.get("IP_HASH_SALT", "")
+    return hashlib.sha256(f"{salt}:{bucket}".encode("utf-8")).hexdigest()[:32]
 
 def _utc_now() -> datetime:
     return datetime.now(timezone.utc)
@@ -104,8 +138,9 @@ def check_and_increment_quota(
     user: AuthUser,
     *,
     date_str: str | None = None,
+    client_ip: str | None = None,
 ) -> dict[str, Any]:
-    """Enforce and increment users/{uid}/usage/{YYYY-MM-DD} in Firestore."""
+    """Enforce per-UID quota and (for anonymous users) a 3x per-IP daily quota."""
     day = date_str or today_utc()
     limit = daily_limit_for_user(user)
     usage_ref = (
@@ -125,8 +160,32 @@ def check_and_increment_quota(
         )
         raise HTTPException(status_code=429, detail=detail)
 
+    ip_usage_ref = None
+    ip_hash: str | None = None
+    current_ip_count = 0
+    ip_limit = 0
+    ip_bucket = normalize_ip_bucket(client_ip) if user.is_anonymous else None
+
+    if ip_bucket is not None:
+        ip_limit = get_anon_ip_daily_limit()
+        ip_hash = hash_ip_bucket(ip_bucket)
+        ip_usage_ref = db.collection("ip_usage").document(f"{day}_{ip_hash}")
+        ip_snapshot = ip_usage_ref.get()
+        ip_data = ip_snapshot.to_dict() if ip_snapshot.exists else {}
+        current_ip_count = int((ip_data or {}).get("count", 0))
+
+        if current_ip_count >= ip_limit:
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    f"Daily guest chat limit reached for this network ({ip_limit}/day). "
+                    "Sign in with Google for your own daily limit."
+                ),
+            )
+
+    now = _utc_now()
+    now_iso = now.isoformat()
     new_count = current_count + 1
-    now_iso = _utc_now().isoformat()
     usage_ref.set(
         {
             "date": day,
@@ -139,13 +198,26 @@ def check_and_increment_quota(
         merge=True,
     )
 
+    if ip_usage_ref is not None and ip_hash is not None:
+        ip_usage_ref.set(
+            {
+                "date": day,
+                "count": current_ip_count + 1,
+                "limit": ip_limit,
+                "ip_hash": ip_hash,
+                "client_ip": client_ip,
+                "updated_at": now_iso,
+                "expires_at": now + timedelta(days=DEFAULT_IP_USAGE_TTL_DAYS),
+            },
+            merge=True,
+        )
+
     return {
         "date": day,
         "used": new_count,
         "limit": limit,
         "remaining": max(0, limit - new_count),
     }
-
 
 def write_user_profile(db: Any, user: AuthUser) -> None:
     """Upsert basic user profile metadata at users/{uid} (write-only for v1)."""

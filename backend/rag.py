@@ -74,6 +74,8 @@ os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 _ENCODER_CACHE: dict[tuple[str, str, str], object] = {}
 
+QUERY_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+
 
 def _l2_normalize_rows(mat: np.ndarray) -> np.ndarray:
     norms = np.linalg.norm(mat, axis=1, keepdims=True)
@@ -482,7 +484,7 @@ class CatalogRetriever:
             pool = max(self.pool_size, top_k)
             q_vec = query_embedding
             if q_vec is None and self._query_encoder is not None and self.has_embeddings:
-                q_vec = self._query_encoder([query], model_name="sentence-transformers/all-MiniLM-L6-v2")
+                q_vec = self._query_encoder([query], model_name=QUERY_MODEL_NAME)
 
             dense_scores: dict[int, float] = {}
             dense_ranked: list[int] = []
@@ -548,6 +550,12 @@ def get_retriever() -> CatalogRetriever:
     """Return a process-level CatalogRetriever singleton."""
     return CatalogRetriever(query_encoder=_encode)
 
+def warmup_retriever() -> CatalogRetriever:
+    """Initialize the retriever singleton and preload the encoder when embeddings exist."""
+    retriever = get_retriever()
+    if retriever.has_embeddings:
+        _encode(["warmup"], model_name=QUERY_MODEL_NAME)
+    return retriever
 
 def search_books_hybrid(query: str, top_k: int = 8) -> list[dict[str, Any]]:
     """Run catalog search via the process-level CatalogRetriever singleton."""

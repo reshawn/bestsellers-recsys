@@ -31,6 +31,7 @@
 // }
 
 
+import { useEffect } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import TopNav from './components/TopNav.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
@@ -41,6 +42,11 @@ import { LINKS } from './config/links.js'
 function AppLayout() {
   const { pathname } = useLocation()
   const isChatRoute = pathname === '/'
+  // to wake up the backend in prod if its hosted separately from frontend
+  useEffect(() => {
+    console.log("calling /api/health to wake up api")
+    fetch("/api/health").catch(() => {});
+  }, []);
 
   return (
     <div className="app-shell">

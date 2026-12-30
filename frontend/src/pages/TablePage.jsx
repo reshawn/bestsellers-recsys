@@ -18,7 +18,24 @@ const features = tableFeatures({
 const PAGE_SIZE = 25
 const DEBOUNCE_MS = 300
 
-const CATEGORY_OPTIONS = ['Fiction', 'Non-Fiction']
+// const CATEGORY_OPTIONS = ['Fiction', 'Non-Fiction']
+const CATEGORY_OPTIONS = [    "Fantasy",
+    "Sci-Fi",
+    "Mystery",
+    "Thriller",
+    "Romance",
+    "Historical",
+    "Horror",
+    "Contemporary/General",
+    "History & Biography",
+    "Society, Politics, & Law",
+    "Economics, Business, & Finance",
+    "Science, Mathematics, & Technology",
+    "Medicine, Health, & Psychology",
+    "Philosophy, Religion, & Mythology",
+    "Arts, Literature, & Media",
+    "Practical Arts, Recreation, & Reference"
+  ]
 const PACE_OPTIONS = ['Slow', 'Medium', 'Fast']
 
 function formatNumber(value) {
@@ -96,7 +113,7 @@ export default function TablePage() {
       params.set('sort_dir', activeSort.desc ? 'desc' : 'asc')
     }
     if (debouncedQuery) params.set('q', debouncedQuery)
-    if (category) params.set('category', category)
+    if (category) params.set('cat8_single', category)
     if (mood) params.set('mood', mood)
     if (perceivedPace) params.set('perceived_pace', perceivedPace)
     if (plotPace) params.set('plot_pace', plotPace)

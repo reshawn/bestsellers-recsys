@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import ChatBookCard from '../components/ChatBookCard.jsx'
 import SignInModal from '../components/SignInModal.jsx'
 import { links } from '../config/links.js'
@@ -8,7 +8,8 @@ import ReactMarkdown from 'react-markdown'
 
 export default function ChatPage() {
   const { user, ensureSignedIn, getIdToken } = useAuth()
-  const [messages, setMessages] = useState([])
+  let welcome_msg = "Welcome to Archive Scout. Guest sessions include 5 messages per day; sign in for a higher daily limit (as a safeguard against expensive overuse). Because this is an early version, leaving or refreshing this page clears the chat, so please save anything you want to keep. Lastly, see the card above for the catalog table, prompt suggestions, and project links."
+  const [messages, setMessages] = useState([{'id':'assistant-0','role':'assistant', 'content':welcome_msg, 'bookCards':[]}])
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
@@ -34,6 +35,14 @@ export default function ChatPage() {
   useEffect(() => {
     streamEndRef.current?.scrollIntoView?.({ behavior: 'smooth' })
   }, [messages, sending])
+
+  // Repeat the scroll to bottom after switching back into view
+  const { pathname } = useLocation()
+  useEffect(() => {
+    if (pathname === '/' && (messages.length > 0 || sending)) {
+      streamEndRef.current?.scrollIntoView?.({ behavior: 'smooth' })
+    }
+  }, [messages, sending, pathname])
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -114,7 +123,7 @@ export default function ChatPage() {
     <main className="chat-page">
       <div className="chat-stream" role="log" aria-live="polite" aria-label="Conversation">
         <section className="chat-welcome-bubble" aria-labelledby="chat-welcome-heading">
-          <h1 id="chat-welcome-heading">NYT Bestsellers Recommender</h1>
+          <h1 id="chat-welcome-heading">Archive Scout — NYT Bestsellers Recommender</h1>
           <p className="chat-welcome-desc">
             Ask for books by mood, pacing, themes, or titles you already loved. Recommendations
             are grounded in our NYT bestsellers catalog with hybrid search and sequential
@@ -131,7 +140,7 @@ export default function ChatPage() {
               rel="noopener noreferrer"
               className="btn chat-coffee-btn"
             >
-              Please consider buying me a cup of coffee if this helped you
+              Please consider buying me a cup of coffee if you like this site
             </a>
           </div>
 
@@ -141,7 +150,7 @@ export default function ChatPage() {
             </a>
             <span aria-hidden="true">·</span>
             <a href={links.notionPromptsUrl} target="_blank" rel="noopener noreferrer">
-              Notion prompt suggestions
+              Prompt examples, feedback form, and more
             </a>
           </div>
         </section>
@@ -212,7 +221,7 @@ export default function ChatPage() {
             type="text"
             className="input chat-input"
             aria-label="Message"
-            placeholder="Describe a mood, pace, genre, or book you loved…"
+            placeholder="Describe a mood, pace, genre, or a book you loved…"
             value={input}
             onChange={(event) => setInput(event.target.value)}
             disabled={sending}

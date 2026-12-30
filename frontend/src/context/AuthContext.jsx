@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useRef } from 'react'
 import {
   EmailAuthProvider,
   GoogleAuthProvider,
@@ -76,12 +76,24 @@ export function AuthProvider({ children }) {
     return unsubscribe
   }, [])
 
+  const pendingSignInRef = useRef(null)
+
   const ensureSignedIn = useCallback(async () => {
-    const current = auth.currentUser
-    if (current) return current
-    const result = await signInAnonymously(auth)
-    setUser(result.user)
-    return result.user
+    if (typeof auth.authStateReady === 'function') {
+      await auth.authStateReady()
+    }
+    if (auth.currentUser) return auth.currentUser
+    if (!pendingSignInRef.current) {
+      pendingSignInRef.current = signInAnonymously(auth)
+        .then((res) => {
+          setUser(res.user)
+          return res.user
+        })
+        .finally(() => {
+          pendingSignInRef.current = null
+        })
+    }
+    return pendingSignInRef.current
   }, [])
 
   const getIdToken = useCallback(async () => {

@@ -19,7 +19,17 @@ export default function TopNav() {
       <header className="top-nav">
         <div className="top-nav-links">
           <Link to="/" className="top-nav-brand">
-            Bestsellers
+            <img
+              src="/archive-scout-scroll-horizontal.svg"
+              alt=""
+              aria-hidden="true"
+              width="30"
+              height="30"
+              className="top-nav-logo"
+            />
+            <span className="top-nav-brand-text">
+              Archive <span className="top-nav-brand-accent">Scout</span>
+            </span>
           </Link>
           <nav aria-label="Primary" className="top-nav-links">
             <Link

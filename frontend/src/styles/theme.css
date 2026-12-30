@@ -1,22 +1,24 @@
 /* Single source of truth for colors, typography, and spacing. */
 :root {
-  --bg-page: #faf8f5;
+  --bg-page: #f6f7fb;
   --bg-surface: #ffffff;
-  --bg-subtle: #f4f1ec;
-  --bg-hover: #f7f4ee;
+  --bg-subtle: #edf0f7;
+  --bg-hover: #f2f4fa;
 
-  --ink-primary: #18181b;
-  --ink-secondary: #52525b;
-  --ink-muted: #71717a;
+  --ink-primary: #0f1c52;
+  --ink-secondary: #434e75;
+  --ink-muted: #616a8a;
 
-  --border: #e4e0d8;
-  --border-strong: #d4cec3;
+  --border: #d9dfed;
+  --border-strong: #c3cbe0;
 
-  --accent: #9a3412;
-  --accent-hover: #7c2d12;
-  --accent-soft: #fff7ed;
+  /* Accent: Dark Olive */
+  --accent: #52450f;
+  --accent-hover: #3d330b;
+  --accent-soft: #f8f4e3;
 
   --font-display: 'Montserrat', system-ui, -apple-system, sans-serif;
+  --font-display-weight: 900;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
 
   --radius-sm: 6px;
@@ -52,6 +54,7 @@ h2,
 h3,
 h4 {
   font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
   margin: 0;
   color: var(--ink-primary);
 }
@@ -95,13 +98,38 @@ select {
   z-index: 20;
 }
 
+.chat-route-visible {
+  display: contents;
+}
+
+.chat-route-hidden {
+  display: none;
+}
+
 .top-nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-primary); /* #0f1c52 */
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: -0.01em;
-  color: var(--ink-primary);
+  font-weight: 900;
+  font-size: 1.05rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   text-decoration: none;
+  white-space: nowrap;
+}
+
+.top-nav-logo {
+  display: block;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.top-nav-brand-accent {
+  color: var(--accent); /* #52450f */
 }
 
 .top-nav-brand:hover {
@@ -321,8 +349,8 @@ select {
 .catalog-table th {
   padding: 10px 12px;
   font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
   font-size: 11px;
-  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink-secondary);
@@ -580,7 +608,7 @@ select {
 
 .chat-welcome-bubble h1 {
   font-size: 22px;
-  font-weight: 600;
+  font-weight: var(--font-display-weight);
   letter-spacing: -0.01em;
 }
 
@@ -726,7 +754,7 @@ select {
 
 .chat-book-title {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: var(--font-display-weight);
   font-size: 13px;
   color: var(--ink-primary);
 }

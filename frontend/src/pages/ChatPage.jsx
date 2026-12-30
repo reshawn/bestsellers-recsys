@@ -16,6 +16,7 @@ export default function ChatPage() {
   const [quota, setQuota] = useState(null)
   const [quotaPrompt, setQuotaPrompt] = useState('')
   const [signInOpen, setSignInOpen] = useState(false)
+  const [sessionId] = useState(() => crypto.randomUUID())
   const streamEndRef = useRef(null)
 
   // Silently ensure an anonymous session on `/` so first chat send is fast.
@@ -72,6 +73,7 @@ export default function ChatPage() {
         method: 'POST',
         headers,
         body: JSON.stringify({
+          session_id: sessionId,
           messages: nextMessages.map(({ role, content }) => ({ role, content })),
         }),
       })
@@ -132,7 +134,7 @@ export default function ChatPage() {
 
           <div className="chat-welcome-actions">
             <Link to={links.tableRoute} className="btn btn-primary">
-              Explore the 15k Catalog Table
+              Explore the 14K Catalog
             </Link>
             <a
               href={links.coffeeUrl}
@@ -140,13 +142,13 @@ export default function ChatPage() {
               rel="noopener noreferrer"
               className="btn chat-coffee-btn"
             >
-              Please consider buying me a cup of coffee if you like this site
+              Please consider buying me a cup of coffee if you like this app
             </a>
           </div>
 
           <div className="chat-welcome-links">
             <a href={links.paperUrl} target="_blank" rel="noopener noreferrer">
-              Academic paper
+              Related Article
             </a>
             <span aria-hidden="true">·</span>
             <a href={links.notionPromptsUrl} target="_blank" rel="noopener noreferrer">

@@ -30,6 +30,7 @@ const authMocks = vi.hoisted(() => {
     onAuthStateChanged: vi.fn(),
     signInAnonymously: vi.fn(),
     linkWithCredential: vi.fn(),
+    linkWithPopup: vi.fn(),
     signInWithPopup: vi.fn(),
     signInWithEmailAndPassword: vi.fn(),
     createUserWithEmailAndPassword: vi.fn(),
@@ -45,6 +46,7 @@ vi.mock('firebase/auth', () => ({
   onAuthStateChanged: authMocks.onAuthStateChanged,
   signInAnonymously: authMocks.signInAnonymously,
   linkWithCredential: authMocks.linkWithCredential,
+  linkWithPopup: authMocks.linkWithPopup,
   signInWithPopup: authMocks.signInWithPopup,
   signInWithEmailAndPassword: authMocks.signInWithEmailAndPassword,
   createUserWithEmailAndPassword: authMocks.createUserWithEmailAndPassword,
@@ -105,14 +107,14 @@ describe('ChatPage and AuthContext', () => {
     expect(tableLink).toHaveAttribute('href', links.tableRoute)
 
     const coffeeLink = screen.getByRole('link', {
-      name: 'Please consider buying me a cup of coffee if this helped you',
+      name: 'Please consider buying me a cup of coffee if you like this app',
     })
     expect(coffeeLink).toHaveAttribute('href', links.coffeeUrl)
 
-    const paperLink = screen.getByRole('link', { name: /academic paper/i })
+    const paperLink = screen.getByRole('link', { name: /Related Article/i })
     expect(paperLink).toHaveAttribute('href', links.paperUrl)
 
-    const notionLink = screen.getByRole('link', { name: /notion prompt suggestions/i })
+    const notionLink = screen.getByRole('link', { name: /Prompt examples, feedback form, and more/i })
     expect(notionLink).toHaveAttribute('href', links.notionPromptsUrl)
 
     expect(global.fetch).not.toHaveBeenCalled()
@@ -203,10 +205,10 @@ describe('ChatPage and AuthContext', () => {
     expect(screen.getByLabelText('Password')).toBeInTheDocument()
   })
 
-  it('falls back to signInWithPopup when Google linkWithCredential throws credential-already-in-use', async () => {
+  it('falls back to signInWithPopup when Google linkWithPopup throws credential-already-in-use', async () => {
     const user = userEvent.setup()
     const googleUser = makeUser({ uid: 'g-1', isAnonymous: false, email: 'reader@example.com' })
-    authMocks.linkWithCredential.mockRejectedValueOnce({ code: 'auth/credential-already-in-use' })
+    authMocks.linkWithPopup.mockRejectedValueOnce({ code: 'auth/credential-already-in-use' })
     authMocks.signInWithPopup.mockResolvedValueOnce({ user: googleUser })
 
     renderChatRoute()
@@ -215,7 +217,7 @@ describe('ChatPage and AuthContext', () => {
     await user.click(screen.getByRole('button', { name: 'Continue with Google' }))
 
     await waitFor(() => {
-      expect(authMocks.linkWithCredential).toHaveBeenCalledTimes(1)
+      expect(authMocks.linkWithPopup).toHaveBeenCalledTimes(1)
       expect(authMocks.signInWithPopup).toHaveBeenCalledTimes(1)
     })
   })
@@ -269,4 +271,38 @@ describe('ChatPage and AuthContext', () => {
       await screen.findByText('Too many attempts. Please wait a moment and try again.'),
     ).toBeInTheDocument()
   })
+
+  it('sends the same session_id across consecutive chat turns', async () => {
+    const user = userEvent.setup()
+    global.fetch
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ reply: 'First reply.', book_cards: [] }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ reply: 'Second reply.', book_cards: [] }),
+      })
+
+    renderChatRoute()
+
+    await user.type(screen.getByRole('textbox', { name: 'Message' }), 'Turn one')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    await screen.findByText('First reply.')
+
+    await user.type(screen.getByRole('textbox', { name: 'Message' }), 'Turn two')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    await screen.findByText('Second reply.')
+
+    const firstBody = JSON.parse(global.fetch.mock.calls[0][1].body)
+    const secondBody = JSON.parse(global.fetch.mock.calls[1][1].body)
+
+    expect(typeof firstBody.session_id).toBe('string')
+    expect(firstBody.session_id.length).toBeGreaterThanOrEqual(8)
+    expect(secondBody.session_id).toBe(firstBody.session_id)
+  })
+
+
 })

@@ -7,7 +7,8 @@ from contextlib import closing
 import os
 from typing import Any, Literal
 
-from fastapi import FastAPI, Header, HTTPException, Query
+from uuid import uuid4
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -69,7 +70,24 @@ class ChatMessage(BaseModel):
 
 class ChatRequest(BaseModel):
     messages: list[ChatMessage] = Field(..., min_length=1, max_length=40)
+    session_id: str | None = Field(
+        default=None,
+        min_length=8,
+        max_length=128,
+        pattern=r"^[A-Za-z0-9_-]+$",
+    )
 
+
+def extract_client_ip(request: Request) -> str | None:
+    """Return proxy-appended caller IP from X-Forwarded-For, falling back to socket host."""
+    forwarded_for = request.headers.get("x-forwarded-for")
+    if forwarded_for:
+        ips = [part.strip() for part in forwarded_for.split(",") if part.strip()]
+        if ips:
+            # Behind a single trusted proxy (e.g., direct Cloud Run), the rightmost entry is
+            # appended by the proxy; leftmost entries can be client-spoofed.
+            return ips[-1]
+    return request.client.host if request.client else None
 
 @app.get("/api/health")
 def health() -> dict[str, Any]:
@@ -142,6 +160,7 @@ def book_detail(book_id: int) -> dict[str, Any]:
 @app.post("/api/chat")
 def chat(
     payload: ChatRequest,
+    request: Request,
     authorization: str | None = Header(default=None),
 ) -> dict[str, Any]:
     """Authenticated, quota-limited grounded chat endpoint (no history-read API in v1)."""
@@ -150,6 +169,11 @@ def chat(
         raise HTTPException(
             status_code=400, detail="Last message in conversation must be from 'user'"
         )
+
+    session_id = payload.session_id or str(uuid4())
+    # Count only user turns so prepended welcome assistant messages do not skew indexing.
+    turn_index = sum(1 for m in payload.messages if m.role == "user") - 1
+    client_ip = extract_client_ip(request)
 
     firestore_db = get_firestore_client()
     quota = check_and_increment_quota(firestore_db, user)
@@ -165,6 +189,9 @@ def chat(
     log_chat_turn(
         firestore_db,
         user,
+        session_id=session_id,
+        turn_index=turn_index,
+        client_ip=client_ip,
         user_message=payload.messages[-1].content,
         assistant_reply=result["reply"],
         book_cards=result["book_cards"],
@@ -177,4 +204,5 @@ def chat(
         "reply": result["reply"],
         "book_cards": result["book_cards"],
         "quota": quota,
+        "session_id": session_id,
     }

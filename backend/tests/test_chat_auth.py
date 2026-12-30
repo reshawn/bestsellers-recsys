@@ -26,6 +26,10 @@ class FakeSnapshot:
     def to_dict(self) -> dict[str, Any] | None:
         return dict(self._data) if self._data is not None else None
 
+class FakeArrayUnion:
+    def __init__(self, values: list[Any]) -> None:
+        self.values = list(values)
+
 
 class FakeDocumentRef:
     def __init__(self, store: dict[str, dict[str, Any]], path: str) -> None:
@@ -36,12 +40,21 @@ class FakeDocumentRef:
         return FakeSnapshot(self._store.get(self._path))
 
     def set(self, data: dict[str, Any], merge: bool = False) -> None:
-        if merge and self._path in self._store:
-            updated = dict(self._store[self._path])
-            updated.update(data)
-            self._store[self._path] = updated
-        else:
-            self._store[self._path] = dict(data)
+        target = (
+            dict(self._store[self._path])
+            if (merge and self._path in self._store)
+            else {}
+        )
+        for key, value in data.items():
+            if isinstance(value, FakeArrayUnion):
+                existing = list(target.get(key, []))
+                for item in value.values:
+                    if item not in existing:
+                        existing.append(item)
+                target[key] = existing
+            else:
+                target[key] = value
+        self._store[self._path] = target
 
     def collection(self, name: str) -> "FakeCollectionRef":
         return FakeCollectionRef(self._store, f"{self._path}/{name}")
@@ -128,6 +141,9 @@ def mock_firebase(fake_db: FakeFirestore, monkeypatch: pytest.MonkeyPatch) -> Fa
     monkeypatch.setattr(firebase_admin, "_apps", {"[DEFAULT]": SimpleNamespace(name="[DEFAULT]")})
     monkeypatch.setattr(firebase_auth, "verify_id_token", fake_verify_id_token)
     monkeypatch.setattr(firebase_firestore, "client", lambda: fake_db)
+    monkeypatch.setattr(firebase_firestore, "ArrayUnion", FakeArrayUnion)
+    return fake_db
+    
     return fake_db
 
 
@@ -225,11 +241,18 @@ def test_firestore_write_only_logs_and_no_history_read_endpoint(
 
     resp = client.post(
         "/api/chat",
-        json={"messages": [{"role": "user", "content": "Books by Ada Lovelace?"}]},
-        headers={"Authorization": "Bearer google-token"},
+        json={
+            "session_id": "test-session-001",
+            "messages": [{"role": "user", "content": "Books by Ada Lovelace?"}],
+        },
+        headers={
+            "Authorization": "Bearer google-token",
+            "X-Forwarded-For": "203.0.113.9, 198.51.100.42",
+        },
     )
     assert resp.status_code == 200
     data = resp.json()
+    assert data["session_id"] == "test-session-001"
     assert "Signal Beyond Orion" in data["reply"]
     assert len(data["book_cards"]) == 2
 
@@ -248,15 +271,28 @@ def test_firestore_write_only_logs_and_no_history_read_endpoint(
     assert usage["count"] == 1
     assert usage["limit"] == 25
 
-    # Chat turn log written to users/{uid}/messages/{id}
-    msg_doc = mock_firebase.docs["users/google-user-1/messages/msg-1"]
+    # Parent conversation doc written to conversations/{session_id}
+    conv_doc = mock_firebase.docs["conversations/test-session-001"]
+    assert conv_doc["session_id"] == "test-session-001"
+    assert conv_doc["participant_uids"] == ["google-user-1"]
+    assert conv_doc["last_uid"] == "google-user-1"
+    assert conv_doc["last_turn_index"] == 0
+    assert "created_at" in conv_doc
+    assert "updated_at" in conv_doc
+
+    # Chat turn log written to conversations/{session_id}/messages/{id}
+    msg_doc = mock_firebase.docs["conversations/test-session-001/messages/msg-1"]
+    assert msg_doc["session_id"] == "test-session-001"
+    assert msg_doc["turn_index"] == 0
     assert msg_doc["uid"] == "google-user-1"
+    assert msg_doc["client_ip"] == "198.51.100.42"
     assert msg_doc["user_message"] == "Books by Ada Lovelace?"
     assert msg_doc["assistant_reply"] == "I found Signal Beyond Orion by Ada Lovelace."
     assert msg_doc["tools_used"] == ["query_catalog_sql"]
     assert msg_doc["model"] == "claude-haiku-5-5"
     assert len(msg_doc["book_cards"]) == 2
     assert "created_at" in msg_doc
+    assert "users/google-user-1/messages/msg-1" not in mock_firebase.docs
 
     # No history-read endpoint is exposed in v1.
     route_paths = {route.path for route in app.routes}
@@ -405,3 +441,77 @@ def test_anthropic_api_key_env_file_fallback_and_fail_fast(
     monkeypatch.setenv("ANTHROPIC_API_KEY_FILE", str(tmp_path / "does_not_exist"))
     with pytest.raises(RuntimeError, match="missing file"):
         llm.resolve_anthropic_api_key()
+
+
+def test_conversation_continuity_across_uid_switch_and_ip_fallback(
+    client: TestClient,
+    mock_firebase: FakeFirestore,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-key")
+    monkeypatch.setattr(
+        llm.anthropic,
+        "Anthropic",
+        lambda api_key: FakeAnthropicClient([_fake_response([_text_block("Reply.")])]),
+    )
+
+    # Turn 0 as anonymous user with X-Forwarded-For
+    r1 = client.post(
+        "/api/chat",
+        json={
+            "session_id": "shared-session-001",
+            "messages": [{"role": "user", "content": "First question"}],
+        },
+        headers={
+            "Authorization": "Bearer anon-token",
+            "X-Forwarded-For": "198.51.100.10",
+        },
+    )
+    assert r1.status_code == 200
+
+    # Turn 1 as Google user without X-Forwarded-For (falls back to socket host)
+    r2 = client.post(
+        "/api/chat",
+        json={
+            "session_id": "shared-session-001",
+            "messages": [
+                {"role": "user", "content": "First question"},
+                {"role": "assistant", "content": "Reply."},
+                {"role": "user", "content": "Second question"},
+            ],
+        },
+        headers={"Authorization": "Bearer google-token"},
+    )
+    assert r2.status_code == 200
+
+    conv_doc = mock_firebase.docs["conversations/shared-session-001"]
+    assert conv_doc["participant_uids"] == ["anon-user-1", "google-user-1"]
+    assert conv_doc["last_uid"] == "google-user-1"
+    assert conv_doc["last_turn_index"] == 1
+
+    m1 = mock_firebase.docs["conversations/shared-session-001/messages/msg-1"]
+    assert (m1["uid"], m1["is_anonymous"], m1["turn_index"], m1["client_ip"]) == (
+        "anon-user-1",
+        True,
+        0,
+        "198.51.100.10",
+    )
+
+    m2 = mock_firebase.docs["conversations/shared-session-001/messages/msg-2"]
+    assert (m2["uid"], m2["is_anonymous"], m2["turn_index"], m2["client_ip"]) == (
+        "google-user-1",
+        False,
+        1,
+        "testclient",
+    )
+
+    # Path separators and overly short session IDs are rejected
+    bad = client.post(
+        "/api/chat",
+        json={
+            "session_id": "bad/path",
+            "messages": [{"role": "user", "content": "Hi"}],
+        },
+        headers={"Authorization": "Bearer anon-token"},
+    )
+    assert bad.status_code == 422

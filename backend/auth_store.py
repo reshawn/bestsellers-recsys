@@ -166,6 +166,9 @@ def log_chat_turn(
     db: Any,
     user: AuthUser,
     *,
+    session_id: str,
+    turn_index: int,
+    client_ip: str | None = None,
     user_message: str,
     assistant_reply: str,
     book_cards: list[dict[str, Any]],
@@ -173,10 +176,28 @@ def log_chat_turn(
     model: str,
     date_str: str | None = None,
 ) -> None:
-    """Append a chat turn to users/{uid}/messages as a write-only log (no read API)."""
+    """Append a chat turn to conversations/{session_id}/messages (write-only in v1)."""
     day = date_str or today_utc()
+    now_iso = _utc_now().isoformat()
+
+    conv_ref = db.collection("conversations").document(session_id)
+    conv_data: dict[str, Any] = {
+        "session_id": session_id,
+        "participant_uids": firebase_firestore.ArrayUnion([user.uid]),
+        "last_uid": user.uid,
+        "last_turn_index": turn_index,
+        "date": day,
+        "updated_at": now_iso,
+    }
+    if turn_index == 0:
+        conv_data["created_at"] = now_iso
+    conv_ref.set(conv_data, merge=True)
+
     record: dict[str, Any] = {
+        "session_id": session_id,
+        "turn_index": turn_index,
         "uid": user.uid,
+        "client_ip": client_ip,
         "user_message": user_message,
         "assistant_reply": assistant_reply,
         "book_cards": book_cards,
@@ -185,6 +206,6 @@ def log_chat_turn(
         "provider": user.provider,
         "is_anonymous": user.is_anonymous,
         "date": day,
-        "created_at": _utc_now().isoformat(),
+        "created_at": now_iso,
     }
-    db.collection("users").document(user.uid).collection("messages").add(record)
+    conv_ref.collection("messages").add(record)

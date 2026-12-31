@@ -121,6 +121,7 @@ select {
   white-space: nowrap;
 }
 
+
 .top-nav-logo {
   display: block;
   width: 30px;
@@ -178,6 +179,10 @@ select {
     padding: 8px 12px;
     flex-wrap: wrap;
     gap: 6px 8px;
+  }
+
+  .top-nav-brand:hover {
+    color: var(--ink-primary);
   }
 
   /* Promotes the brand link and <nav> to direct flex items of .top-nav */

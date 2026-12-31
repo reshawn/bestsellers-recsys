@@ -478,7 +478,7 @@ def _extract_text(content_blocks: list[Any]) -> str:
     return "\n\n".join(parts).strip()
 
 
-def serialize_assistant_content(content_blocks: list[Any]) -> list[dict[str, Any]]:
+def _serialize_assistant_content(content_blocks: list[Any]) -> list[dict[str, Any]]:
     """Preserve text, tool_use, thinking (with signature), and redacted_thinking verbatim."""
     serialized: list[dict[str, Any]] = []
     for block in content_blocks:
@@ -623,7 +623,7 @@ def run_chat(
             system=SYSTEM_BLOCKS,
             tools=TOOLS,
             thinking={"type": "adaptive"},
-            output_config={"effort": EFFORT},
+            output_config={"effort": EFFORT_LEVEL},
             messages=conversation,
         )
         last_stop_reason = response.stop_reason
@@ -720,7 +720,7 @@ def run_chat(
                 tools=TOOLS,
                 tool_choice={"type": "none"},
                 thinking={"type": "adaptive"},
-                output_config={"effort": EFFORT},
+                output_config={"effort": EFFORT_LEVEL},
                 messages=conversation,
             )
             print("\n\nFINAL RESPONSE:", final_response.stop_reason, final_response.content)

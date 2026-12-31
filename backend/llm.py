@@ -29,7 +29,8 @@ except ImportError:
     from db import _parse_mood_dict, connect_ro, query_books
 
 MODEL_NAME = "claude-haiku-5-5"
-MAX_TOKENS = 800
+MAX_TOKENS = 4096
+EFFORT = "medium"
 MAX_TOOL_CALLS = 3
 MAX_TOOL_LIMIT = 20
 MAX_SUGGESTION_CARDS = 5
@@ -570,6 +571,7 @@ def run_chat(
     seen_card_keys: set[Any] = set()
     tools_used: list[str] = []
     last_text = ""
+    last_stop_reason: str | None = None
     needs_final_reply = False
 
     while len(tools_used) < MAX_TOOL_CALLS:
@@ -578,7 +580,16 @@ def run_chat(
             max_tokens=MAX_TOKENS,
             system=SYSTEM_BLOCKS,
             tools=TOOLS,
+            output_config={"effort": EFFORT},
             messages=conversation,
+        )
+        last_stop_reason = response.stop_reason
+        block_types = [getattr(b, "type", None) for b in response.content]
+        print(
+            "\n\nMODEL RESPONSE:",
+            f"stop_reason={last_stop_reason}",
+            f"blocks={block_types}",
+            f"usage={getattr(response, 'usage', None)}",
         )
 
         text = _extract_text(response.content)
@@ -589,6 +600,9 @@ def run_chat(
             b for b in response.content if getattr(b, "type", None) == "tool_use"
         ]
         if response.stop_reason != "tool_use" or not tool_uses:
+            if response.stop_reason == "max_tokens" and tools_used:
+                # Do not append a truncated assistant turn; summarize completed tool results.
+                needs_final_reply = True
             break
 
         conversation.append(
@@ -679,10 +693,20 @@ def run_chat(
                 if collected_cards
                 else "I reached the tool-call limit for this turn without producing a final reply. Please try a narrower query."
             )
-    if not last_text and not needs_final_reply:
-        last_text = (
-            "I'm sorry. Something went wrong, and I'm not sure what."
-        )
+
+    if not last_text:
+        if last_stop_reason == "max_tokens":
+            last_text = (
+                "This prompt exceeded the response limit before catalog tools could finish. "
+                "Please break it into a smaller or more specific question."
+            )
+        elif last_stop_reason == "refusal":
+            last_text = "I cannot fulfill this request. Please try rephrasing it."
+        else:
+            last_text = (
+                "I'm sorry. Something went wrong, and I'm not sure what."
+            )
+
     selected = _select_cards(collected_cards, last_text, MAX_SUGGESTION_CARDS)
     return {
         "reply": last_text,

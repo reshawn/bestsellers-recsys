@@ -56,7 +56,8 @@ export default function TablePage() {
   const [searchInput, setSearchInput] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
   const [category, setCategory] = useState('')
-  const [mood, setMood] = useState('')
+  const [selectedMoods, setSelectedMoods] = useState([])
+  const [moodTrayOpen, setMoodTrayOpen] = useState(false)
   const [perceivedPace, setPerceivedPace] = useState('')
   const [plotPace, setPlotPace] = useState('')
   const [availableMoods, setAvailableMoods] = useState([])
@@ -137,7 +138,7 @@ export default function TablePage() {
     }
     if (debouncedQuery) params.set('q', debouncedQuery)
     if (category) params.set('cat8_single', category)
-    if (mood) params.set('mood', mood)
+    selectedMoods.forEach((m) => params.append('mood', m))
     if (perceivedPace) params.set('perceived_pace', perceivedPace)
     if (plotPace) params.set('plot_pace', plotPace)
 
@@ -169,7 +170,7 @@ export default function TablePage() {
     sorting,
     debouncedQuery,
     category,
-    mood,
+    selectedMoods,
     perceivedPace,
     plotPace,
   ])
@@ -306,6 +307,25 @@ export default function TablePage() {
     setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }))
   }
 
+  const toggleMood = (moodName) => {
+    setSelectedMoods((prev) =>
+      prev.includes(moodName) ? prev.filter((m) => m !== moodName) : [...prev, moodName],
+    )
+    setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }))
+  }
+
+  const clearMoods = () => {
+    setSelectedMoods([])
+    setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }))
+  }
+
+  const moodTriggerLabel =
+    selectedMoods.length === 0
+      ? 'All'
+      : selectedMoods.length === 1
+        ? selectedMoods[0]
+        : `${selectedMoods.length} selected`
+
   const sortDropdownValue =
     sorting.length === 0
       ? debouncedQuery
@@ -336,14 +356,14 @@ export default function TablePage() {
     setSearchInput('')
     setDebouncedQuery('')
     setCategory('')
-    setMood('')
+    setSelectedMoods([])
     setPerceivedPace('')
     setPlotPace('')
     setSorting((prev) => (prev.length === 0 ? DEFAULT_SORT : prev))
     setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }))
   }
 
-  const hasFilters = Boolean(searchInput || category || mood || perceivedPace || plotPace)
+  const hasFilters = Boolean(searchInput || category || selectedMoods.length > 0 || perceivedPace || plotPace)
 
   return (
     <main className="table-page">
@@ -387,20 +407,18 @@ export default function TablePage() {
         </div>
 
         <div className="control-group">
-          <label htmlFor="filter-mood">Mood</label>
-          <select
-            id="filter-mood"
-            className="select"
-            value={mood}
-            onChange={updateFilter(setMood)}
+          <label htmlFor="filter-mood-trigger">Mood</label>
+          <button
+            id="filter-mood-trigger"
+            type="button"
+            className="select mood-trigger"
+            aria-expanded={moodTrayOpen}
+            aria-controls={moodTrayOpen || selectedMoods.length > 0 ? 'mood-pill-tray' : undefined}
+            onClick={() => setMoodTrayOpen((open) => !open)}
           >
-            <option value="">All</option>
-            {availableMoods.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
+            <span>{moodTriggerLabel}</span>
+            <span aria-hidden="true">{moodTrayOpen ? '▴' : '▾'}</span>
+          </button>
         </div>
 
         <div className="control-group">
@@ -458,6 +476,84 @@ export default function TablePage() {
           </button>
         )}
       </section>
+
+      {(moodTrayOpen || selectedMoods.length > 0) && (
+        <section
+          id="mood-pill-tray"
+          className="mood-tray"
+          aria-label="Mood filter options"
+        >
+          {moodTrayOpen ? (
+            <>
+              <div className="mood-tray-pills">
+                {availableMoods.length === 0 ? (
+                  <span className="cell-muted">No mood options available.</span>
+                ) : (
+                  availableMoods.map((m) => {
+                    const active = selectedMoods.includes(m)
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        className={`pill mood-chip ${active ? 'active' : ''}`}
+                        aria-pressed={active}
+                        onClick={() => toggleMood(m)}
+                      >
+                        {m}
+                        {active && (
+                          <span className="mood-chip-close" aria-hidden="true">
+                            ×
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })
+                )}
+              </div>
+
+              <div className="mood-tray-actions">
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={selectedMoods.length === 0}
+                  onClick={clearMoods}
+                >
+                  {selectedMoods.length > 0 ? `Clear (${selectedMoods.length})` : 'Clear'}
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setMoodTrayOpen(false)}
+                >
+                  Collapse Moods
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="mood-tray-collapsed">
+              <div className="mood-tray-pills">
+                {selectedMoods.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className="pill mood-chip active"
+                    aria-label={`Remove mood ${m}`}
+                    onClick={() => toggleMood(m)}
+                  >
+                    {m}
+                    <span className="mood-chip-close" aria-hidden="true">
+                      ×
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="btn" onClick={clearMoods}>
+                {`Clear (${selectedMoods.length})`}
+              </button>
+            </div>
+          )}
+        </section>
+      )}
 
       <section className="table-card" aria-label="Catalog table">
         <div className="table-scroll">

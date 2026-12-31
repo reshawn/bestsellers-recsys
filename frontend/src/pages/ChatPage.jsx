@@ -33,14 +33,16 @@ export default function ChatPage() {
     }
   }, [ensureSignedIn])
 
-  useEffect(() => {
-    streamEndRef.current?.scrollIntoView?.({ behavior: 'smooth' })
+  useEffect(() => { // >1 to avoid scroll when on first load. useEffect runs on mount and change
+    if (messages.length > 1 || sending) { 
+      streamEndRef.current?.scrollIntoView?.({ behavior: 'smooth' })
+    }
   }, [messages, sending])
 
   // Repeat the scroll to bottom after switching back into view
   const { pathname } = useLocation()
   useEffect(() => {
-    if (pathname === '/' && (messages.length > 0 || sending)) {
+    if (pathname === '/' && (messages.length > 1 || sending)) {
       streamEndRef.current?.scrollIntoView?.({ behavior: 'smooth' })
     }
   }, [messages, sending, pathname])

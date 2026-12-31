@@ -3,7 +3,7 @@ import { useState } from 'react'
 export default function ChatBookCard({ book }) {
   const [expanded, setExpanded] = useState(false)
 
-  const subtitle = [book.first_author, book.year, book.first_list_appearance && `Became a bestseller on ${book.first_list_appearance}`].filter(Boolean).join(' · ')
+  const subtitle = [book.first_author, book.first_list_appearance && `Became a bestseller on ${book.first_list_appearance}`].filter(Boolean).join(' · ')
   const tags = [
     ...new Set([book.category, book.cat8_single, book.cat100_single].filter(Boolean)),
   ]

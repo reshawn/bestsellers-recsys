@@ -23,14 +23,14 @@ import anthropic
 
 try:
     from .build_db import ALLOWED_COLUMNS, ALLOWED_MOODS
-    from .db import _parse_mood_dict, connect_ro, query_books
+    from .db import _parse_mood_dict, connect_ro, group_books, query_books
 except ImportError:
     from build_db import ALLOWED_COLUMNS, ALLOWED_MOODS
-    from db import _parse_mood_dict, connect_ro, query_books
+    from db import _parse_mood_dict, connect_ro, group_books, query_books
 
 MODEL_NAME = "claude-haiku-5-5"
 MAX_TOKENS = 4096
-EFFORT = "medium"
+EFFORT_LEVEL = "medium"
 MAX_TOOL_CALLS = 3
 MAX_TOOL_LIMIT = 20
 MAX_SUGGESTION_CARDS = 5
@@ -42,8 +42,13 @@ AGGREGATABLE_COLUMNS: frozenset[str] = frozenset(
 SYSTEM_PROMPT = (
     "You are a concise, grounded assistant for the NYT Bestsellers catalog. "
     "Answer strictly from tool results returned in this conversation. "
+    "Tool outputs from earlier user turns are omitted from message history, so do not "
+    "claim a previous assistant reply was unverified or fabricated solely because its "
+    "earlier tool records are absent; still call tools for any new lookups, "
+    "recommendations, or verification requested in the current turn. "
     "Never fabricate book titles, authors, publication years, moods, or other metadata. "
-    "Cite book titles and publication years cleanly when present in tool output. "
+    "Cite book titles and, when present in tool output, their first NYT bestseller list "
+    "appearance date (labeled as bestseller list appearance, not publication year). "
     f"You have a maximum of {MAX_TOOL_CALLS} total tool calls per turn across all "
     "rounds (parallel calls count individually). Prioritize the most essential queries "
     "and combine filters or seed titles into fewer calls when possible. "
@@ -54,8 +59,6 @@ SYSTEM_PROMPT = (
     "For recommendations based on books the user enjoyed, call recommend_with_sasrec "
     "with the mentioned title(s) so IDs are verified first; if zero valid titles match, "
     "ask the user to clarify exact titles."
-    # "Format replies with lightweight Markdown (bold titles, brief bullet or numbered lists); "
-    # "do not use headings, tables, raw HTML, or external links unless returned in tool output."
 )
 
 SYSTEM_BLOCKS: list[dict[str, Any]] = [
@@ -69,22 +72,22 @@ SYSTEM_BLOCKS: list[dict[str, Any]] = [
 CATEGORY_VALUES: tuple[str, ...] = ("Fiction", "Non-Fiction")
 PACE_VALUES: tuple[str, ...] = ("Fast", "Medium", "Slow")
 CAT8_VALUES: tuple[str, ...] = (
-    "Contemporary/General",
+    "Contemporary/general",
     "Fantasy",
     "Historical",
     "Horror",
     "Mystery",
     "Romance",
-    "Sci-Fi",
+    "Sci-fi",
     "Thriller",
-    "arts_literature_and_media",
-    "economics_business_and_finance",
-    "history_and_biography",
-    "medicine_health_and_psychology",
-    "philosophy_religion_and_mythology",
-    "practical_arts_recreation_and_reference",
-    "science_mathematics_and_technology",
-    "society_politics_and_law",
+    "Arts, Literature, & Media",
+    "Economics, Business, & Finance",
+    "History & Biography",
+    "Medicine, Health, & Psychology",
+    "Philosophy, Religion, & Mythology",
+    "Practical Arts, Recreation, & Reference",
+    "Science, Mathematics, & Technology",
+    "Society, Politics, & Law",
 )
 
 TOOLS: list[dict[str, Any]] = [
@@ -122,8 +125,9 @@ TOOLS: list[dict[str, Any]] = [
                 "q": {
                     "type": "string",
                     "description": (
-                        "Optional FTS5 keyword filter over title, first_author, and "
-                        "description only (all words must match)."
+                        "Optional keyword search across title, author, and description. "
+                        "Applies literal AND matching to all words; do not use OR or boolean operators."
+                        "Use search_books_hybrid for broad topical or multi-term concept searches."
                     ),
                 },
                 "moods": {
@@ -140,7 +144,7 @@ TOOLS: list[dict[str, Any]] = [
                 "cat8_single": {
                     "type": "string",
                     "enum": list(CAT8_VALUES),
-                    "description": "Broad genre/category (Title Case for Fiction, snake_case for Non-Fiction).",
+                    "description": "Broad genre/category using the exact allowlisted values.",
                 },
                 "cat100_single": {
                     "type": "string",
@@ -193,7 +197,7 @@ TOOLS: list[dict[str, Any]] = [
                 "group_by": {
                     "type": "string",
                     "enum": sorted(AGGREGATABLE_COLUMNS),
-                    "description": "Optional column to return unfiltered counts grouped by.",
+                    "description": "Optional column to return counts grouped by, respecting any filters provided.",
                 },
                 "limit": {
                     "type": "integer",
@@ -240,7 +244,7 @@ CARD_FIELDS = (
     "plot_pace",
     "valence",
     "arousal",
-    "year",
+    "first_list_appearance",
 )
 
 
@@ -302,22 +306,7 @@ def _run_search_books_hybrid(query: str, top_k: int) -> dict[str, Any]:
 def _run_query_catalog_sql(
     conn: sqlite3.Connection, tool_input: dict[str, Any]
 ) -> dict[str, Any]:
-    """Execute allowlisted SQLite filters or a simple group-by count aggregation."""
-    group_by = tool_input.get("group_by")
-    if group_by is not None:
-        if group_by not in AGGREGATABLE_COLUMNS:
-            return {"error": f"Invalid group_by column: {group_by!r}"}
-        col = ALLOWED_COLUMNS[group_by]
-        rows = conn.execute(
-            f"SELECT {col} AS value, COUNT(*) AS count "
-            f"FROM books GROUP BY {col} ORDER BY count DESC, value ASC LIMIT ?",
-            (MAX_TOOL_LIMIT,),
-        ).fetchall()
-        return {
-            "group_by": group_by,
-            "buckets": [{"value": r["value"], "count": r["count"]} for r in rows],
-        }
-
+    """Execute allowlisted SQLite filters or a filtered group-by count aggregation."""
     limit = max(1, min(int(tool_input.get("limit", 10)), MAX_TOOL_LIMIT))
     filters = {
         k: tool_input.get(k)
@@ -334,6 +323,42 @@ def _run_query_catalog_sql(
     moods = tool_input.get("moods")
     if isinstance(moods, str):
         moods = [moods]
+
+    group_by = tool_input.get("group_by")
+    if group_by is not None:
+        if group_by not in AGGREGATABLE_COLUMNS:
+            return {"error": f"Invalid group_by column: {group_by!r}"}
+        try:
+            result = group_books(
+                conn,
+                group_by=group_by,
+                limit=MAX_TOOL_LIMIT,
+                q=tool_input.get("q"),
+                moods=moods,
+                filters=filters,
+                valence_min=tool_input.get("valence_min"),
+                valence_max=tool_input.get("valence_max"),
+                arousal_min=tool_input.get("arousal_min"),
+                arousal_max=tool_input.get("arousal_max"),
+            )
+            applied = {
+                k: v
+                for k, v in {
+                    **filters,
+                    "q": tool_input.get("q"),
+                    "moods": moods,
+                    "valence_min": tool_input.get("valence_min"),
+                    "valence_max": tool_input.get("valence_max"),
+                    "arousal_min": tool_input.get("arousal_min"),
+                    "arousal_max": tool_input.get("arousal_max"),
+                }.items()
+                if v not in (None, "", [])
+            }
+            if applied:
+                result["applied_filters"] = applied
+            return result
+        except ValueError as exc:
+            return {"error": str(exc)}
 
     try:
         return query_books(
@@ -453,7 +478,8 @@ def _extract_text(content_blocks: list[Any]) -> str:
     return "\n\n".join(parts).strip()
 
 
-def _serialize_assistant_content(content_blocks: list[Any]) -> list[dict[str, Any]]:
+def serialize_assistant_content(content_blocks: list[Any]) -> list[dict[str, Any]]:
+    """Preserve text, tool_use, thinking (with signature), and redacted_thinking verbatim."""
     serialized: list[dict[str, Any]] = []
     for block in content_blocks:
         btype = getattr(block, "type", None)
@@ -466,6 +492,22 @@ def _serialize_assistant_content(content_blocks: list[Any]) -> list[dict[str, An
                     "id": block.id,
                     "name": block.name,
                     "input": dict(block.input or {}),
+                }
+            )
+        elif btype == "thinking":
+            item: dict[str, Any] = {
+                "type": "thinking",
+                "thinking": getattr(block, "thinking", "") or "",
+            }
+            sig = getattr(block, "signature", None)
+            if sig is not None:
+                item["signature"] = sig
+            serialized.append(item)
+        elif btype == "redacted_thinking":
+            serialized.append(
+                {
+                    "type": "redacted_thinking",
+                    "data": getattr(block, "data", ""),
                 }
             )
     return serialized
@@ -580,6 +622,7 @@ def run_chat(
             max_tokens=MAX_TOKENS,
             system=SYSTEM_BLOCKS,
             tools=TOOLS,
+            thinking={"type": "adaptive"},
             output_config={"effort": EFFORT},
             messages=conversation,
         )
@@ -676,6 +719,8 @@ def run_chat(
                 system=SYSTEM_BLOCKS,
                 tools=TOOLS,
                 tool_choice={"type": "none"},
+                thinking={"type": "adaptive"},
+                output_config={"effort": EFFORT},
                 messages=conversation,
             )
             print("\n\nFINAL RESPONSE:", final_response.stop_reason, final_response.content)

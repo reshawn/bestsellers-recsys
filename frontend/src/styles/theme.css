@@ -171,6 +171,54 @@ select {
   border-radius: 999px;
 }
 
+@media (max-width: 640px) {
+  .top-nav {
+    height: auto;
+    min-height: 56px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+
+  /* Promotes the brand link and <nav> to direct flex items of .top-nav */
+  .top-nav > .top-nav-links {
+    display: contents;
+  }
+
+  .top-nav-brand {
+    order: 1;
+    gap: 6px;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .top-nav-logo {
+    width: 24px;
+    height: 24px;
+  }
+
+  .auth-slot {
+    order: 2;
+    flex-shrink: 1;
+    max-width: min(240px, 44%);
+    padding: 4px 8px;
+    gap: 6px;
+  }
+
+  .top-nav nav.top-nav-links {
+    order: 3;
+    display: flex;
+    width: 100%;
+    gap: 16px;
+    padding-top: 4px;
+    border-top: 1px solid var(--border);
+  }
+
+  .top-nav-link {
+    padding: 6px 4px;
+  }
+}
+
 /* Placeholder full-screen chat route */
 .chat-placeholder {
   flex: 1;
@@ -287,11 +335,11 @@ perlinks rather than form controls, so they match neither :enabled nor :disabled
   flex-wrap: wrap;
 }
 
-.table-header h1 {
+/* .table-header h1 {
   font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.01em;
-}
+} */
 
 .table-meta {
   font-size: 13px;

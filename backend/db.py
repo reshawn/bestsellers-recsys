@@ -126,13 +126,8 @@ def get_moods(conn: sqlite3.Connection) -> dict[str, list[str]]:
     return {"moods": [r[0] for r in rows]}
 
 
-def query_books(
-    conn: sqlite3.Connection,
+def _build_book_filters(
     *,
-    page: int = 1,
-    page_size: int = 25,
-    sort_by: str | None = None,
-    sort_dir: str = "asc",
     q: str | None = None,
     moods: list[str] | None = None,
     filters: dict[str, Any] | None = None,
@@ -140,20 +135,9 @@ def query_books(
     valence_max: float | None = None,
     arousal_min: float | None = None,
     arousal_max: float | None = None,
-) -> dict[str, Any]:
-    """Return paginated summary rows plus total matching count."""
-    if sort_by is not None and sort_by not in VALID_SORT_BY:
-        raise ValueError(f"Invalid sort_by column: {sort_by!r}")
-    direction = sort_dir.lower()
-    if direction not in ("asc", "desc"):
-        raise ValueError(f"Invalid sort_dir: {sort_dir!r}")
-
+) -> tuple[str, str, list[Any], bool, str]:
+    """Build shared FROM/WHERE SQL clauses and bound parameters for catalog queries."""
     unique_moods = parse_mood_params(moods)
-
-    page = max(1, page)
-    page_size = max(1, min(page_size, MAX_PAGE_SIZE))
-    offset = (page - 1) * page_size
-
     where_clauses: list[str] = []
     params: list[Any] = []
     join_fts = False
@@ -189,7 +173,7 @@ def query_books(
             where_clauses.append(f"b.{col} LIKE ?")
             params.append(f"%{value}%")
         else:
-            where_clauses.append(f"b.{col} = ?")
+            where_clauses.append(f"LOWER(b.{col}) = LOWER(?)")
             params.append(value)
 
     if valence_min is not None:
@@ -211,6 +195,84 @@ def query_books(
         else "books b"
     )
     where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
+    return from_sql, where_sql, params, join_fts, raw_q
+
+
+def group_books(
+    conn: sqlite3.Connection,
+    *,
+    group_by: str,
+    limit: int = 20,
+    q: str | None = None,
+    moods: list[str] | None = None,
+    filters: dict[str, Any] | None = None,
+    valence_min: float | None = None,
+    valence_max: float | None = None,
+    arousal_min: float | None = None,
+    arousal_max: float | None = None,
+) -> dict[str, Any]:
+    """Return grouped counts applying the same filters as query_books."""
+    col = ALLOWED_COLUMNS.get(group_by)
+    if not col:
+        raise ValueError(f"Invalid group_by column: {group_by!r}")
+
+    from_sql, where_sql, params, _, _ = _build_book_filters(
+        q=q,
+        moods=moods,
+        filters=filters,
+        valence_min=valence_min,
+        valence_max=valence_max,
+        arousal_min=arousal_min,
+        arousal_max=arousal_max,
+    )
+    capped_limit = max(1, min(int(limit), MAX_PAGE_SIZE))
+    rows = conn.execute(
+        f"SELECT b.{col} AS value, COUNT(*) AS count "
+        f"FROM {from_sql} {where_sql} "
+        f"GROUP BY b.{col} ORDER BY count DESC, value ASC LIMIT ?",
+        [*params, capped_limit],
+    ).fetchall()
+    return {
+        "group_by": group_by,
+        "buckets": [{"value": r["value"], "count": r["count"]} for r in rows],
+    }
+
+
+def query_books(
+    conn: sqlite3.Connection,
+    *,
+    page: int = 1,
+    page_size: int = 25,
+    sort_by: str | None = None,
+    sort_dir: str = "asc",
+    q: str | None = None,
+    moods: list[str] | None = None,
+    filters: dict[str, Any] | None = None,
+    valence_min: float | None = None,
+    valence_max: float | None = None,
+    arousal_min: float | None = None,
+    arousal_max: float | None = None,
+) -> dict[str, Any]:
+    """Return paginated summary rows plus total matching count."""
+    if sort_by is not None and sort_by not in VALID_SORT_BY:
+        raise ValueError(f"Invalid sort_by column: {sort_by!r}")
+    direction = sort_dir.lower()
+    if direction not in ("asc", "desc"):
+        raise ValueError(f"Invalid sort_dir: {sort_dir!r}")
+
+    page = max(1, page)
+    page_size = max(1, min(page_size, MAX_PAGE_SIZE))
+    offset = (page - 1) * page_size
+
+    from_sql, where_sql, params, join_fts, raw_q = _build_book_filters(
+        q=q,
+        moods=moods,
+        filters=filters,
+        valence_min=valence_min,
+        valence_max=valence_max,
+        arousal_min=arousal_min,
+        arousal_max=arousal_max,
+    )
 
     total = conn.execute(
         f"SELECT COUNT(*) FROM {from_sql} {where_sql}", params
@@ -267,7 +329,6 @@ def query_books(
         "page": page,
         "page_size": page_size,
     }
-
 
 def get_book(conn: sqlite3.Connection, book_id: int) -> dict[str, Any] | None:
     """Return the complete structured row for a single book, or None."""

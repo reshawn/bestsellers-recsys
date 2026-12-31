@@ -251,7 +251,7 @@ def _filter_book_ids(
         col = ALLOWED_COLUMNS.get(field)
         if not col:
             raise ValueError(f"Invalid filter column: {field!r}")
-        where_clauses.append(f"b.{col} = ?")
+        where_clauses.append(f"LOWER(b.{col}) = LOWER(?)")
         params.append(value)
 
     if not where_clauses:

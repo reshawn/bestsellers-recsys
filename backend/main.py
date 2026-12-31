@@ -118,7 +118,7 @@ def list_moods() -> dict[str, list[str]]:
 def list_books(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=MAX_PAGE_SIZE),
-    sort_by: str = Query(default="hpl_index"),
+    sort_by: str | None = Query(default=None),
     sort_dir: str = Query(default="asc"),
     q: str | None = Query(default=None),
     mood: list[str] | None = Query(default=None),

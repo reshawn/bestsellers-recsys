@@ -39,6 +39,8 @@ JSON_FIELDS = (
 )
 
 MAX_PAGE_SIZE = 100
+RELEVANCE_SORT = "relevance"
+VALID_SORT_BY: frozenset[str] = SORTABLE_COLUMNS | {RELEVANCE_SORT}
 _TOKEN_RE = re.compile(r"[A-Za-z0-9]+")
 
 
@@ -55,11 +57,14 @@ def connect_ro(db_path: Path | None = None) -> sqlite3.Connection:
 
 
 def _fts_query(raw: str) -> str:
-    """Quote word tokens so arbitrary user input is safe for FTS5 MATCH."""
+    """Quote word tokens for FTS5 MATCH; prefix-match only the final token.
+    So 'The Rob*' instead of 'The*' 'Rob*' for keyword matching."""
     tokens = _TOKEN_RE.findall(raw)
     if not tokens:
         return ""
-    return " ".join(f'"{t}"*' for t in tokens)
+    quoted = [f'"{t}"' for t in tokens[:-1]]
+    quoted.append(f'"{tokens[-1]}"*')
+    return " ".join(quoted)
 
 
 def _parse_json(value: str | None) -> Any:
@@ -126,7 +131,7 @@ def query_books(
     *,
     page: int = 1,
     page_size: int = 25,
-    sort_by: str = "hpl_index",
+    sort_by: str | None = None,
     sort_dir: str = "asc",
     q: str | None = None,
     moods: list[str] | None = None,
@@ -137,7 +142,7 @@ def query_books(
     arousal_max: float | None = None,
 ) -> dict[str, Any]:
     """Return paginated summary rows plus total matching count."""
-    if sort_by not in SORTABLE_COLUMNS:
+    if sort_by is not None and sort_by not in VALID_SORT_BY:
         raise ValueError(f"Invalid sort_by column: {sort_by!r}")
     direction = sort_dir.lower()
     if direction not in ("asc", "desc"):
@@ -152,9 +157,10 @@ def query_books(
     where_clauses: list[str] = []
     params: list[Any] = []
     join_fts = False
+    raw_q = " ".join(q.split()) if q else ""
 
-    if q and q.strip():
-        fts_expr = _fts_query(q.strip())
+    if raw_q:
+        fts_expr = _fts_query(raw_q)
         if fts_expr:
             join_fts = True
             where_clauses.append("books_fts MATCH ?")
@@ -210,8 +216,24 @@ def query_books(
         f"SELECT COUNT(*) FROM {from_sql} {where_sql}", params
     ).fetchone()[0]
 
-    sort_col = ALLOWED_COLUMNS[sort_by]
-    if sort_by == "first_list_appearance":
+    if sort_by is None or sort_by == RELEVANCE_SORT:
+        effective_sort_by = RELEVANCE_SORT if join_fts else "hpl_index"
+    else:
+        effective_sort_by = sort_by
+
+    order_params: list[Any] = []
+    if effective_sort_by == RELEVANCE_SORT:
+        order_by_sql = (
+            "CASE "
+            "WHEN LOWER(b.title) = LOWER(?) THEN 0 "
+            "WHEN INSTR(LOWER(b.title), LOWER(?)) > 0 THEN 1 "
+            "ELSE 2 "
+            "END ASC, "
+            "bm25(books_fts, 10.0, 3.0, 1.0) ASC, "
+            "b.hpl_index ASC"
+        )
+        order_params.extend([raw_q, raw_q])
+    elif effective_sort_by == "first_list_appearance":
         is_valid = (
             "b.first_list_appearance GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
         )
@@ -221,13 +243,15 @@ def query_books(
             f"b.hpl_index ASC"
         )
     else:
+        sort_col = ALLOWED_COLUMNS[effective_sort_by]
         order_by_sql = f"b.{sort_col} {direction.upper()}, b.hpl_index ASC"
+
     summary_cols = ", ".join(f"b.{c}" for c in SUMMARY_SQL_COLUMNS)
     rows = conn.execute(
         f"SELECT {summary_cols}, b.mood_weights_json FROM {from_sql} {where_sql} "
         f"ORDER BY {order_by_sql} "
         f"LIMIT ? OFFSET ?",
-        [*params, page_size, offset],
+        [*params, *order_params, page_size, offset],
     ).fetchall()
 
     items: list[dict[str, Any]] = []

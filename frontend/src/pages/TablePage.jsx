@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import {
   flexRender,
   rowExpandingFeature,
@@ -17,6 +17,7 @@ const features = tableFeatures({
 
 const PAGE_SIZE = 25
 const DEBOUNCE_MS = 300
+const DEFAULT_SORT = [{ id: 'first_list_appearance', desc: true }]
 
 // const CATEGORY_OPTIONS = ['Fiction', 'Non-Fiction']
 const CATEGORY_OPTIONS = [    "Fantasy",
@@ -61,7 +62,7 @@ export default function TablePage() {
   const [availableMoods, setAvailableMoods] = useState([])
 
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: PAGE_SIZE })
-  const [sorting, setSorting] = useState([{ id: 'title', desc: false }])
+  const [sorting, setSorting] = useState(DEFAULT_SORT)
   const [expanded, setExpanded] = useState({})
 
   const [rows, setRows] = useState([])
@@ -73,11 +74,28 @@ export default function TablePage() {
   const [detailLoading, setDetailLoading] = useState({})
   const [detailError, setDetailError] = useState({})
 
+  const prevQueryRef = useRef('')
+
   // Debounce keyword search input before hitting GET /api/books
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedQuery(searchInput.trim())
+      const nextQuery = searchInput.trim()
+      if (nextQuery === prevQueryRef.current) return
+
+      const hadQuery = Boolean(prevQueryRef.current)
+      const hasQuery = Boolean(nextQuery)
+      prevQueryRef.current = nextQuery
+
+      setDebouncedQuery(nextQuery)
       setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }))
+
+      if (hasQuery) {
+        // Any new or edited search query switches sorting to relevance.
+        setSorting((prev) => (prev.length === 0 ? prev : []))
+      } else if (hadQuery) {
+        // Leaving search mode: restore default Newest sort from relevance mode.
+        setSorting((prev) => (prev.length === 0 ? DEFAULT_SORT : prev))
+      }
     }, DEBOUNCE_MS)
     return () => clearTimeout(timer)
   }, [searchInput])
@@ -111,6 +129,11 @@ export default function TablePage() {
     if (activeSort) {
       params.set('sort_by', activeSort.id)
       params.set('sort_dir', activeSort.desc ? 'desc' : 'asc')
+    } else if (debouncedQuery) {
+      params.set('sort_by', 'relevance')
+    } else {
+      params.set('sort_by', DEFAULT_SORT[0].id)
+      params.set('sort_dir', DEFAULT_SORT[0].desc ? 'desc' : 'asc')
     }
     if (debouncedQuery) params.set('q', debouncedQuery)
     if (category) params.set('cat8_single', category)
@@ -283,17 +306,23 @@ export default function TablePage() {
     setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }))
   }
 
-  const dateSortValue =
-    sorting[0]?.id === 'first_list_appearance'
-      ? sorting[0].desc
-        ? 'newest'
-        : 'oldest'
-      : ''
+  const sortDropdownValue =
+    sorting.length === 0
+      ? debouncedQuery
+        ? 'relevance'
+        : 'newest'
+      : sorting[0]?.id === 'first_list_appearance'
+        ? sorting[0].desc
+          ? 'newest'
+          : 'oldest'
+        : ''
 
-  const handleDateSortChange = (e) => {
+  const handleSortDropdownChange = (e) => {
     const val = e.target.value
-    if (val === 'newest') {
-      setSorting([{ id: 'first_list_appearance', desc: true }])
+    if (val === 'relevance') {
+      setSorting([])
+    } else if (val === 'newest') {
+      setSorting(DEFAULT_SORT)
     } else if (val === 'oldest') {
       setSorting([{ id: 'first_list_appearance', desc: false }])
     } else {
@@ -303,12 +332,14 @@ export default function TablePage() {
   }
 
   const clearFilters = () => {
+    prevQueryRef.current = ''
     setSearchInput('')
     setDebouncedQuery('')
     setCategory('')
     setMood('')
     setPerceivedPace('')
     setPlotPace('')
+    setSorting((prev) => (prev.length === 0 ? DEFAULT_SORT : prev))
     setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }))
   }
 
@@ -411,12 +442,13 @@ export default function TablePage() {
           <select
             id="sort-appearance"
             className="select"
-            value={dateSortValue}
-            onChange={handleDateSortChange}
+            value={sortDropdownValue}
+            onChange={handleSortDropdownChange}
           >
-            <option value="">Default (Title)</option>
+            {debouncedQuery && <option value="relevance">Relevance</option>}
             <option value="newest">Newest</option>
             <option value="oldest">Oldest</option>
+            <option value="">Title</option>
           </select>
         </div>
 

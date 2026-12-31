@@ -178,8 +178,11 @@ TOOLS: list[dict[str, Any]] = [
                 },
                 "sort_by": {
                     "type": "string",
-                    "enum": sorted(ALLOWED_COLUMNS),
-                    "default": "hpl_index",
+                    "enum": sorted((*ALLOWED_COLUMNS, "relevance")),
+                    "description": (
+                        "Sort field. Omit when using q to default to FTS5 relevance "
+                        "ranking; omit without q to default to hpl_index."
+                    ),
                 },
                 "sort_dir": {
                     "type": "string",
@@ -336,7 +339,7 @@ def _run_query_catalog_sql(
             conn,
             page=1,
             page_size=limit,
-            sort_by=str(tool_input.get("sort_by") or "hpl_index"),
+            sort_by=tool_input.get("sort_by"),
             sort_dir=str(tool_input.get("sort_dir") or "asc"),
             q=tool_input.get("q"),
             moods=moods,

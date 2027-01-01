@@ -38,6 +38,7 @@ import { AuthProvider } from './context/AuthContext.jsx'
 import ChatPage from './pages/ChatPage.jsx'
 import TablePage from './pages/TablePage.jsx'
 import { LINKS } from './config/links.js'
+import { API_BASE_URL } from './config/api.js'
 
 function AppLayout() {
   const { pathname } = useLocation()
@@ -45,7 +46,7 @@ function AppLayout() {
   // to wake up the backend in prod if its hosted separately from frontend
   useEffect(() => {
     console.log("calling /api/health to wake up api")
-    fetch("/api/health").catch(() => {});
+    fetch(`${API_BASE_URL}/api/health`).catch(() => {});
   }, []);
 
   return (

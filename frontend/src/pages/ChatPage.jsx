@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import ChatBookCard from '../components/ChatBookCard.jsx'
 import SignInModal from '../components/SignInModal.jsx'
 import { links } from '../config/links.js'
+import { API_BASE_URL } from '../config/api.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import ReactMarkdown from 'react-markdown'
 
@@ -71,7 +72,7 @@ export default function ChatPage() {
         headers.Authorization = `Bearer ${token}`
       }
 
-      const response = await fetch('/api/chat', {
+      const response = await fetch(`${API_BASE_URL}/api/chat`, {
         method: 'POST',
         headers,
         body: JSON.stringify({

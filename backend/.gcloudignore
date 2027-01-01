@@ -1,0 +1,17 @@
+.git
+.gitignore
+.gcloudignore
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+.env
+.env.*
+*.env
+serviceAccount*.json
+*-key.json
+tests/
+requirements-dev.txt
+Procfile

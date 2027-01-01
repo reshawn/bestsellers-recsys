@@ -8,6 +8,7 @@ import {
   useTable,
 } from '@tanstack/react-table'
 import BookDetailCard from '../components/BookDetailCard.jsx'
+import { API_BASE_URL } from '../config/api.js'
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -104,7 +105,7 @@ export default function TablePage() {
   // Load distinct mood options for filter dropdown
   useEffect(() => {
     let active = true
-    fetch('/api/moods')
+    fetch(`${API_BASE_URL}/api/moods`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (active && data && Array.isArray(data.moods)) {
@@ -145,7 +146,7 @@ export default function TablePage() {
     setLoading(true)
     setError('')
 
-    fetch(`/api/books?${params.toString()}`, { signal: controller.signal })
+    fetch(`${API_BASE_URL}/api/books?${params.toString()}`, { signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         return res.json()
@@ -181,7 +182,7 @@ export default function TablePage() {
     setDetailLoading((prev) => ({ ...prev, [bookId]: true }))
     setDetailError((prev) => ({ ...prev, [bookId]: '' }))
 
-    fetch(`/api/books/${bookId}`)
+    fetch(`${API_BASE_URL}/api/books/${bookId}`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         return res.json()

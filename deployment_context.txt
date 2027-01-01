@@ -1,0 +1,4447 @@
+]633;E;for f in backend/main.py backend/auth_store.py backend/db.py backend/llm.py backend/rag.py backend/recommender.py backend/build_db.py backend/Procfile backend/requirements.txt backend/requirements-dev.txt frontend/vite.config.js frontend/index.html frontend/src/firebase.js frontend/src/config/links.js frontend/src/context/AuthContext.jsx frontend/src/App.jsx frontend/src/pages/ChatPage.jsx frontend/src/pages/TablePage.jsx .gitignore;576b995f-be86-4c48-9c47-5fdb5a06ce18]633;C===== backend/main.py =====
+"""Minimal FastAPI service exposing the read-only bestsellers catalog."""
+
+from dotenv import load_dotenv
+load_dotenv()
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, closing
+import os
+from typing import Any, Literal
+
+
+from uuid import uuid4
+from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+try:
+    from .rag import warmup_retriever
+except ImportError:
+    from rag import warmup_retriever
+
+try:
+    from .auth_store import (
+        check_and_increment_quota,
+        get_firestore_client,
+        log_chat_turn,
+        verify_firebase_token,
+        write_user_profile,
+    )
+    from .db import (
+        MAX_PAGE_SIZE,
+        connect_ro,
+        get_book,
+        get_health,
+        get_moods,
+        query_books,
+    )
+    from .llm import run_chat
+except ImportError:
+    from auth_store import (
+        check_and_increment_quota,
+        get_firestore_client,
+        log_chat_turn,
+        verify_firebase_token,
+        write_user_profile,
+    )
+    from db import (
+        MAX_PAGE_SIZE,
+        connect_ro,
+        get_book,
+        get_health,
+        get_moods,
+        query_books,
+    )
+    from llm import run_chat
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    warmup_retriever()
+    yield
+
+app = FastAPI(title="Bestsellers RecSys API", lifespan=lifespan)
+
+_raw_origins = os.environ.get(
+    "ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+)
+allowed_origins = [o.strip() for o in _raw_origins.split(",") if o.strip()]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
+)
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=4000)
+
+
+class ChatRequest(BaseModel):
+    messages: list[ChatMessage] = Field(..., min_length=1, max_length=40)
+    session_id: str | None = Field(
+        default=None,
+        min_length=8,
+        max_length=128,
+        pattern=r"^[A-Za-z0-9_-]+$",
+    )
+
+
+def extract_client_ip(request: Request) -> str | None:
+    """Return proxy-appended caller IP from X-Forwarded-For, falling back to socket host."""
+    forwarded_for = request.headers.get("x-forwarded-for")
+    if forwarded_for:
+        ips = [part.strip() for part in forwarded_for.split(",") if part.strip()]
+        if ips:
+            # Behind a single trusted proxy (e.g., direct Cloud Run), the rightmost entry is
+            # appended by the proxy; leftmost entries can be client-spoofed.
+            return ips[-1]
+    return request.client.host if request.client else None
+
+@app.get("/api/health")
+def health() -> dict[str, Any]:
+    with closing(connect_ro()) as conn:
+        return get_health(conn)
+
+
+@app.get("/api/moods")
+def list_moods() -> dict[str, list[str]]:
+    with closing(connect_ro()) as conn:
+        return get_moods(conn)
+
+
+@app.get("/api/books")
+def list_books(
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=25, ge=1, le=MAX_PAGE_SIZE),
+    sort_by: str | None = Query(default=None),
+    sort_dir: str = Query(default="asc"),
+    q: str | None = Query(default=None),
+    mood: list[str] | None = Query(default=None),
+    category: str | None = Query(default=None),
+    cat8_single: str | None = Query(default=None),
+    cat100_single: str | None = Query(default=None),
+    perceived_pace: str | None = Query(default=None),
+    plot_pace: str | None = Query(default=None),
+    first_author: str | None = Query(default=None),
+    valence_min: float | None = Query(default=None),
+    valence_max: float | None = Query(default=None),
+    arousal_min: float | None = Query(default=None),
+    arousal_max: float | None = Query(default=None),
+) -> dict[str, Any]:
+    filters = {
+        "category": category,
+        "cat8_single": cat8_single,
+        "cat100_single": cat100_single,
+        "perceived_pace": perceived_pace,
+        "plot_pace": plot_pace,
+        "first_author": first_author,
+    }
+    try:
+        with closing(connect_ro()) as conn:
+            return query_books(
+                conn,
+                page=page,
+                page_size=page_size,
+                sort_by=sort_by,
+                sort_dir=sort_dir,
+                q=q,
+                moods=mood,
+                filters=filters,
+                valence_min=valence_min,
+                valence_max=valence_max,
+                arousal_min=arousal_min,
+                arousal_max=arousal_max,
+            )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/books/{book_id}")
+def book_detail(book_id: int) -> dict[str, Any]:
+    with closing(connect_ro()) as conn:
+        book = get_book(conn, book_id)
+    if book is None:
+        raise HTTPException(status_code=404, detail="Book not found")
+    return book
+
+
+@app.post("/api/chat")
+def chat(
+    payload: ChatRequest,
+    request: Request,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    """Authenticated, quota-limited grounded chat endpoint (no history-read API in v1)."""
+    user = verify_firebase_token(authorization)
+    if payload.messages[-1].role != "user":
+        raise HTTPException(
+            status_code=400, detail="Last message in conversation must be from 'user'"
+        )
+
+    session_id = payload.session_id or str(uuid4())
+    # Count only user turns so prepended welcome assistant messages do not skew indexing.
+    turn_index = sum(1 for m in payload.messages if m.role == "user") - 1
+    client_ip = extract_client_ip(request)
+
+    firestore_db = get_firestore_client()
+    quota = check_and_increment_quota(firestore_db, user, client_ip=client_ip)
+    write_user_profile(firestore_db, user)
+
+    llm_messages = [{"role": m.role, "content": m.content} for m in payload.messages]
+    try:
+        with closing(connect_ro()) as conn:
+            result = run_chat(llm_messages, conn=conn)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    log_chat_turn(
+        firestore_db,
+        user,
+        session_id=session_id,
+        turn_index=turn_index,
+        client_ip=client_ip,
+        user_message=payload.messages[-1].content,
+        assistant_reply=result["reply"],
+        book_cards=result["book_cards"],
+        tools_used=result["tools_used"],
+        model=result["model"],
+        date_str=quota["date"],
+    )
+
+    return {
+        "reply": result["reply"],
+        "book_cards": result["book_cards"],
+        "quota": quota,
+        "session_id": session_id,
+    }
+
+===== backend/auth_store.py =====
+"""Firebase Auth verification, daily quota enforcement, and write-only Firestore logging."""
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+import hashlib
+import ipaddress
+import os
+from typing import Any
+
+from fastapi import HTTPException
+import firebase_admin
+from firebase_admin import auth as firebase_auth
+from firebase_admin import firestore as firebase_firestore
+
+DEFAULT_ANON_DAILY_CHAT_LIMIT = 5
+DEFAULT_AUTH_DAILY_CHAT_LIMIT = 25
+DEFAULT_ANON_IP_MULTIPLIER = 4
+DEFAULT_IP_USAGE_TTL_DAYS = 7
+
+
+@dataclass(frozen=True)
+class AuthUser:
+    uid: str
+    provider: str
+    is_anonymous: bool
+    email: str | None = None
+    display_name: str | None = None
+
+
+def get_anon_daily_limit() -> int:
+    return int(os.environ.get("ANON_DAILY_CHAT_LIMIT", DEFAULT_ANON_DAILY_CHAT_LIMIT))
+
+
+def get_auth_daily_limit() -> int:
+    return int(os.environ.get("AUTH_DAILY_CHAT_LIMIT", DEFAULT_AUTH_DAILY_CHAT_LIMIT))
+
+
+def daily_limit_for_user(user: AuthUser) -> int:
+    return get_anon_daily_limit() if user.is_anonymous else get_auth_daily_limit()
+
+def get_anon_ip_daily_limit() -> int:
+    raw = os.environ.get("ANON_IP_DAILY_CHAT_LIMIT")
+    if raw is not None and raw.strip():
+        return int(raw)
+    return get_anon_daily_limit() * DEFAULT_ANON_IP_MULTIPLIER
+
+
+def normalize_ip_bucket(client_ip: str | None) -> str | None:
+    """Normalize IPv4, IPv4-mapped IPv6, and IPv6 /64 prefixes into a bucket key."""
+    if not client_ip:
+        return None
+    raw = client_ip.strip()
+    if not raw:
+        return None
+    try:
+        addr = ipaddress.ip_address(raw)
+    except ValueError:
+        # Preserve non-IP test hosts (e.g., Starlette TestClient's "testclient").
+        return raw.lower()
+    if isinstance(addr, ipaddress.IPv6Address):
+        if addr.ipv4_mapped is not None:
+            return str(addr.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{addr}/64", strict=False))
+    return str(addr)
+
+
+def hash_ip_bucket(bucket: str) -> str:
+    """Return a truncated salted SHA-256 hex digest for Firestore document keys."""
+    salt = os.environ.get("IP_HASH_SALT", "")
+    return hashlib.sha256(f"{salt}:{bucket}".encode("utf-8")).hexdigest()[:32]
+
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def today_utc() -> str:
+    return _utc_now().strftime("%Y-%m-%d")
+
+
+def _ensure_firebase_app() -> firebase_admin.App:
+    """Initialize the default Firebase Admin app lazily using ADC / env config."""
+    if not firebase_admin._apps:
+        return firebase_admin.initialize_app()
+    return firebase_admin.get_app()
+
+
+def get_firestore_client() -> Any:
+    """Return a Firestore client for the default Firebase Admin app."""
+    _ensure_firebase_app()
+    return firebase_firestore.client()
+
+
+def extract_bearer_token(authorization: str | None) -> str:
+    """Extract the raw JWT from an 'Authorization: Bearer <token>' header."""
+    if not authorization:
+        raise HTTPException(status_code=401, detail="Missing Authorization header")
+    parts = authorization.strip().split(" ", 1)
+    if len(parts) != 2 or parts[0].lower() != "bearer" or not parts[1].strip():
+        raise HTTPException(
+            status_code=401, detail="Authorization header must be 'Bearer <token>'"
+        )
+    return parts[1].strip()
+
+
+def verify_firebase_token(authorization: str | None) -> AuthUser:
+    """Verify a Firebase ID token and classify anonymous vs authenticated users."""
+    token = extract_bearer_token(authorization)
+    _ensure_firebase_app()
+    try:
+        decoded = firebase_auth.verify_id_token(token)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(
+            status_code=401, detail="Invalid or expired authentication token"
+        ) from exc
+
+    uid = decoded.get("uid") or decoded.get("user_id")
+    if not uid or not isinstance(uid, str):
+        raise HTTPException(status_code=401, detail="Token missing user identifier")
+
+    firebase_info = decoded.get("firebase") or {}
+    provider = str(firebase_info.get("sign_in_provider") or "").strip().lower()
+    # Treat missing/unknown provider conservatively as anonymous.
+    is_anonymous = provider == "anonymous" or not provider
+
+    return AuthUser(
+        uid=uid,
+        provider=provider or "anonymous",
+        is_anonymous=is_anonymous,
+        email=decoded.get("email"),
+        display_name=decoded.get("name"),
+    )
+
+
+def check_and_increment_quota(
+    db: Any,
+    user: AuthUser,
+    *,
+    date_str: str | None = None,
+    client_ip: str | None = None,
+) -> dict[str, Any]:
+    """Enforce per-UID quota and (for anonymous users) a 3x per-IP daily quota."""
+    day = date_str or today_utc()
+    limit = daily_limit_for_user(user)
+    usage_ref = (
+        db.collection("users").document(user.uid).collection("usage").document(day)
+    )
+
+    snapshot = usage_ref.get()
+    current_data = snapshot.to_dict() if snapshot.exists else {}
+    current_count = int((current_data or {}).get("count", 0))
+
+    if current_count >= limit:
+        detail = (
+            f"Daily chat limit reached ({limit}/day). "
+            "Sign in with Google for a higher limit."
+            if user.is_anonymous
+            else f"Daily chat limit reached ({limit}/day). Please try again tomorrow."
+        )
+        raise HTTPException(status_code=429, detail=detail)
+
+    ip_usage_ref = None
+    ip_hash: str | None = None
+    current_ip_count = 0
+    ip_limit = 0
+    ip_bucket = normalize_ip_bucket(client_ip) if user.is_anonymous else None
+
+    if ip_bucket is not None:
+        ip_limit = get_anon_ip_daily_limit()
+        ip_hash = hash_ip_bucket(ip_bucket)
+        ip_usage_ref = db.collection("ip_usage").document(f"{day}_{ip_hash}")
+        ip_snapshot = ip_usage_ref.get()
+        ip_data = ip_snapshot.to_dict() if ip_snapshot.exists else {}
+        current_ip_count = int((ip_data or {}).get("count", 0))
+
+        if current_ip_count >= ip_limit:
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    f"Daily guest chat limit reached for this network ({ip_limit}/day). "
+                    "Sign in with Google for your own daily limit."
+                ),
+            )
+
+    now = _utc_now()
+    now_iso = now.isoformat()
+    new_count = current_count + 1
+    usage_ref.set(
+        {
+            "date": day,
+            "count": new_count,
+            "limit": limit,
+            "is_anonymous": user.is_anonymous,
+            "provider": user.provider,
+            "updated_at": now_iso,
+        },
+        merge=True,
+    )
+
+    if ip_usage_ref is not None and ip_hash is not None:
+        ip_usage_ref.set(
+            {
+                "date": day,
+                "count": current_ip_count + 1,
+                "limit": ip_limit,
+                "ip_hash": ip_hash,
+                "client_ip": client_ip,
+                "updated_at": now_iso,
+                "expires_at": now + timedelta(days=DEFAULT_IP_USAGE_TTL_DAYS),
+            },
+            merge=True,
+        )
+
+    return {
+        "date": day,
+        "used": new_count,
+        "limit": limit,
+        "remaining": max(0, limit - new_count),
+    }
+
+def write_user_profile(db: Any, user: AuthUser) -> None:
+    """Upsert basic user profile metadata at users/{uid} (write-only for v1)."""
+    profile: dict[str, Any] = {
+        "uid": user.uid,
+        "provider": user.provider,
+        "is_anonymous": user.is_anonymous,
+        "last_seen_at": _utc_now().isoformat(),
+    }
+    if user.email:
+        profile["email"] = user.email
+    if user.display_name:
+        profile["display_name"] = user.display_name
+    db.collection("users").document(user.uid).set(profile, merge=True)
+
+
+def log_chat_turn(
+    db: Any,
+    user: AuthUser,
+    *,
+    session_id: str,
+    turn_index: int,
+    client_ip: str | None = None,
+    user_message: str,
+    assistant_reply: str,
+    book_cards: list[dict[str, Any]],
+    tools_used: list[str],
+    model: str,
+    date_str: str | None = None,
+) -> None:
+    """Append a chat turn to conversations/{session_id}/messages (write-only in v1)."""
+    day = date_str or today_utc()
+    now_iso = _utc_now().isoformat()
+
+    conv_ref = db.collection("conversations").document(session_id)
+    conv_data: dict[str, Any] = {
+        "session_id": session_id,
+        "participant_uids": firebase_firestore.ArrayUnion([user.uid]),
+        "last_uid": user.uid,
+        "last_turn_index": turn_index,
+        "date": day,
+        "updated_at": now_iso,
+    }
+    if turn_index == 0:
+        conv_data["created_at"] = now_iso
+    conv_ref.set(conv_data, merge=True)
+
+    record: dict[str, Any] = {
+        "session_id": session_id,
+        "turn_index": turn_index,
+        "uid": user.uid,
+        "client_ip": client_ip,
+        "user_message": user_message,
+        "assistant_reply": assistant_reply,
+        "book_cards": book_cards,
+        "tools_used": tools_used,
+        "model": model,
+        "provider": user.provider,
+        "is_anonymous": user.is_anonymous,
+        "date": day,
+        "created_at": now_iso,
+    }
+    conv_ref.collection("messages").add(record)
+===== backend/db.py =====
+"""Read-only SQLite query helpers for the bestsellers catalog."""
+
+import json
+import os
+import re
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+try:
+    from .build_db import ALLOWED_COLUMNS, ALLOWED_MOODS, DEFAULT_DB_PATH, SORTABLE_COLUMNS
+except ImportError:
+    from build_db import ALLOWED_COLUMNS, ALLOWED_MOODS, DEFAULT_DB_PATH, SORTABLE_COLUMNS
+
+SUMMARY_SQL_COLUMNS = (
+    "hpl_index",
+    "title",
+    "first_author",
+    "category",
+    "cat8_single",
+    "perceived_pace",
+    "plot_pace",
+    "valence",
+    "arousal",
+    "first_list_appearance",
+)
+
+SUMMARY_COLUMNS = (*SUMMARY_SQL_COLUMNS, "mood_weights")
+
+JSON_FIELDS = (
+    "subject_list",
+    "genre_names_list",
+    "place_list",
+    "time_list",
+    "person_list",
+    "cat8_multi_json",
+    "cat100_multi_json",
+    "mood_weights_json",
+)
+
+MAX_PAGE_SIZE = 100
+RELEVANCE_SORT = "relevance"
+VALID_SORT_BY: frozenset[str] = SORTABLE_COLUMNS | {RELEVANCE_SORT}
+_TOKEN_RE = re.compile(r"[A-Za-z0-9]+")
+
+
+def get_db_path() -> Path:
+    return Path(os.environ.get("CATALOG_DB_PATH", DEFAULT_DB_PATH))
+
+
+def connect_ro(db_path: Path | None = None) -> sqlite3.Connection:
+    """Open the catalog SQLite database in read-only mode."""
+    path = Path(db_path or get_db_path()).resolve()
+    conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True, check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def _fts_query(raw: str) -> str:
+    """Quote word tokens for FTS5 MATCH; prefix-match only the final token.
+    So 'The Rob*' instead of 'The*' 'Rob*' for keyword matching."""
+    tokens = _TOKEN_RE.findall(raw)
+    if not tokens:
+        return ""
+    quoted = [f'"{t}"' for t in tokens[:-1]]
+    quoted.append(f'"{tokens[-1]}"*')
+    return " ".join(quoted)
+
+
+def _parse_json(value: str | None) -> Any:
+    if not value:
+        return None
+    try:
+        return json.loads(value)
+    except json.JSONDecodeError:
+        return value
+
+
+def _parse_mood_dict(raw: str | None) -> dict[str, float]:
+    """Return normalized {mood: float} confidence scores, or {} when missing/invalid."""
+    parsed = _parse_json(raw)
+    if not isinstance(parsed, dict):
+        return {}
+    return {
+        k.strip(): float(v)
+        for k, v in parsed.items()
+        if isinstance(k, str) and not isinstance(v, bool) and isinstance(v, (int, float))
+    }
+
+
+_MOOD_CANONICAL: dict[str, str] = {m.lower(): m for m in ALLOWED_MOODS}
+
+def parse_mood_params(raw_moods: list[str] | None) -> list[str]:
+    """Parse repeatable/comma-separated mood inputs, normalize, deduplicate, and validate."""
+    if not raw_moods:
+        return []
+    seen: dict[str, None] = {}
+    for entry in raw_moods:
+        for token in entry.split(","):
+            raw_key = token.strip().lower()
+            if not raw_key:
+                continue
+            canonical = _MOOD_CANONICAL.get(raw_key)
+            if canonical is None:
+                raise ValueError(f"Invalid mood filter: {token.strip()!r}")
+            seen[canonical] = None
+    return list(seen)
+
+
+def get_health(conn: sqlite3.Connection) -> dict[str, Any]:
+    """Return catalog row count and snapshot version."""
+    meta = dict(conn.execute("SELECT key, value FROM meta").fetchall())
+    row_count = conn.execute("SELECT COUNT(*) FROM books").fetchone()[0]
+    return {
+        "status": "ok",
+        "row_count": row_count,
+        "snapshot_version": meta.get("snapshot_version", "unknown"),
+    }
+
+
+def get_moods(conn: sqlite3.Connection) -> dict[str, list[str]]:
+    """Return sorted distinct mood keys present in book_moods."""
+    rows = conn.execute(
+        "SELECT DISTINCT mood FROM book_moods ORDER BY mood ASC"
+    ).fetchall()
+    return {"moods": [r[0] for r in rows]}
+
+
+def _build_book_filters(
+    *,
+    q: str | None = None,
+    moods: list[str] | None = None,
+    filters: dict[str, Any] | None = None,
+    valence_min: float | None = None,
+    valence_max: float | None = None,
+    arousal_min: float | None = None,
+    arousal_max: float | None = None,
+) -> tuple[str, str, list[Any], bool, str]:
+    """Build shared FROM/WHERE SQL clauses and bound parameters for catalog queries."""
+    unique_moods = parse_mood_params(moods)
+    where_clauses: list[str] = []
+    params: list[Any] = []
+    join_fts = False
+    raw_q = " ".join(q.split()) if q else ""
+
+    if raw_q:
+        fts_expr = _fts_query(raw_q)
+        if fts_expr:
+            join_fts = True
+            where_clauses.append("books_fts MATCH ?")
+            params.append(fts_expr)
+
+    if unique_moods:
+        placeholders = ", ".join("?" for _ in unique_moods)
+        where_clauses.append(
+            f"b.hpl_index IN ("
+            f"SELECT hpl_index FROM book_moods "
+            f"WHERE mood IN ({placeholders}) "
+            f"GROUP BY hpl_index "
+            f"HAVING COUNT(DISTINCT mood) = ?"
+            f")"
+        )
+        params.extend(unique_moods)
+        params.append(len(unique_moods))
+
+    for field, value in (filters or {}).items():
+        if value is None or value == "":
+            continue
+        col = ALLOWED_COLUMNS.get(field)
+        if not col:
+            raise ValueError(f"Invalid filter column: {field!r}")
+        if field == "first_author":
+            where_clauses.append(f"b.{col} LIKE ?")
+            params.append(f"%{value}%")
+        else:
+            where_clauses.append(f"LOWER(b.{col}) = LOWER(?)")
+            params.append(value)
+
+    if valence_min is not None:
+        where_clauses.append("b.valence >= ?")
+        params.append(valence_min)
+    if valence_max is not None:
+        where_clauses.append("b.valence <= ?")
+        params.append(valence_max)
+    if arousal_min is not None:
+        where_clauses.append("b.arousal >= ?")
+        params.append(arousal_min)
+    if arousal_max is not None:
+        where_clauses.append("b.arousal <= ?")
+        params.append(arousal_max)
+
+    from_sql = (
+        "books b JOIN books_fts ON books_fts.rowid = b.hpl_index"
+        if join_fts
+        else "books b"
+    )
+    where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
+    return from_sql, where_sql, params, join_fts, raw_q
+
+
+def group_books(
+    conn: sqlite3.Connection,
+    *,
+    group_by: str,
+    limit: int = 20,
+    q: str | None = None,
+    moods: list[str] | None = None,
+    filters: dict[str, Any] | None = None,
+    valence_min: float | None = None,
+    valence_max: float | None = None,
+    arousal_min: float | None = None,
+    arousal_max: float | None = None,
+) -> dict[str, Any]:
+    """Return grouped counts applying the same filters as query_books."""
+    col = ALLOWED_COLUMNS.get(group_by)
+    if not col:
+        raise ValueError(f"Invalid group_by column: {group_by!r}")
+
+    from_sql, where_sql, params, _, _ = _build_book_filters(
+        q=q,
+        moods=moods,
+        filters=filters,
+        valence_min=valence_min,
+        valence_max=valence_max,
+        arousal_min=arousal_min,
+        arousal_max=arousal_max,
+    )
+    capped_limit = max(1, min(int(limit), MAX_PAGE_SIZE))
+    rows = conn.execute(
+        f"SELECT b.{col} AS value, COUNT(*) AS count "
+        f"FROM {from_sql} {where_sql} "
+        f"GROUP BY b.{col} ORDER BY count DESC, value ASC LIMIT ?",
+        [*params, capped_limit],
+    ).fetchall()
+    return {
+        "group_by": group_by,
+        "buckets": [{"value": r["value"], "count": r["count"]} for r in rows],
+    }
+
+
+def query_books(
+    conn: sqlite3.Connection,
+    *,
+    page: int = 1,
+    page_size: int = 25,
+    sort_by: str | None = None,
+    sort_dir: str = "asc",
+    q: str | None = None,
+    moods: list[str] | None = None,
+    filters: dict[str, Any] | None = None,
+    valence_min: float | None = None,
+    valence_max: float | None = None,
+    arousal_min: float | None = None,
+    arousal_max: float | None = None,
+) -> dict[str, Any]:
+    """Return paginated summary rows plus total matching count."""
+    if sort_by is not None and sort_by not in VALID_SORT_BY:
+        raise ValueError(f"Invalid sort_by column: {sort_by!r}")
+    direction = sort_dir.lower()
+    if direction not in ("asc", "desc"):
+        raise ValueError(f"Invalid sort_dir: {sort_dir!r}")
+
+    page = max(1, page)
+    page_size = max(1, min(page_size, MAX_PAGE_SIZE))
+    offset = (page - 1) * page_size
+
+    from_sql, where_sql, params, join_fts, raw_q = _build_book_filters(
+        q=q,
+        moods=moods,
+        filters=filters,
+        valence_min=valence_min,
+        valence_max=valence_max,
+        arousal_min=arousal_min,
+        arousal_max=arousal_max,
+    )
+
+    total = conn.execute(
+        f"SELECT COUNT(*) FROM {from_sql} {where_sql}", params
+    ).fetchone()[0]
+
+    if sort_by is None or sort_by == RELEVANCE_SORT:
+        effective_sort_by = RELEVANCE_SORT if join_fts else "hpl_index"
+    else:
+        effective_sort_by = sort_by
+
+    order_params: list[Any] = []
+    if effective_sort_by == RELEVANCE_SORT:
+        order_by_sql = (
+            "CASE "
+            "WHEN LOWER(b.title) = LOWER(?) THEN 0 "
+            "WHEN INSTR(LOWER(b.title), LOWER(?)) > 0 THEN 1 "
+            "ELSE 2 "
+            "END ASC, "
+            "bm25(books_fts, 10.0, 3.0, 1.0) ASC, "
+            "b.hpl_index ASC"
+        )
+        order_params.extend([raw_q, raw_q])
+    elif effective_sort_by == "first_list_appearance":
+        is_valid = (
+            "b.first_list_appearance GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
+        )
+        order_by_sql = (
+            f"CASE WHEN {is_valid} THEN 0 ELSE 1 END ASC, "
+            f"CASE WHEN {is_valid} THEN b.first_list_appearance END {direction.upper()}, "
+            f"b.hpl_index ASC"
+        )
+    else:
+        sort_col = ALLOWED_COLUMNS[effective_sort_by]
+        order_by_sql = f"b.{sort_col} {direction.upper()}, b.hpl_index ASC"
+
+    summary_cols = ", ".join(f"b.{c}" for c in SUMMARY_SQL_COLUMNS)
+    rows = conn.execute(
+        f"SELECT {summary_cols}, b.mood_weights_json FROM {from_sql} {where_sql} "
+        f"ORDER BY {order_by_sql} "
+        f"LIMIT ? OFFSET ?",
+        [*params, *order_params, page_size, offset],
+    ).fetchall()
+
+    items: list[dict[str, Any]] = []
+    for r in rows:
+        item = dict(r)
+        raw_moods = item.pop("mood_weights_json", None)
+        item["mood_weights"] = _parse_mood_dict(raw_moods)
+        items.append(item)
+
+    return {
+        "items": items,
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+    }
+
+def get_book(conn: sqlite3.Connection, book_id: int) -> dict[str, Any] | None:
+    """Return the complete structured row for a single book, or None."""
+    row = conn.execute("SELECT * FROM books WHERE hpl_index = ?", (book_id,)).fetchone()
+    if row is None:
+        return None
+    data = dict(row)
+    raw_moods = data.get("mood_weights_json")
+    for field in JSON_FIELDS:
+        if field in data:
+            data[field] = _parse_json(data[field])
+    data["mood_weights"] = _parse_mood_dict(raw_moods)
+    return data
+
+===== backend/llm.py =====
+"""Grounded chatbot orchestration using the Anthropic SDK (claude-haiku-5-5).
+
+Cloud Run secret binding (no extra runtime code needed):
+  gcloud run services update <SERVICE_NAME> \\
+    --region <REGION> \\
+    --update-secrets=ANTHROPIC_API_KEY=ANTHROPIC_API_KEY:latest
+
+Grant least-privilege IAM to the Cloud Run runtime service account:
+  gcloud secrets add-iam-policy-binding ANTHROPIC_API_KEY \\
+    --member="serviceAccount:<RUNTIME_SA_EMAIL>" \\
+    --role="roles/secretmanager.secretAccessor"
+"""
+
+from contextlib import closing
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+from typing import Any
+
+import anthropic
+
+try:
+    from .build_db import ALLOWED_COLUMNS, ALLOWED_MOODS
+    from .db import _parse_mood_dict, connect_ro, group_books, query_books
+except ImportError:
+    from build_db import ALLOWED_COLUMNS, ALLOWED_MOODS
+    from db import _parse_mood_dict, connect_ro, group_books, query_books
+
+MODEL_NAME = "claude-haiku-5-5"
+MAX_TOKENS = 4096
+EFFORT_LEVEL = "medium"
+MAX_TOOL_CALLS = 3
+MAX_TOOL_LIMIT = 20
+MAX_SUGGESTION_CARDS = 5
+
+AGGREGATABLE_COLUMNS: frozenset[str] = frozenset(
+    {"category", "cat8_single", "cat100_single", "perceived_pace", "plot_pace"}
+)
+
+SYSTEM_PROMPT = (
+    "You are a concise, grounded assistant for the NYT Bestsellers catalog. "
+    "Answer strictly from tool results returned in this conversation. "
+    "Tool outputs from earlier user turns are omitted from message history, so do not "
+    "claim a previous assistant reply was unverified or fabricated solely because its "
+    "earlier tool records are absent; still call tools for any new lookups, "
+    "recommendations, or verification requested in the current turn. "
+    "Never fabricate book titles, authors, publication years, moods, or other metadata. "
+    "Cite book titles and, when present in tool output, their first NYT bestseller list "
+    "appearance date (labeled as bestseller list appearance, not publication year). "
+    f"You have a maximum of {MAX_TOOL_CALLS} total tool calls per turn across all "
+    "rounds (parallel calls count individually). Prioritize the most essential queries "
+    "and combine filters or seed titles into fewer calls when possible. "
+    f"When recommending or listing books, present at most {MAX_SUGGESTION_CARDS} "
+    "suggestions so your reply matches the displayed cards, using exact titles from "
+    "tool output. "
+    "If no valid catalog match exists, state that clearly. "
+    "For recommendations based on books the user enjoyed, call recommend_with_sasrec "
+    "with the mentioned title(s) so IDs are verified first; if zero valid titles match, "
+    "ask the user to clarify exact titles."
+)
+
+SYSTEM_BLOCKS: list[dict[str, Any]] = [
+    {
+        "type": "text",
+        "text": SYSTEM_PROMPT,
+        "cache_control": {"type": "ephemeral"},
+    }
+]
+
+CATEGORY_VALUES: tuple[str, ...] = ("Fiction", "Non-Fiction")
+PACE_VALUES: tuple[str, ...] = ("Fast", "Medium", "Slow")
+CAT8_VALUES: tuple[str, ...] = (
+    "Contemporary/general",
+    "Fantasy",
+    "Historical",
+    "Horror",
+    "Mystery",
+    "Romance",
+    "Sci-fi",
+    "Thriller",
+    "Arts, Literature, & Media",
+    "Economics, Business, & Finance",
+    "History & Biography",
+    "Medicine, Health, & Psychology",
+    "Philosophy, Religion, & Mythology",
+    "Practical Arts, Recreation, & Reference",
+    "Science, Mathematics, & Technology",
+    "Society, Politics, & Law",
+)
+
+TOOLS: list[dict[str, Any]] = [
+    {
+        "name": "search_books_hybrid",
+        "description": (
+            "Search the bestsellers catalog semantically and lexically for thematic, "
+            "mood-based, plot, or free-text queries."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Natural-language search query describing themes, plot, or vibe.",
+                },
+                "top_k": {
+                    "type": "integer",
+                    "description": "Maximum number of results to return (1-20).",
+                    "default": 8,
+                },
+            },
+            "required": ["query"],
+        },
+    },
+    {
+        "name": "query_catalog_sql",
+        "description": (
+            "Run structured, allowlisted filters or group-by aggregations against the "
+            "read-only SQLite bestsellers catalog."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "q": {
+                    "type": "string",
+                    "description": (
+                        "Optional keyword search across title, author, and description. "
+                        "Applies literal AND matching to all words; do not use OR or boolean operators."
+                        "Use search_books_hybrid for broad topical or multi-term concept searches."
+                    ),
+                },
+                "moods": {
+                    "type": "array",
+                    "items": {"type": "string", "enum": sorted(ALLOWED_MOODS)},
+                    "description": (
+                        "Mood filters; multiple moods use AND matching (books must have all listed moods)."
+                    ),
+                },
+                "category": {
+                    "type": "string",
+                    "enum": list(CATEGORY_VALUES),
+                },
+                "cat8_single": {
+                    "type": "string",
+                    "enum": list(CAT8_VALUES),
+                    "description": "Broad genre/category using the exact allowlisted values.",
+                },
+                "cat100_single": {
+                    "type": "string",
+                    "description": (
+                        "Exact fine-grained subcategory (158 distinct values). Prefer "
+                        "cat8_single or search_books_hybrid unless the exact stored string is known."
+                    ),
+                },
+                "perceived_pace": {
+                    "type": "string",
+                    "enum": list(PACE_VALUES),
+                },
+                "plot_pace": {
+                    "type": "string",
+                    "enum": list(PACE_VALUES),
+                },
+                "first_author": {
+                    "type": "string",
+                    "description": "Substring match in 'First Last' order.",
+                },
+                "valence_min": {
+                    "type": "number",
+                    "description": "Minimum emotional valence (dataset range: -0.9 to 0.85).",
+                },
+                "valence_max": {
+                    "type": "number",
+                    "description": "Maximum emotional valence (dataset range: -0.9 to 0.85).",
+                },
+                "arousal_min": {
+                    "type": "number",
+                    "description": "Minimum arousal/intensity (dataset range: -0.6 to 0.85).",
+                },
+                "arousal_max": {
+                    "type": "number",
+                    "description": "Maximum arousal/intensity (dataset range: -0.6 to 0.85).",
+                },
+                "sort_by": {
+                    "type": "string",
+                    "enum": sorted((*ALLOWED_COLUMNS, "relevance")),
+                    "description": (
+                        "Sort field. Omit when using q to default to FTS5 relevance "
+                        "ranking; omit without q to default to hpl_index."
+                    ),
+                },
+                "sort_dir": {
+                    "type": "string",
+                    "enum": ["asc", "desc"],
+                    "default": "asc",
+                },
+                "group_by": {
+                    "type": "string",
+                    "enum": sorted(AGGREGATABLE_COLUMNS),
+                    "description": "Optional column to return counts grouped by, respecting any filters provided.",
+                },
+                "limit": {
+                    "type": "integer",
+                    "description": "Max rows to return (1-20).",
+                    "default": 10,
+                },
+            },
+        },
+    },
+    {
+        "name": "recommend_with_sasrec",
+        "description": (
+            "Recommend next bestsellers using SASRec from one or more book titles the user "
+            "has read or enjoyed. Titles are resolved against the catalog first."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "seed_titles": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "One or more book titles mentioned by the user.",
+                },
+                "top_k": {
+                    "type": "integer",
+                    "description": "Maximum number of recommendations to return (1-20).",
+                    "default": 8,
+                },
+            },
+            "required": ["seed_titles"],
+        },
+        # Place ephemeral cache marker on the last tool so the full tool list is cached.
+        "cache_control": {"type": "ephemeral"},
+    },
+]
+
+CARD_FIELDS = (
+    "hpl_index",
+    "title",
+    "first_author",
+    "category",
+    "cat8_single",
+    "perceived_pace",
+    "plot_pace",
+    "valence",
+    "arousal",
+    "first_list_appearance",
+)
+
+
+def resolve_anthropic_api_key() -> str:
+    """Resolve ANTHROPIC_API_KEY from env, or optional ANTHROPIC_API_KEY_FILE fallback."""
+    env_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    if env_key:
+        return env_key
+
+    key_file = os.environ.get("ANTHROPIC_API_KEY_FILE", "").strip()
+    if key_file:
+        path = Path(key_file)
+        if not path.is_file():
+            raise RuntimeError(
+                f"ANTHROPIC_API_KEY_FILE points to missing file: {key_file}"
+            )
+        file_key = path.read_text(encoding="utf-8").strip()
+        if file_key:
+            return file_key
+        raise RuntimeError(f"ANTHROPIC_API_KEY_FILE is empty: {key_file}")
+
+    raise RuntimeError(
+        "Missing Anthropic API key: set ANTHROPIC_API_KEY (recommended via Cloud Run "
+        "Secret Manager binding) or ANTHROPIC_API_KEY_FILE."
+    )
+
+
+def get_anthropic_client() -> anthropic.Anthropic:
+    """Create a direct Anthropic SDK client using the resolved API key."""
+    return anthropic.Anthropic(api_key=resolve_anthropic_api_key())
+
+
+def _compact_card(book: dict[str, Any]) -> dict[str, Any] | None:
+    """Project a book dict to the compact card payload returned to the client."""
+    title = book.get("title")
+    if not title:
+        return None
+    card = {k: book[k] for k in CARD_FIELDS if k in book and book[k] is not None}
+    return card if "hpl_index" in card or "title" in card else None
+
+
+def _run_search_books_hybrid(query: str, top_k: int) -> dict[str, Any]:
+    """Delegate thematic/semantic search to backend/rag.py when present."""
+    try:
+        try:
+            from . import rag
+        except ImportError:
+            import rag  # type: ignore[import-not-found]
+    except ImportError:
+        return {
+            "query": query,
+            "results": [],
+            "error": "Hybrid search module (rag.py) is not available.",
+        }
+    results = rag.search_books_hybrid(query, top_k=top_k)
+    return {"query": query, "results": list(results)}
+
+
+def _run_query_catalog_sql(
+    conn: sqlite3.Connection, tool_input: dict[str, Any]
+) -> dict[str, Any]:
+    """Execute allowlisted SQLite filters or a filtered group-by count aggregation."""
+    limit = max(1, min(int(tool_input.get("limit", 10)), MAX_TOOL_LIMIT))
+    filters = {
+        k: tool_input.get(k)
+        for k in (
+            "category",
+            "cat8_single",
+            "cat100_single",
+            "perceived_pace",
+            "plot_pace",
+            "first_author",
+        )
+        if tool_input.get(k) not in (None, "")
+    }
+    moods = tool_input.get("moods")
+    if isinstance(moods, str):
+        moods = [moods]
+
+    group_by = tool_input.get("group_by")
+    if group_by is not None:
+        if group_by not in AGGREGATABLE_COLUMNS:
+            return {"error": f"Invalid group_by column: {group_by!r}"}
+        try:
+            result = group_books(
+                conn,
+                group_by=group_by,
+                limit=MAX_TOOL_LIMIT,
+                q=tool_input.get("q"),
+                moods=moods,
+                filters=filters,
+                valence_min=tool_input.get("valence_min"),
+                valence_max=tool_input.get("valence_max"),
+                arousal_min=tool_input.get("arousal_min"),
+                arousal_max=tool_input.get("arousal_max"),
+            )
+            applied = {
+                k: v
+                for k, v in {
+                    **filters,
+                    "q": tool_input.get("q"),
+                    "moods": moods,
+                    "valence_min": tool_input.get("valence_min"),
+                    "valence_max": tool_input.get("valence_max"),
+                    "arousal_min": tool_input.get("arousal_min"),
+                    "arousal_max": tool_input.get("arousal_max"),
+                }.items()
+                if v not in (None, "", [])
+            }
+            if applied:
+                result["applied_filters"] = applied
+            return result
+        except ValueError as exc:
+            return {"error": str(exc)}
+
+    try:
+        return query_books(
+            conn,
+            page=1,
+            page_size=limit,
+            sort_by=tool_input.get("sort_by"),
+            sort_dir=str(tool_input.get("sort_dir") or "asc"),
+            q=tool_input.get("q"),
+            moods=moods,
+            filters=filters,
+            valence_min=tool_input.get("valence_min"),
+            valence_max=tool_input.get("valence_max"),
+            arousal_min=tool_input.get("arousal_min"),
+            arousal_max=tool_input.get("arousal_max"),
+        )
+    except ValueError as exc:
+        return {"error": str(exc)}
+
+
+def dispatch_tool(
+    name: str,
+    tool_input: dict[str, Any],
+    conn: sqlite3.Connection | None = None,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Execute one LLM tool call and return (json_payload, extracted_book_cards)."""
+    if name == "search_books_hybrid":
+        query = str(tool_input.get("query", "")).strip()
+        if not query:
+            return {"error": "query is required", "results": []}, []
+        top_k = max(1, min(int(tool_input.get("top_k", 8)), MAX_TOOL_LIMIT))
+        payload = _run_search_books_hybrid(query, top_k)
+        cards = [
+            c
+            for item in payload.get("results", [])
+            if isinstance(item, dict) and (c := _compact_card(item)) is not None
+        ]
+        return payload, cards
+
+    if name == "query_catalog_sql":
+        if conn is not None:
+            payload = _run_query_catalog_sql(conn, tool_input)
+        else:
+            with closing(connect_ro()) as ro_conn:
+                payload = _run_query_catalog_sql(ro_conn, tool_input)
+        cards = [
+            c
+            for item in payload.get("items", [])
+            if isinstance(item, dict) and (c := _compact_card(item)) is not None
+        ]
+        return payload, cards
+
+    if name == "recommend_with_sasrec":
+        raw_titles = tool_input.get("seed_titles") or []
+        if not isinstance(raw_titles, list):
+            return {"error": "seed_titles must be a list of strings"}, []
+        top_k = max(1, min(int(tool_input.get("top_k", 8)), MAX_TOOL_LIMIT))
+
+        try:
+            try:
+                from . import recommender
+            except ImportError:
+                import recommender  # type: ignore[import-not-found]
+        except ImportError:
+            return {
+                "recommendations": [],
+                "error": "SASRec recommender module (recommender.py) is not available.",
+            }, []
+
+        rec = recommender.get_recommender()
+        resolved = rec.resolve_titles(raw_titles)
+        if not resolved["matches"]:
+            return {
+                "matched_seeds": [],
+                "unmatched_titles": resolved["unmatched_titles"],
+                "recommendations": [],
+                "message": (
+                    "No matching books were found in the catalog. "
+                    "Ask the user to clarify exact book titles before recommending."
+                ),
+            }, []
+
+        rec_payload = rec.recommend_from_history(resolved["matched_ids"], top_k=top_k)
+        recommendations = list(rec_payload.get("items", []))
+        payload = {
+            "status": rec_payload.get("status"),
+            "reason": rec_payload.get("reason"),
+            "matched_seeds": [
+                {
+                    "id": m["id"],
+                    "title": m["title"],
+                    "sasrec_eligible": m["sasrec_eligible"],
+                }
+                for m in resolved["matches"]
+            ],
+            "unmatched_titles": resolved["unmatched_titles"],
+            "used_ids": rec_payload.get("used_ids", []),
+            "skipped_ids": rec_payload.get("skipped_ids", []),
+            "recommendations": recommendations,
+        }
+        cards = [
+            c
+            for item in recommendations
+            if isinstance(item, dict) and (c := _compact_card(item)) is not None
+        ]
+        return payload, cards
+
+    return {"error": f"Unknown tool: {name!r}"}, []
+
+
+def _extract_text(content_blocks: list[Any]) -> str:
+    parts = [
+        block.text
+        for block in content_blocks
+        if getattr(block, "type", None) == "text" and getattr(block, "text", None)
+    ]
+    return "\n\n".join(parts).strip()
+
+
+def _serialize_assistant_content(content_blocks: list[Any]) -> list[dict[str, Any]]:
+    """Preserve text, tool_use, thinking (with signature), and redacted_thinking verbatim."""
+    serialized: list[dict[str, Any]] = []
+    for block in content_blocks:
+        btype = getattr(block, "type", None)
+        if btype == "text":
+            serialized.append({"type": "text", "text": block.text})
+        elif btype == "tool_use":
+            serialized.append(
+                {
+                    "type": "tool_use",
+                    "id": block.id,
+                    "name": block.name,
+                    "input": dict(block.input or {}),
+                }
+            )
+        elif btype == "thinking":
+            item: dict[str, Any] = {
+                "type": "thinking",
+                "thinking": getattr(block, "thinking", "") or "",
+            }
+            sig = getattr(block, "signature", None)
+            if sig is not None:
+                item["signature"] = sig
+            serialized.append(item)
+        elif btype == "redacted_thinking":
+            serialized.append(
+                {
+                    "type": "redacted_thinking",
+                    "data": getattr(block, "data", ""),
+                }
+            )
+    return serialized
+
+def _normalize_for_match(text: str) -> str:
+    return re.sub(r"[\W_]+", " ", text.lower()).strip()
+
+def _select_cards(
+    cards: list[dict[str, Any]], reply_text: str, limit: int
+) -> list[dict[str, Any]]:
+    """Prioritize cards cited in reply_text (in mention order), then cap to limit."""
+    if limit <= 0 or not cards:
+        return []
+    if not reply_text:
+        return cards[:limit]
+
+    norm_reply = _normalize_for_match(reply_text)
+    cited: list[tuple[int, int, int, dict[str, Any]]] = []
+    uncited: list[dict[str, Any]] = []
+    for idx, card in enumerate(cards):
+        title = _normalize_for_match(str(card.get("title") or ""))
+        match = (
+            re.search(rf"(?<!\w){re.escape(title)}(?!\w)", norm_reply)
+            if title
+            else None
+        )
+        if match:
+            cited.append((match.start(), -len(title), idx, card))
+        else:
+            uncited.append(card)
+
+    cited.sort(key=lambda item: (item[0], item[1], item[2]))
+    return ([card for _, _, _, card in cited] + uncited)[:limit]
+
+
+HYDRATE_COLUMNS = (
+    "hpl_index",
+    "mood_weights_json",
+    "writing_style",
+    "author_experience",
+    "cat100_single",
+    "description"
+)
+
+DISPLAY_FIELDS = (
+    *CARD_FIELDS,
+    "mood_weights",
+    "cat100_single",
+    "writing_style",
+    "author_experience",
+    "description"
+)
+
+
+def _hydrate_cards(
+    cards: list[dict[str, Any]],
+    conn: sqlite3.Connection | None = None,
+) -> list[dict[str, Any]]:
+    """Attach display-only metadata from SQLite strictly to final selected cards."""
+    ids = [c["hpl_index"] for c in cards if c.get("hpl_index") is not None]
+    if not ids:
+        return cards
+
+    placeholders = ", ".join("?" for _ in ids)
+    sql = (
+        f"SELECT {', '.join(HYDRATE_COLUMNS)} FROM books "
+        f"WHERE hpl_index IN ({placeholders})"
+    )
+    if conn is not None:
+        rows = conn.execute(sql, ids).fetchall()
+    else:
+        with closing(connect_ro()) as ro_conn:
+            rows = ro_conn.execute(sql, ids).fetchall()
+
+    by_id: dict[Any, dict[str, Any]] = {}
+    for row in rows:
+        item = dict(row)
+        item["mood_weights"] = _parse_mood_dict(item.pop("mood_weights_json", None))
+        by_id[item["hpl_index"]] = item
+
+    hydrated: list[dict[str, Any]] = []
+    for card in cards:
+        merged = {**card, **by_id.get(card.get("hpl_index"), {})}
+        hydrated.append(
+            {
+                k: merged[k]
+                for k in DISPLAY_FIELDS
+                if k in merged and merged[k] is not None
+            }
+        )
+    return hydrated
+    
+def run_chat(
+    messages: list[dict[str, Any]],
+    *,
+    client: Any | None = None,
+    conn: sqlite3.Connection | None = None,
+) -> dict[str, Any]:
+    """Run grounded tool-calling chat with prompt caching and a hard tool-call budget."""
+    llm_client = client if client is not None else get_anthropic_client()
+    conversation = [dict(m) for m in messages]
+    collected_cards: list[dict[str, Any]] = []
+    seen_card_keys: set[Any] = set()
+    tools_used: list[str] = []
+    last_text = ""
+    last_stop_reason: str | None = None
+    needs_final_reply = False
+
+    while len(tools_used) < MAX_TOOL_CALLS:
+        response = llm_client.messages.create(
+            model=MODEL_NAME,
+            max_tokens=MAX_TOKENS,
+            system=SYSTEM_BLOCKS,
+            tools=TOOLS,
+            thinking={"type": "adaptive"},
+            output_config={"effort": EFFORT_LEVEL},
+            messages=conversation,
+        )
+        last_stop_reason = response.stop_reason
+        block_types = [getattr(b, "type", None) for b in response.content]
+        print(
+            "\n\nMODEL RESPONSE:",
+            f"stop_reason={last_stop_reason}",
+            f"blocks={block_types}",
+            f"usage={getattr(response, 'usage', None)}",
+        )
+
+        text = _extract_text(response.content)
+        if text:
+            last_text = text
+
+        tool_uses = [
+            b for b in response.content if getattr(b, "type", None) == "tool_use"
+        ]
+        if response.stop_reason != "tool_use" or not tool_uses:
+            if response.stop_reason == "max_tokens" and tools_used:
+                # Do not append a truncated assistant turn; summarize completed tool results.
+                needs_final_reply = True
+            break
+
+        conversation.append(
+            {
+                "role": "assistant",
+                "content": _serialize_assistant_content(response.content),
+            }
+        )
+
+        print("\n\nTOOL USES:")
+        print(tool_uses)
+        tool_results: list[dict[str, Any]] = []
+        for tool_call in tool_uses:
+            if len(tools_used) >= MAX_TOOL_CALLS:
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": tool_call.id,
+                        "is_error": True,
+                        "content": json.dumps(
+                            {
+                                "error": (
+                                    f"Tool call skipped: maximum of {MAX_TOOL_CALLS} "
+                                    "tool calls per turn reached. Answer now using "
+                                    "the completed results."
+                                ),
+                                "tool_calls_remaining": 0,
+                            }
+                        ),
+                    }
+                )
+                continue
+
+            tools_used.append(tool_call.name)
+            payload, cards = dispatch_tool(
+                tool_call.name, dict(tool_call.input or {}), conn=conn
+            )
+            remaining = MAX_TOOL_CALLS - len(tools_used)
+            payload["tool_calls_remaining"] = remaining
+            if remaining == 0:
+                payload["note"] = (
+                    "Tool-call limit reached. Answer now using the tool results gathered so far."
+                )
+
+            for card in cards:
+                key = card.get("hpl_index", card.get("title"))
+                if key not in seen_card_keys:
+                    seen_card_keys.add(key)
+                    collected_cards.append(card)
+            tool_results.append(
+                {
+                    "type": "tool_result",
+                    "tool_use_id": tool_call.id,
+                    "content": json.dumps(payload),
+                }
+            )
+            print("\n\nTOOL PAYLOAD:")
+            print(payload)
+
+        conversation.append({"role": "user", "content": tool_results})
+
+        if len(tools_used) >= MAX_TOOL_CALLS:
+            needs_final_reply = True
+            break
+
+    if needs_final_reply:
+        try:
+            final_response = llm_client.messages.create(
+                model=MODEL_NAME,
+                max_tokens=MAX_TOKENS,
+                system=SYSTEM_BLOCKS,
+                tools=TOOLS,
+                tool_choice={"type": "none"},
+                thinking={"type": "adaptive"},
+                output_config={"effort": EFFORT_LEVEL},
+                messages=conversation,
+            )
+            print("\n\nFINAL RESPONSE:", final_response.stop_reason, final_response.content)
+        except Exception as exc:
+            print("\n\nFINAL RESPONSE ERROR:", type(exc).__name__, exc)
+            raise
+        final_text = _extract_text(final_response.content)
+        if final_text:
+            last_text = final_text
+
+        if not last_text:
+            last_text = (
+                "I reached the tool-call limit for this turn before generating a summary. "
+                "Here are the closest catalog matches found so far."
+                if collected_cards
+                else "I reached the tool-call limit for this turn without producing a final reply. Please try a narrower query."
+            )
+
+    if not last_text:
+        if last_stop_reason == "max_tokens":
+            last_text = (
+                "This prompt exceeded the response limit before catalog tools could finish. "
+                "Please break it into a smaller or more specific question."
+            )
+        elif last_stop_reason == "refusal":
+            last_text = "I cannot fulfill this request. Please try rephrasing it."
+        else:
+            last_text = (
+                "I'm sorry. Something went wrong, and I'm not sure what."
+            )
+
+    selected = _select_cards(collected_cards, last_text, MAX_SUGGESTION_CARDS)
+    return {
+        "reply": last_text,
+        "book_cards": _hydrate_cards(selected, conn=conn),
+        "tools_used": tools_used,
+        "model": MODEL_NAME,
+    }
+===== backend/rag.py =====
+"""Standalone hybrid catalog retriever (NumPy cosine + BM25Okapi + RRF).
+
+No LangChain or external vector database is used. Dense embeddings are expected
+to be precomputed offline (e.g., Qwen3-Embedding-4B saved as a ``float16`` or
+``float32`` ``.npy`` matrix aligned row-for-row with a ``book_ids`` array).
+
+RAM footprint (~15,000 catalog books, 2,560-dim Qwen3-Embedding-4B vectors):
+  - Dense matrix stored as ``float16``: ~76.8 MB (15,000 * 2,560 * 2 bytes).
+    Stored as ``float32``: ~153.6 MB. This module keeps the loaded dtype in
+    memory and casts to ``float32`` only for dot-product scoring.
+  - Aligned ``book_ids`` array (``int64``): ~0.12 MB.
+  - ``BM25Okapi`` index over catalog text fields: ~25-50 MB depending on
+    description length.
+  - Total steady-state RAM: ~100-130 MB (``float16``) or ~180-205 MB
+    (``float32``).
+
+Graceful degradation during local tests or missing GCS artifacts:
+  - If ``embeddings_path`` or its aligned ``book_ids`` file is missing (or
+    their lengths do not match), dense retrieval is disabled automatically and
+    ``search_catalog`` falls back to BM25 + exact SQLite metadata filtering.
+  - No mismatched lightweight encoder (such as ``all-MiniLM-L6-v2``) is ever
+    loaded to query Qwen3-Embedding-4B vectors. If ``query_embedding`` is
+    omitted and no matching ``query_encoder`` is explicitly provided, dense
+    scoring is skipped rather than mixing vector spaces.
+  - If ``bm25_path`` is missing, a lightweight ``BM25Okapi`` index is built in
+    memory from SQLite at startup.
+"""
+
+from __future__ import annotations
+
+from contextlib import closing
+from functools import lru_cache
+import json
+import logging
+import os
+import pickle
+import re
+import sqlite3
+from pathlib import Path
+from typing import Any, Callable
+
+import numpy as np
+from rank_bm25 import BM25Okapi
+
+from typing import Iterable, Sequence
+import torch
+
+try:
+    from .build_db import ALLOWED_COLUMNS
+    from .db import SUMMARY_SQL_COLUMNS, _parse_mood_dict, connect_ro, get_db_path, parse_mood_params
+except ImportError:
+    from build_db import ALLOWED_COLUMNS
+    from db import SUMMARY_SQL_COLUMNS, _parse_mood_dict, connect_ro, get_db_path, parse_mood_params
+
+logger = logging.getLogger(__name__)
+
+_TOKEN_RE = re.compile(r"\w+")
+_DEFAULT_RRF_K = 60
+_DEFAULT_POOL_SIZE = 30
+_BM25_TEXT_COLUMNS = (
+    "title",
+    "first_author",
+    "category",
+    "cat8_single",
+    "cat100_single",
+    "description",
+    "subject_list",
+    "genre_names_list",
+    "mood_weights_json",
+    "writing_style",
+)
+
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+
+_ENCODER_CACHE: dict[tuple[str, str, str], object] = {}
+
+QUERY_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+
+
+def _l2_normalize_rows(mat: np.ndarray) -> np.ndarray:
+    norms = np.linalg.norm(mat, axis=1, keepdims=True)
+    return np.where(norms > 0.0, mat / np.maximum(norms, 1e-12), 0.0).astype(np.float32)
+
+
+def _get_encoder(
+    model_name: str = "Qwen/Qwen3-Embedding-4B",
+    device: str | None = None,
+    dtype: str = "float16",
+):
+    """Lazily load and cache a SentenceTransformer encoder per (model, device, dtype)."""
+    from sentence_transformers import SentenceTransformer
+
+    resolved_device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    cache_key = (model_name, resolved_device, dtype)
+    if cache_key not in _ENCODER_CACHE:
+        model = SentenceTransformer(model_name, device=resolved_device)
+        if resolved_device.startswith("cuda") and dtype in {"float16", "fp16", "half"}:
+            try:
+                model.half()
+            except Exception:
+                pass
+        _ENCODER_CACHE[cache_key] = model
+    return _ENCODER_CACHE[cache_key]
+
+
+def _encode(
+    texts: Sequence[str] | Iterable[str],
+    *,
+    model_name: str = "Qwen/Qwen3-Embedding-4B",
+    batch_size: int = 16,
+    normalize: bool = True,
+    keep_empty_as_zeros: bool = True,
+    prompt_name: str | None = None,
+    device: str | None = None,
+    dtype: str = "float16",
+    output_dtype: np.dtype | type = np.float32,
+    show_progress_bar: bool = False,
+) -> np.ndarray:
+    """
+    Encode texts into a (N, D) embedding matrix.
+
+    - Preserves input order.
+    - Optionally keeps blank/whitespace strings as exact zero vectors (matching the notebook).
+    - Safe to call repeatedly from RAG retrieval or ingestion code.
+    """
+    text_list = ["" if t is None else str(t) for t in texts]
+    if not text_list:
+        return np.empty((0, 0), dtype=output_dtype)
+
+    encoder = _get_encoder(model_name=model_name, device=device, dtype=dtype)
+
+    if keep_empty_as_zeros:
+        non_empty_idx = [i for i, t in enumerate(text_list) if t.strip()]
+        if not non_empty_idx:
+            dim = int(encoder.get_sentence_embedding_dimension())
+            return np.zeros((len(text_list), dim), dtype=output_dtype)
+        payload = [text_list[i] for i in non_empty_idx]
+    else:
+        non_empty_idx = list(range(len(text_list)))
+        payload = text_list
+
+    encode_kwargs = {
+        "batch_size": batch_size,
+        "normalize_embeddings": normalize,
+        "convert_to_numpy": True,
+        "show_progress_bar": show_progress_bar,
+    }
+    if prompt_name is not None:
+        encode_kwargs["prompt_name"] = prompt_name
+
+    emb_valid = encoder.encode(payload, **encode_kwargs).astype(np.float32)
+    if normalize:
+        emb_valid = _l2_normalize_rows(emb_valid)
+
+    full = np.zeros((len(text_list), emb_valid.shape[1]), dtype=np.float32)
+    full[non_empty_idx] = emb_valid
+    return full.astype(output_dtype, copy=False)
+
+def tokenize(text: str) -> list[str]:
+    """Lowercase alphanumeric tokenizer matching the evaluation notebook."""
+    return _TOKEN_RE.findall(str(text).lower())
+
+
+def _load_book_ids(path: Path) -> np.ndarray:
+    """Load a 1D array of integer book IDs from ``.npy`` or ``.json``."""
+    if path.suffix == ".npy":
+        ids = np.load(path, allow_pickle=False)
+        return ids.astype(np.int64).reshape(-1)
+    if path.suffix == ".json":
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        return np.asarray([int(x) for x in raw], dtype=np.int64)
+    raise ValueError(f"Unsupported book_ids file format: {path.suffix!r}")
+
+
+def _resolve_book_ids_path(
+    embeddings_path: Path, book_ids_path: Path | None
+) -> Path | None:
+    if book_ids_path is not None:
+        return Path(book_ids_path)
+    for candidate in (
+        embeddings_path.with_name("book_ids.npy"),
+        embeddings_path.with_name("book_ids.json"),
+    ):
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def _build_bm25_from_sqlite(conn: sqlite3.Connection) -> tuple[list[int], BM25Okapi]:
+    """Build an in-memory BM25Okapi index from catalog rows in SQLite."""
+    cols = ", ".join(_BM25_TEXT_COLUMNS)
+    rows = conn.execute(
+        f"SELECT hpl_index, {cols} FROM books ORDER BY hpl_index ASC"
+    ).fetchall()
+    book_ids: list[int] = []
+    corpus: list[list[str]] = []
+    for row in rows:
+        book_ids.append(int(row[0]))
+        parts = [str(val) for val in row[1:] if val]
+        corpus.append(tokenize(" ".join(parts)))
+    if not corpus:
+        return [], None  # type: ignore[return-value]
+    return book_ids, BM25Okapi(corpus)
+
+
+def _filter_book_ids(
+    conn: sqlite3.Connection, filters: dict[str, Any] | None
+) -> set[int] | None:
+    """Return exact-match ``hpl_index`` set for metadata filters, or None if unfiltered."""
+    if not filters:
+        return None
+
+    where_clauses: list[str] = []
+    params: list[Any] = []
+
+    for field, value in filters.items():
+        if value is None or value == "":
+            continue
+        if field == "moods":
+            mood_list = value if isinstance(value, (list, tuple, set)) else [str(value)]
+            unique_moods = parse_mood_params([str(m) for m in mood_list])
+            if unique_moods:
+                placeholders = ", ".join("?" for _ in unique_moods)
+                where_clauses.append(
+                    f"b.hpl_index IN ("
+                    f"SELECT hpl_index FROM book_moods "
+                    f"WHERE mood IN ({placeholders}) "
+                    f"GROUP BY hpl_index HAVING COUNT(DISTINCT mood) = ?"
+                    f")"
+                )
+                params.extend(unique_moods)
+                params.append(len(unique_moods))
+            continue
+        if field == "valence_min":
+            where_clauses.append("b.valence >= ?")
+            params.append(float(value))
+            continue
+        if field == "valence_max":
+            where_clauses.append("b.valence <= ?")
+            params.append(float(value))
+            continue
+        if field == "arousal_min":
+            where_clauses.append("b.arousal >= ?")
+            params.append(float(value))
+            continue
+        if field == "arousal_max":
+            where_clauses.append("b.arousal <= ?")
+            params.append(float(value))
+            continue
+
+        col = ALLOWED_COLUMNS.get(field)
+        if not col:
+            raise ValueError(f"Invalid filter column: {field!r}")
+        where_clauses.append(f"LOWER(b.{col}) = LOWER(?)")
+        params.append(value)
+
+    if not where_clauses:
+        return None
+
+    sql = f"SELECT b.hpl_index FROM books b WHERE {' AND '.join(where_clauses)}"
+    rows = conn.execute(sql, params).fetchall()
+    return {int(r[0]) for r in rows}
+
+
+def _fetch_books_by_ids(
+    conn: sqlite3.Connection, book_ids: list[int]
+) -> dict[int, dict[str, Any]]:
+    """Fetch summary catalog rows (plus description) keyed by ``hpl_index``."""
+    if not book_ids:
+        return {}
+    placeholders = ", ".join("?" for _ in book_ids)
+    cols = ", ".join(f"b.{c}" for c in (*SUMMARY_SQL_COLUMNS, "cat100_single", "description"))
+    rows = conn.execute(
+        f"SELECT {cols}, b.mood_weights_json FROM books b "
+        f"WHERE b.hpl_index IN ({placeholders})",
+        book_ids,
+    ).fetchall()
+    out: dict[int, dict[str, Any]] = {}
+    for row in rows:
+        item = dict(row)
+        item["mood_weights"] = _parse_mood_dict(item.pop("mood_weights_json", None))
+        out[int(item["hpl_index"])] = item
+    return out
+
+
+class CatalogRetriever:
+    """Hybrid dense-cosine + BM25Okapi + RRF retriever backed by read-only SQLite."""
+
+    def __init__(
+        self,
+        db_path: Path | None = None,
+        *,
+        embeddings_path: Path | str | None = None,
+        book_ids_path: Path | str | None = None,
+        bm25_path: Path | str | None = None,
+        rrf_k: int = _DEFAULT_RRF_K,
+        pool_size: int = _DEFAULT_POOL_SIZE,
+        query_encoder: Callable[[str], np.ndarray] | None = None,
+    ) -> None:
+        self.db_path = Path(db_path or get_db_path())
+        self.rrf_k = rrf_k
+        self.pool_size = pool_size
+        # Only set when caller explicitly supplies an encoder in the SAME vector space.
+        self._query_encoder = query_encoder
+
+        self._embeddings: np.ndarray | None = None
+        self._emb_norms: np.ndarray | None = None
+        self._emb_book_ids: np.ndarray | None = None
+        self._emb_id_to_row: dict[int, int] = {}
+
+        self._bm25: BM25Okapi | None = None
+        self._bm25_book_ids: list[int] = []
+        self._bm25_id_to_row: dict[int, int] = {}
+
+        emb_val = embeddings_path or os.environ.get("RAG_EMBEDDINGS_PATH", "").strip()
+        ids_val = book_ids_path or os.environ.get("RAG_BOOK_IDS_PATH", "").strip()
+        bm25_val = bm25_path or os.environ.get("RAG_BM25_PATH", "").strip()
+
+        self._load_embeddings(
+            Path(emb_val) if emb_val else None,
+            Path(ids_val) if ids_val else None,
+        )
+        self._load_or_build_bm25(Path(bm25_val) if bm25_val else None)
+
+    @property
+    def has_embeddings(self) -> bool:
+        return self._embeddings is not None and self._emb_book_ids is not None
+
+    @property
+    def embedding_dim(self) -> int | None:
+        if self._embeddings is None:
+            return None
+        return int(self._embeddings.shape[1])
+
+    def _load_embeddings(
+        self, embeddings_path: Path | None, book_ids_path: Path | None
+    ) -> None:
+        if embeddings_path is None:
+            return
+        emb_path = Path(embeddings_path)
+        if not emb_path.exists():
+            logger.warning("Embeddings file missing at %s; falling back to BM25.", emb_path)
+            return
+
+        ids_path = _resolve_book_ids_path(emb_path, book_ids_path)
+        if ids_path is None or not ids_path.exists():
+            logger.warning(
+                "Aligned book_ids file missing for %s; disabling dense retrieval.",
+                emb_path,
+            )
+            return
+
+        matrix = np.load(emb_path, allow_pickle=False)
+        book_ids = _load_book_ids(ids_path)
+        if matrix.ndim != 2 or len(book_ids) != matrix.shape[0]:
+            logger.warning(
+                "Embeddings shape %s misaligned with %d book_ids; disabling dense retrieval.",
+                matrix.shape,
+                len(book_ids),
+            )
+            return
+
+        # Keep float16 on-disk dtype to halve RAM footprint; precompute float32 norms once.
+        if matrix.dtype not in (np.float16, np.float32):
+            matrix = matrix.astype(np.float32)
+        self._embeddings = matrix
+        self._emb_norms = np.linalg.norm(matrix.astype(np.float32), axis=1)
+        self._emb_book_ids = book_ids
+        self._emb_id_to_row = {int(bid): idx for idx, bid in enumerate(book_ids)}
+
+    def _load_or_build_bm25(self, bm25_path: Path | None) -> None:
+        if bm25_path is not None and Path(bm25_path).exists():
+            with Path(bm25_path).open("rb") as f:
+                payload = pickle.load(f)
+            self._bm25_book_ids = [int(x) for x in payload["book_ids"]]
+            self._bm25 = payload["bm25"]
+        else:
+            if bm25_path is not None:
+                logger.warning(
+                    "BM25 index missing at %s; building in memory from SQLite.",
+                    bm25_path,
+                )
+            if not self.db_path.exists():
+                logger.warning("Catalog DB missing at %s; BM25 unavailable.", self.db_path)
+                return
+            with closing(connect_ro(self.db_path)) as conn:
+                self._bm25_book_ids, self._bm25 = _build_bm25_from_sqlite(conn)
+
+        self._bm25_id_to_row = {
+            bid: idx for idx, bid in enumerate(self._bm25_book_ids)
+        }
+
+    def _score_dense(
+        self, query_vec: np.ndarray, allowed_ids: set[int] | None, pool: int
+    ) -> tuple[dict[int, float], list[int]]:
+        assert self._embeddings is not None and self._emb_norms is not None
+        assert self._emb_book_ids is not None
+
+        q = np.asarray(query_vec, dtype=np.float32).reshape(-1)
+        if q.shape[0] != self._embeddings.shape[1]:
+            raise ValueError(
+                f"query_embedding dim {q.shape[0]} does not match "
+                f"index dim {self._embeddings.shape[1]}"
+            )
+        q_norm = float(np.linalg.norm(q))
+        if q_norm == 0.0:
+            return {}, []
+        q_unit = q / q_norm
+
+        if allowed_ids is None:
+            row_idxs = np.arange(self._embeddings.shape[0], dtype=np.int64)
+        else:
+            rows = [self._emb_id_to_row[bid] for bid in allowed_ids if bid in self._emb_id_to_row]
+            if not rows:
+                return {}, []
+            row_idxs = np.asarray(rows, dtype=np.int64)
+
+        sub_mat = self._embeddings[row_idxs].astype(np.float32)
+        sub_norms = self._emb_norms[row_idxs]
+        dots = sub_mat @ q_unit
+        sims = np.where(sub_norms > 0.0, dots / np.maximum(sub_norms, 1e-12), 0.0)
+        cand_ids = self._emb_book_ids[row_idxs]
+
+        # Deterministic tie-breaking: descending similarity, then ascending book_id.
+        order = np.lexsort((cand_ids, -sims))[:pool]
+        scores = {int(cand_ids[i]): float(sims[i]) for i in order}
+        ranked = [int(cand_ids[i]) for i in order]
+        return scores, ranked
+
+    def _score_bm25(
+        self, query: str, allowed_ids: set[int] | None, pool: int
+    ) -> tuple[dict[int, float], list[int]]:
+        if self._bm25 is None:
+            return {}, []
+        tokens = tokenize(query)
+        if not tokens:
+            return {}, []
+
+        raw_scores = np.asarray(self._bm25.get_scores(tokens), dtype=np.float32)
+        if allowed_ids is None:
+            row_idxs = np.arange(len(self._bm25_book_ids), dtype=np.int64)
+        else:
+            rows = [self._bm25_id_to_row[bid] for bid in allowed_ids if bid in self._bm25_id_to_row]
+            if not rows:
+                return {}, []
+            row_idxs = np.asarray(rows, dtype=np.int64)
+
+        # Keep only positive BM25 matches (matches notebook behavior).
+        sub_scores = raw_scores[row_idxs]
+        pos_mask = sub_scores > 0.0
+        if not np.any(pos_mask):
+            return {}, []
+
+        pos_rows = row_idxs[pos_mask]
+        pos_scores = sub_scores[pos_mask]
+        pos_ids = np.asarray([self._bm25_book_ids[int(r)] for r in pos_rows], dtype=np.int64)
+
+        # Deterministic tie-breaking: descending score, then ascending book_id.
+        order = np.lexsort((pos_ids, -pos_scores))[:pool]
+        scores = {int(pos_ids[i]): float(pos_scores[i]) for i in order}
+        ranked = [int(pos_ids[i]) for i in order]
+        return scores, ranked
+
+    def search_catalog(
+        self,
+        query: str,
+        query_embedding: np.ndarray | None = None,
+        filters: dict[str, Any] | None = None,
+        top_k: int = 6,
+    ) -> list[dict[str, Any]]:
+        """Retrieve up to ``top_k`` books via cosine + BM25 + RRF with optional SQLite filters.
+
+        If ``query_embedding`` is ``None`` and no matching ``query_encoder`` was
+        configured at init, falls back cleanly to BM25 + exact SQLite filtering.
+        """
+        if top_k <= 0 or not self.db_path.exists():
+            return []
+
+        with closing(connect_ro(self.db_path)) as conn:
+            allowed_ids = _filter_book_ids(conn, filters)
+            if allowed_ids is not None and not allowed_ids:
+                return []
+
+            pool = max(self.pool_size, top_k)
+            q_vec = query_embedding
+            if q_vec is None and self._query_encoder is not None and self.has_embeddings:
+                q_vec = self._query_encoder([query], model_name=QUERY_MODEL_NAME)
+
+            dense_scores: dict[int, float] = {}
+            dense_ranked: list[int] = []
+            if q_vec is not None and self.has_embeddings:
+                dense_scores, dense_ranked = self._score_dense(q_vec, allowed_ids, pool)
+
+            bm25_scores, bm25_ranked = self._score_bm25(query, allowed_ids, pool)
+
+            rrf_scores: dict[int, float] = {}
+            for rank, bid in enumerate(dense_ranked, start=1):
+                rrf_scores[bid] = rrf_scores.get(bid, 0.0) + 1.0 / (self.rrf_k + rank)
+            for rank, bid in enumerate(bm25_ranked, start=1):
+                rrf_scores[bid] = rrf_scores.get(bid, 0.0) + 1.0 / (self.rrf_k + rank)
+
+            if dense_ranked and bm25_ranked:
+                mode = "hybrid"
+            elif dense_ranked:
+                mode = "dense"
+            elif bm25_ranked:
+                mode = "bm25"
+            else:
+                mode = "filter"
+
+            if rrf_scores:
+                # Deterministic tie-breaking: descending RRF score, ascending book_id.
+                selected_ids = sorted(
+                    rrf_scores, key=lambda bid: (-rrf_scores[bid], bid)
+                )[:top_k]
+            elif allowed_ids is not None:
+                selected_ids = sorted(allowed_ids)[:top_k]
+            else:
+                return []
+
+            books = _fetch_books_by_ids(conn, selected_ids)
+
+        results: list[dict[str, Any]] = []
+        for bid in selected_ids:
+            book = books.get(bid)
+            if book is None:
+                continue
+            book["rrf_score"] = rrf_scores.get(bid, 0.0)
+            book["dense_score"] = dense_scores.get(bid)
+            book["bm25_score"] = bm25_scores.get(bid)
+            book["retrieval_mode"] = mode
+            results.append(book)
+        return results
+
+
+# bm25 only # ALSO comment the embeddings and book ids paths in .env
+# @lru_cache(maxsize=1)
+# def get_retriever() -> CatalogRetriever:
+#     """Return a process-level CatalogRetriever singleton."""
+#     return CatalogRetriever()
+
+
+# def search_books_hybrid(query: str, top_k: int = 8) -> list[dict[str, Any]]:
+#     """Run catalog search via the process-level CatalogRetriever singleton."""
+#     return get_retriever().search_catalog(query, top_k=top_k)
+
+# bm25+dense with all-MiniLM-L6-v2
+@lru_cache(maxsize=1)
+def get_retriever() -> CatalogRetriever:
+    """Return a process-level CatalogRetriever singleton."""
+    return CatalogRetriever(query_encoder=_encode)
+
+def warmup_retriever() -> CatalogRetriever:
+    """Initialize the retriever singleton and preload the encoder when embeddings exist."""
+    retriever = get_retriever()
+    if retriever.has_embeddings:
+        _encode(["warmup"], model_name=QUERY_MODEL_NAME)
+    return retriever
+
+def search_books_hybrid(query: str, top_k: int = 8) -> list[dict[str, Any]]:
+    """Run catalog search via the process-level CatalogRetriever singleton."""
+    return get_retriever().search_catalog(query, top_k=top_k)
+===== backend/recommender.py =====
+"""Standalone CPU-only SASRec (``metadata_only``) recommender using ONNX Runtime.
+
+Why ONNX Runtime instead of PyTorch at serving time:
+  - ``onnxruntime`` (CPUExecutionProvider) is ~10x smaller than CPU PyTorch
+    for Cloud Run deployments, starts in milliseconds, and preserves exact
+    numerical parity with the exported ``SideInfoSASRec(mode="metadata_only")``
+    checkpoint from ``notebooks/qwen3_embed_4b_recsys_eval_amazon_reviews_dataset.ipynb``.
+  - No runtime text encoding is performed: item feature vectors are already
+    folded into the exported model's ``item_feats`` buffer and ``feat_proj`` layer.
+
+Expected ONNX model contract (``metadata_only``):
+  - Input ``input_ids``: ``int64[batch, max_len]``
+      * ``0`` = ``[PAD]``
+      * ``1..n_subset`` = trained in-catalog book tokens
+      * ``n_subset + 1`` = shared ``[OUT_OF_SUBSET]`` token (``oos_idx``)
+  - Optional input ``sent_ids``: ``int64[batch, max_len]``
+      * Only required when ``use_sentiment=True`` in the exported model.
+      * Uses ``0`` for pad positions and ``1`` for present/positive history items.
+  - Output ``logits``: ``float32[batch, n_subset]``
+      * Scores aligned with catalog token indices ``1..n_subset`` (column ``j``
+        corresponds to token ``j + 1``).
+
+Expected ID-map JSON schema (``id_map_path``):
+  {
+    "max_len": 50,
+    "oos_idx": 13512,
+    "use_sentiment": false,
+    "catalog_id_to_token": {"0": 1, "1": 2, ...},
+    "oos_items": {
+      "B000FAKE01": {"title": "Some Non-NYT Book", "author": "Jane Doe", "token_id": 13512}
+    }
+  }
+
+Graceful fallback:
+  - If ``model_path`` or ``id_map_path`` is missing on disk, initialization
+    succeeds in degraded mode (``is_ready == False``) and
+    ``recommend_from_history`` returns ``status="skipped"`` with
+    ``reason="model_unavailable"`` rather than crashing or guessing.
+  - Books present in SQLite (e.g., weekly CSV additions) that are absent from
+    ``catalog_id_to_token`` are explicitly marked ``sasrec_eligible=False`` so
+    they are never silently misrouted to ``oos_idx`` or another item's token.
+"""
+
+from __future__ import annotations
+
+from contextlib import closing
+from difflib import SequenceMatcher
+from functools import lru_cache
+import json
+import logging
+import os
+import re
+from pathlib import Path
+from typing import Any, Sequence
+
+import numpy as np
+
+try:
+    import onnxruntime as ort
+except ImportError:  # pragma: no cover - optional only if package missing
+    ort = None  # type: ignore[assignment]
+
+try:
+    from .db import SUMMARY_SQL_COLUMNS, _parse_mood_dict, connect_ro, get_db_path
+except ImportError:
+    from db import SUMMARY_SQL_COLUMNS, _parse_mood_dict, connect_ro, get_db_path
+
+logger = logging.getLogger(__name__)
+
+_NORM_RE = re.compile(r"[^a-z0-9]+")
+_DEFAULT_MAX_LEN = 50
+_DEFAULT_FUZZY_THRESHOLD = 0.72
+_DEFAULT_MODEL_PATH = Path("artifacts/sasrec_metadata_only.onnx")
+_DEFAULT_ID_MAP_PATH = Path("artifacts/sasrec_id_map.json")
+
+
+def _normalize_title(title: str) -> str:
+    return _NORM_RE.sub(" ", str(title).lower()).strip()
+
+
+def _fetch_books_by_ids(
+    conn, book_ids: list[int]
+) -> dict[int, dict[str, Any]]:
+    if not book_ids:
+        return {}
+    placeholders = ", ".join("?" for _ in book_ids)
+    cols = ", ".join(f"b.{c}" for c in (*SUMMARY_SQL_COLUMNS, "cat100_single", "description"))
+    rows = conn.execute(
+        f"SELECT {cols}, b.mood_weights_json FROM books b "
+        f"WHERE b.hpl_index IN ({placeholders})",
+        book_ids,
+    ).fetchall()
+    out: dict[int, dict[str, Any]] = {}
+    for row in rows:
+        item = dict(row)
+        item["mood_weights"] = _parse_mood_dict(item.pop("mood_weights_json", None))
+        out[int(item["hpl_index"])] = item
+    return out
+
+
+class SASRecRecommender:
+    """CPU-only ``metadata_only`` SASRec recommender backed by ONNX Runtime."""
+
+    def __init__(
+        self,
+        db_path: Path | None = None,
+        *,
+        model_path: Path | str | None = None,
+        id_map_path: Path | str | None = None,
+        fuzzy_threshold: float = _DEFAULT_FUZZY_THRESHOLD,
+    ) -> None:
+        self.db_path = Path(db_path or get_db_path())
+        self.fuzzy_threshold = fuzzy_threshold
+
+        self.max_len: int = _DEFAULT_MAX_LEN
+        self.oos_idx: int | None = None
+        self.use_sentiment: bool = False
+        self.n_subset: int = 0
+
+        # Explicit eligibility/token maps: never infer token IDs from row order.
+        self._catalog_id_to_token: dict[str, int] = {}
+        self._token_to_catalog_id: dict[int, int] = {}
+        self._oos_items: dict[str, dict[str, Any]] = {}
+        self._session: Any = None
+        self._input_names: set[str] = set()
+
+        resolved_id_map = (
+            id_map_path
+            or os.environ.get("SASREC_ID_MAP_PATH", "").strip()
+            or _DEFAULT_ID_MAP_PATH
+        )
+        resolved_model = (
+            model_path
+            or os.environ.get("SASREC_MODEL_PATH", "").strip()
+            or _DEFAULT_MODEL_PATH
+        )
+        self._load_id_map(Path(resolved_id_map))
+        self._load_model(Path(resolved_model))
+
+    @property
+    def is_ready(self) -> bool:
+        return self._session is not None and bool(self._catalog_id_to_token)
+
+    def _load_id_map(self, path: Path) -> None:
+        if not path.exists():
+            logger.warning("SASRec ID map missing at %s; recommender degraded.", path)
+            return
+        data = json.loads(path.read_text(encoding="utf-8"))
+        self.max_len = int(data.get("max_len", _DEFAULT_MAX_LEN))
+        self.use_sentiment = bool(data.get("use_sentiment", False))
+
+        raw_cat = data.get("catalog_id_to_token", {})
+        self._catalog_id_to_token = {str(k).strip(): int(v) for k, v in raw_cat.items()}
+        self._token_to_catalog_id = {
+            tok: int(bid) for bid, tok in self._catalog_id_to_token.items()
+        }
+        self.n_subset = len(self._catalog_id_to_token)
+
+        default_oos = self.n_subset + 1 if self.n_subset else None
+        self.oos_idx = int(data["oos_idx"]) if "oos_idx" in data else default_oos
+
+        raw_oos = data.get("oos_items", {})
+        self._oos_items = {}
+        for item_id, meta in raw_oos.items():
+            key = str(item_id).strip()
+            entry = dict(meta) if isinstance(meta, dict) else {"title": str(meta)}
+            tok = entry.get("token_id", self.oos_idx)
+            entry["token_id"] = int(tok) if tok is not None else None
+            entry["title"] = str(entry.get("title", ""))
+            entry["author"] = str(entry.get("author", ""))
+            self._oos_items[key] = entry
+
+    def _load_model(self, path: Path) -> None:
+        if not path.exists():
+            logger.warning("SASRec ONNX checkpoint missing at %s; recommender degraded.", path)
+            return
+        if ort is None:
+            logger.warning("onnxruntime is not installed; recommender degraded.")
+            return
+        self._session = ort.InferenceSession(
+            str(path), providers=["CPUExecutionProvider"]
+        )
+        self._input_names = {inp.name for inp in self._session.get_inputs()}
+
+    def get_id_metadata(self, item_id: int | str) -> dict[str, Any]:
+        """Return explicit source and SASRec eligibility metadata for an ID."""
+        key = str(item_id).strip()
+        if key in self._catalog_id_to_token:
+            return {
+                "id": int(key) if key.isdigit() else key,
+                "source": "catalog",
+                "sasrec_eligible": True,
+                "token_id": self._catalog_id_to_token[key],
+            }
+        if key in self._oos_items:
+            tok = self._oos_items[key].get("token_id")
+            return {
+                "id": key,
+                "source": "out_of_catalog_training",
+                "sasrec_eligible": tok is not None,
+                "token_id": tok,
+            }
+        return {
+            "id": key,
+            "source": "unseen",
+            "sasrec_eligible": False,
+            "token_id": None,
+        }
+
+    def _load_lookup_entries(self) -> list[dict[str, Any]]:
+        """Collect normalized title lookup entries from SQLite and OOS training map."""
+        entries: list[dict[str, Any]] = []
+        if self.db_path.exists():
+            with closing(connect_ro(self.db_path)) as conn:
+                rows = conn.execute(
+                    "SELECT hpl_index, title, first_author FROM books ORDER BY hpl_index ASC"
+                ).fetchall()
+            for row in rows:
+                bid = int(row[0])
+                title = str(row[1])
+                key = str(bid)
+                in_map = key in self._catalog_id_to_token
+                entries.append(
+                    {
+                        "id": bid,
+                        "title": title,
+                        "norm_title": _normalize_title(title),
+                        "author": str(row[2] or ""),
+                        "source": "catalog" if in_map else "catalog_unseen",
+                        "sasrec_eligible": in_map,
+                        "token_id": self._catalog_id_to_token.get(key),
+                    }
+                )
+
+        for item_id, meta in sorted(self._oos_items.items()):
+            title = meta["title"]
+            if not title:
+                continue
+            tok = meta.get("token_id")
+            entries.append(
+                {
+                    "id": item_id,
+                    "title": title,
+                    "norm_title": _normalize_title(title),
+                    "author": meta.get("author", ""),
+                    "source": "out_of_catalog_training",
+                    "sasrec_eligible": tok is not None,
+                    "token_id": tok,
+                }
+            )
+        return entries
+
+    def resolve_titles(self, user_titles: Sequence[str]) -> dict[str, Any]:
+        """Resolve user-supplied book titles against SQLite and OOS training items.
+
+        Returns matched records, ``matched_ids``, ``sasrec_eligible_ids``, and
+        any ``unmatched_titles`` without silently promoting unseen books.
+        """
+        if not user_titles:
+            return {
+                "matches": [],
+                "matched_ids": [],
+                "sasrec_eligible_ids": [],
+                "unmatched_titles": [],
+            }
+
+        entries = self._load_lookup_entries()
+        exact_index: dict[str, list[dict[str, Any]]] = {}
+        for entry in entries:
+            exact_index.setdefault(entry["norm_title"], []).append(entry)
+
+        matches: list[dict[str, Any]] = []
+        matched_ids: list[int | str] = []
+        sasrec_eligible_ids: list[int | str] = []
+        unmatched_titles: list[str] = []
+
+        for raw in user_titles:
+            raw_str = str(raw).strip()
+            norm = _normalize_title(raw_str)
+            if not norm:
+                unmatched_titles.append(raw_str)
+                continue
+
+            best: dict[str, Any] | None = None
+            match_type = ""
+            best_score = 0.0
+
+            if norm in exact_index:
+                # Prefer catalog entries over OOS entries on exact title ties.
+                candidates = exact_index[norm]
+                best = next((c for c in candidates if c["sasrec_eligible"] and c["source"] == "catalog"), None)
+                if best is None:
+                    best = next((c for c in candidates if c["source"] == "catalog_unseen"), candidates[0])
+                match_type = "exact"
+                best_score = 1.0
+            else:
+                for entry in entries:
+                    cand_norm = entry["norm_title"]
+                    if not cand_norm:
+                        continue
+                    ratio = SequenceMatcher(None, norm, cand_norm).ratio()
+                    if ratio > best_score:
+                        best_score = ratio
+                        best = entry
+                if best is not None and best_score >= self.fuzzy_threshold:
+                    match_type = "fuzzy"
+                else:
+                    best = None
+
+            if best is None:
+                unmatched_titles.append(raw_str)
+                continue
+
+            record = {
+                "query": raw_str,
+                "id": best["id"],
+                "title": best["title"],
+                "author": best["author"],
+                "source": best["source"],
+                "match_type": match_type,
+                "score": round(best_score, 4),
+                "sasrec_eligible": best["sasrec_eligible"],
+                "token_id": best["token_id"],
+            }
+            matches.append(record)
+            matched_ids.append(best["id"])
+            if best["sasrec_eligible"]:
+                sasrec_eligible_ids.append(best["id"])
+
+        return {
+            "matches": matches,
+            "matched_ids": matched_ids,
+            "sasrec_eligible_ids": sasrec_eligible_ids,
+            "unmatched_titles": unmatched_titles,
+        }
+
+    def recommend_from_history(
+        self, book_ids: Sequence[int | str], top_k: int = 10
+    ) -> dict[str, Any]:
+        """Run CPU SASRec inference on validated history IDs and return enriched rows.
+
+        Returns ``status="skipped"`` (never guesses) if no eligible IDs are
+        supplied or the ONNX model artifact is unavailable.
+        """
+        if top_k <= 0:
+            return {
+                "status": "skipped",
+                "reason": "invalid_top_k",
+                "items": [],
+                "used_ids": [],
+                "skipped_ids": list(book_ids),
+            }
+
+        used_ids: list[int | str] = []
+        skipped_ids: list[int | str] = []
+        seq_tokens: list[int] = []
+        seen_catalog_tokens: set[int] = set()
+
+        for raw_id in book_ids:
+            meta = self.get_id_metadata(raw_id)
+            tok = meta["token_id"]
+            if not meta["sasrec_eligible"] or tok is None:
+                skipped_ids.append(raw_id)
+                continue
+            used_ids.append(meta["id"])
+            seq_tokens.append(int(tok))
+            if meta["source"] == "catalog":
+                seen_catalog_tokens.add(int(tok))
+
+        if not seq_tokens:
+            return {
+                "status": "skipped",
+                "reason": "no_eligible_ids",
+                "items": [],
+                "used_ids": [],
+                "skipped_ids": skipped_ids,
+            }
+
+        if not self.is_ready:
+            return {
+                "status": "skipped",
+                "reason": "model_unavailable",
+                "items": [],
+                "used_ids": used_ids,
+                "skipped_ids": skipped_ids,
+            }
+
+        # Left-pad with 0 or right-truncate to max_len (matches EvalSeqDataset).
+        trimmed = seq_tokens[-self.max_len :]
+        pad = self.max_len - len(trimmed)
+        input_ids = np.concatenate(
+            [np.zeros(pad, dtype=np.int64), np.asarray(trimmed, dtype=np.int64)]
+        )[None, :]
+
+        feeds: dict[str, np.ndarray] = {"input_ids": input_ids}
+        if "sent_ids" in self._input_names or self.use_sentiment:
+            sent_vals = np.ones(len(trimmed), dtype=np.int64)
+            sent_ids = np.concatenate([np.zeros(pad, dtype=np.int64), sent_vals])[None, :]
+            feeds["sent_ids"] = sent_ids
+
+        logits = np.asarray(self._session.run(None, feeds)[0][0], dtype=np.float32).copy()
+
+        # Mask already-seen catalog input items so they are never recommended back.
+        for tok in seen_catalog_tokens:
+            col = tok - 1
+            if 0 <= col < logits.shape[0]:
+                logits[col] = -np.inf
+
+        # Deterministic tie-breaking: descending score, then ascending token index.
+        cols = np.arange(logits.shape[0], dtype=np.int64)
+        valid_mask = np.isfinite(logits)
+        valid_cols = cols[valid_mask]
+        valid_scores = logits[valid_mask]
+        order = np.lexsort((valid_cols, -valid_scores))[:top_k]
+
+        ranked_pairs: list[tuple[int, float]] = []
+        for idx in order:
+            col = int(valid_cols[idx])
+            tok = col + 1
+            bid = self._token_to_catalog_id.get(tok)
+            if bid is not None:
+                ranked_pairs.append((bid, float(valid_scores[idx])))
+
+        with closing(connect_ro(self.db_path)) as conn:
+            books = _fetch_books_by_ids(conn, [bid for bid, _ in ranked_pairs])
+
+        items: list[dict[str, Any]] = []
+        for rank, (bid, score) in enumerate(ranked_pairs, start=1):
+            book = books.get(bid)
+            if book is None:
+                continue
+            book["rank"] = rank
+            book["score"] = score
+            items.append(book)
+
+        return {
+            "status": "ok",
+            "reason": None,
+            "items": items,
+            "used_ids": used_ids,
+            "skipped_ids": skipped_ids,
+        }
+
+
+@lru_cache(maxsize=1)
+def get_recommender() -> SASRecRecommender:
+    """Return a process-level SASRecRecommender singleton."""
+    return SASRecRecommender()
+===== backend/build_db.py =====
+"""Build a read-only SQLite catalog database (with FTS5) from the master CSV."""
+
+import csv
+import hashlib
+import json
+import os
+import sqlite3
+import sys
+from pathlib import Path
+import ast
+
+DEFAULT_CSV_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "llm-tasks/data/hydrogen_evaluation_and_generation/df_hydrogen_prepared_for_live.csv"
+)
+DEFAULT_DB_PATH = Path(__file__).resolve().parent / "catalog.db"
+
+# Maps every allowed query/sort field to its SQLite column name.
+ALLOWED_COLUMNS: dict[str, str] = {
+    "hpl_index": "hpl_index",
+    "title": "title",
+    "first_author": "first_author",
+    "category": "category",
+    "cat8_single": "cat8_single",
+    "cat100_single": "cat100_single",
+    "perceived_pace": "perceived_pace",
+    "plot_pace": "plot_pace",
+    "perceived_pace_ord": "perceived_pace_ord",
+    "plot_pace_ord": "plot_pace_ord",
+    "valence": "valence",
+    "arousal": "arousal",
+    "first_list_appearance": "first_list_appearance"
+}
+
+SORTABLE_COLUMNS: frozenset[str] = frozenset(ALLOWED_COLUMNS)
+
+# Explicit 22-mood allowlist derived from df_hydrogen_prepared.csv mood_weights_json keys.
+ALLOWED_MOODS: frozenset[str] = frozenset(
+    {
+        "Adventurous",
+        "Analytical",
+        "Challenging",
+        "Clever",
+        "Dark",
+        "Feel-Good",
+        "Funny",
+        "Hopeful",
+        "Immersive",
+        "Informative",
+        "Inspiring",
+        "Lighthearted",
+        "Melancholic",
+        "Mysterious",
+        "Passionate",
+        "Practical",
+        "Reflective",
+        "Relaxing",
+        "Tense",
+        "Thought-Provoking",
+        "Unsettling",
+        "Whimsical",
+    }
+)
+
+CSV_COLUMNS = (
+    "hpl_index",
+    "title",
+    "first_author",
+    "category",
+    "description",
+    "subject_list",
+    "genre_names_list",
+    "place_list",
+    "time_list",
+    "person_list",
+    "first_sentence_text",
+    "cat8_single",
+    "cat8_multi_json",
+    "cat100_single",
+    "cat100_multi_json",
+    "mood_weights_json",
+    "perceived_pace",
+    "plot_pace",
+    "perceived_pace_ord",
+    "plot_pace_ord",
+    "valence",
+    "arousal",
+    "writing_style",
+    "author_experience",
+    "first_list_appearance",
+)
+
+INT_COLUMNS = {"hpl_index", "perceived_pace_ord", "plot_pace_ord"}
+FLOAT_COLUMNS = {"valence", "arousal"}
+
+SCHEMA_SQL = """
+CREATE TABLE books (
+    hpl_index INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    first_author TEXT NOT NULL,
+    category TEXT,
+    description TEXT,
+    subject_list TEXT,
+    genre_names_list TEXT,
+    place_list TEXT,
+    time_list TEXT,
+    person_list TEXT,
+    first_sentence_text TEXT,
+    cat8_single TEXT,
+    cat8_multi_json TEXT,
+    cat100_single TEXT,
+    cat100_multi_json TEXT,
+    mood_weights_json TEXT,
+    perceived_pace TEXT,
+    plot_pace TEXT,
+    perceived_pace_ord INTEGER,
+    plot_pace_ord INTEGER,
+    valence REAL,
+    arousal REAL,
+    writing_style TEXT,
+    author_experience TEXT,
+    first_list_appearance TEXT
+);
+
+CREATE TABLE meta (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+DROP TABLE IF EXISTS book_moods;
+CREATE TABLE book_moods (
+    hpl_index INTEGER NOT NULL,
+    mood TEXT NOT NULL,
+    weight REAL NOT NULL,
+    PRIMARY KEY (hpl_index, mood)
+);
+
+CREATE INDEX idx_book_moods_mood ON book_moods(mood, hpl_index);
+CREATE INDEX idx_books_title ON books(title);
+CREATE INDEX idx_books_author ON books(first_author);
+CREATE INDEX idx_books_category ON books(category);
+CREATE INDEX idx_books_cat8 ON books(cat8_single);
+CREATE INDEX idx_books_cat100 ON books(cat100_single);
+CREATE INDEX idx_books_perceived_pace ON books(perceived_pace);
+CREATE INDEX idx_books_plot_pace ON books(plot_pace);
+CREATE INDEX idx_books_valence ON books(valence);
+CREATE INDEX idx_books_arousal ON books(arousal);
+CREATE INDEX idx_books_first_list_appearance ON books(first_list_appearance);
+
+CREATE VIRTUAL TABLE books_fts USING fts5(
+    title,
+    first_author,
+    description,
+    content='books',
+    content_rowid='hpl_index'
+);
+"""
+
+
+def _coerce(col: str, val: str):
+    if val is None or val == "":
+        return None
+    if col in INT_COLUMNS:
+        return int(float(val))
+    if col in FLOAT_COLUMNS:
+        return float(val)
+    return val
+
+
+def _snapshot_version(csv_path: Path) -> str:
+    """Short SHA-256 prefix of the source CSV for cache/version reporting."""
+    digest = hashlib.sha256()
+    with csv_path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()[:12]
+
+
+def _parse_mood_rows(hpl_index: int, raw: str | None) -> list[tuple[int, str, float]]:
+    """Extract normalized (hpl_index, mood, weight) rows from mood_weights_json."""
+    if not raw:
+        return []
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError:
+        try:
+            parsed = ast.literal_eval(raw)
+        except (ValueError, SyntaxError):
+            return []
+    if not isinstance(parsed, dict):
+        return []
+    rows: list[tuple[int, str, float]] = []
+    for key, val in parsed.items():
+        if not isinstance(key, str) or isinstance(val, bool) or not isinstance(val, (int, float)):
+            continue
+        mood = key.strip()
+        if mood:
+            rows.append((hpl_index, mood, float(val)))
+    return rows
+
+
+def build_db(csv_path: Path, db_path: Path) -> int:
+    """Compile csv_path into a fresh SQLite database at db_path."""
+    csv.field_size_limit(sys.maxsize)
+    csv_path = Path(csv_path)
+    db_path = Path(db_path)
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Build into a sibling temp file then atomically replace.
+    tmp_path = db_path.with_suffix(db_path.suffix + ".tmp")
+    if tmp_path.exists():
+        tmp_path.unlink()
+
+    placeholders = ", ".join("?" for _ in CSV_COLUMNS)
+    col_list = ", ".join(CSV_COLUMNS)
+    insert_sql = f"INSERT INTO books ({col_list}) VALUES ({placeholders})"
+    insert_mood_sql = (
+        "INSERT OR REPLACE INTO book_moods (hpl_index, mood, weight) VALUES (?, ?, ?)"
+    )
+
+    conn = sqlite3.connect(tmp_path)
+    try:
+        conn.executescript(SCHEMA_SQL)
+        row_count = 0
+        with csv_path.open(newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            missing = [c for c in CSV_COLUMNS if c not in (reader.fieldnames or [])]
+            if missing:
+                raise ValueError(f"CSV missing required columns: {missing}")
+
+            batch = []
+            mood_batch: list[tuple[int, str, float]] = []
+            mood_col_idx = CSV_COLUMNS.index("mood_weights_json")
+            for row in reader:
+                coerced = [_coerce(c, row.get(c, "")) for c in CSV_COLUMNS]
+                mood_rows = _parse_mood_rows(coerced[0], row.get("mood_weights_json"))
+                coerced[mood_col_idx] = (
+                    json.dumps({m: w for _, m, w in mood_rows}) if mood_rows else None
+                )
+                batch.append(tuple(coerced))
+                mood_batch.extend(mood_rows)
+                if len(batch) >= 1000:
+                    conn.executemany(insert_sql, batch)
+                    if mood_batch:
+                        conn.executemany(insert_mood_sql, mood_batch)
+                        mood_batch.clear()
+                    row_count += len(batch)
+                    batch.clear()
+            if batch:
+                conn.executemany(insert_sql, batch)
+                if mood_batch:
+                    conn.executemany(insert_mood_sql, mood_batch)
+                row_count += len(batch)
+
+        conn.execute("INSERT INTO books_fts(books_fts) VALUES('rebuild')")
+        version = _snapshot_version(csv_path)
+        conn.executemany(
+            "INSERT INTO meta (key, value) VALUES (?, ?)",
+            [
+                ("snapshot_version", version),
+                ("row_count", str(row_count)),
+                ("source_file", csv_path.name),
+            ],
+        )
+        conn.commit()
+        conn.execute("VACUUM")
+    finally:
+        conn.close()
+
+    os.replace(tmp_path, db_path)
+    return row_count
+
+
+def main() -> None:
+    csv_path = Path(os.environ.get("CATALOG_CSV_PATH", DEFAULT_CSV_PATH))
+    db_path = Path(os.environ.get("CATALOG_DB_PATH", DEFAULT_DB_PATH))
+    count = build_db(csv_path, db_path)
+    print(f"Built {db_path} with {count} rows from {csv_path}")
+
+
+if __name__ == "__main__":
+    main()
+
+===== backend/Procfile =====
+web: uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080}
+
+===== backend/requirements.txt =====
+fastapi==0.163.2
+uvicorn==0.54.0
+anthropic==2.25.0
+firebase-admin==7.8.0
+dotenv==0.9.9
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.14.1+cpu
+numpy>=2.5.5,<2.6
+pydantic>=2.14.4,<3
+sentence-transformers>=6.3.0,<7
+rank-bm25==0.2.2
+onnxruntime>=1.32.0,<1.33
+===== backend/requirements-dev.txt =====
+pytest==9.2.0
+httpx==0.28.1
+onnx==1.24.0
+
+===== frontend/vite.config.js =====
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    proxy: {
+      '/api': 'http://localhost:8080',
+    },
+  },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: ['./src/test/setup.js'],
+  },
+})
+
+===== frontend/index.html =====
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Archive Scout</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="/archive-scout-scroll-horizontal.svg" />
+    <!-- <meta name="theme-color" content="#0f1c52" /> -->
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+
+===== frontend/src/firebase.js =====
+import { getApp, getApps, initializeApp } from 'firebase/app'
+import { getAuth } from 'firebase/auth'
+
+const firebaseConfig = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || '',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || '',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
+}
+
+export const firebaseApp = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig)
+export const auth = getAuth(firebaseApp)
+
+===== frontend/src/config/links.js =====
+/**
+ * Editable route and external link constants driven by VITE_* environment variables.
+ */
+const coffeeUrl =
+  import.meta.env.VITE_BUY_ME_A_COFFEE_URL || 'https://buymeacoffee.com/your-handle'
+const paperUrl =
+  import.meta.env.VITE_ACADEMIC_PAPER_URL || 'https://example.com/paper'
+const notionPromptsUrl =
+  import.meta.env.VITE_NOTION_PROMPTS_URL || 'https://www.notion.so/your-prompts'
+
+export const LINKS = {
+  tableRoute: import.meta.env.VITE_TABLE_ROUTE || '/table',
+  buyMeACoffeeUrl: coffeeUrl,
+  academicPaperUrl: paperUrl,
+  coffeeUrl,
+  paperUrl,
+  notionPromptsUrl,
+}
+
+export const links = LINKS
+
+===== frontend/src/context/AuthContext.jsx =====
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useRef } from 'react'
+import {
+  EmailAuthProvider,
+  GoogleAuthProvider,
+  createUserWithEmailAndPassword,
+  linkWithCredential,
+  linkWithPopup,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInAnonymously,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut as firebaseSignOut,
+} from 'firebase/auth'
+import { auth } from '../firebase.js'
+
+const CREDENTIAL_IN_USE_CODES = new Set([
+  'auth/credential-already-in-use',
+  'credential-already-in-use',
+  'auth/email-already-in-use',
+  'email-already-in-use',
+])
+
+const GOOGLE_IN_USE_CODES = new Set([
+  'auth/credential-already-in-use',
+  'credential-already-in-use',
+])
+
+export function formatAuthError(error) {
+  const code = error?.code || ''
+  if (code === 'auth/invalid-email') {
+    return 'Please enter a valid email address.'
+  }
+  if (code === 'auth/too-many-requests') {
+    return 'Too many attempts. Please wait a moment and try again.'
+  }
+  if (code === 'auth/weak-password') {
+    return 'Password should be at least 6 characters.'
+  }
+  if (
+    code === 'auth/invalid-credential' ||
+    code === 'auth/wrong-password' ||
+    code === 'auth/user-not-found'
+  ) {
+    return 'Invalid email or password.'
+  }
+  if (code === 'auth/popup-closed-by-user') {
+    return 'Sign-in popup was closed before completing.'
+  }
+  return error?.message || 'Authentication failed. Please try again.'
+}
+
+const DEFAULT_AUTH_CONTEXT = {
+  user: null,
+  loading: false,
+  ensureSignedIn: async () => null,
+  getIdToken: async () => null,
+  signInWithGoogle: async () => null,
+  signInWithEmail: async () => null,
+  signUpWithEmail: async () => null,
+  sendPasswordReset: async () => '',
+  signOut: async () => {},
+}
+
+const AuthContext = createContext(DEFAULT_AUTH_CONTEXT)
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(auth?.currentUser ?? null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
+      setUser(nextUser)
+      setLoading(false)
+    })
+    return unsubscribe
+  }, [])
+
+  const pendingSignInRef = useRef(null)
+
+  const ensureSignedIn = useCallback(async () => {
+    if (typeof auth.authStateReady === 'function') {
+      await auth.authStateReady()
+    }
+    if (auth.currentUser) return auth.currentUser
+    if (!pendingSignInRef.current) {
+      pendingSignInRef.current = signInAnonymously(auth)
+        .then((res) => {
+          setUser(res.user)
+          return res.user
+        })
+        .finally(() => {
+          pendingSignInRef.current = null
+        })
+    }
+    return pendingSignInRef.current
+  }, [])
+
+  const getIdToken = useCallback(async () => {
+    const activeUser = await ensureSignedIn()
+    if (!activeUser || typeof activeUser.getIdToken !== 'function') {
+      return null
+    }
+    return activeUser.getIdToken()
+  }, [ensureSignedIn])
+
+  const signInWithGoogle = useCallback(async () => {
+    const provider = new GoogleAuthProvider();
+    const activeUser = auth.currentUser || user;
+
+    if (activeUser?.isAnonymous) {
+      try {
+        const result = await linkWithPopup(activeUser, provider);
+        setUser(result.user);
+        return result.user;
+      } catch (err) {
+        if (GOOGLE_IN_USE_CODES.has(err?.code)) {
+          const result = await signInWithPopup(auth, provider);
+          setUser(result.user);
+          return result.user;
+        }
+        throw err;
+      }
+    }
+
+    const result = await signInWithPopup(auth, provider);
+    setUser(result.user);
+    return result.user;
+  }, [user]);
+
+  const signInWithEmail = useCallback(async (email, password) => {
+    const result = await signInWithEmailAndPassword(auth, email.trim(), password)
+    setUser(result.user)
+    return result.user
+  }, [])
+
+  const signUpWithEmail = useCallback(
+    async (email, password) => {
+      const normalizedEmail = email.trim()
+      const activeUser = auth.currentUser || user
+
+      if (activeUser?.isAnonymous) {
+        const credential = EmailAuthProvider.credential(normalizedEmail, password)
+        try {
+          const result = await linkWithCredential(activeUser, credential)
+          setUser(result.user)
+          return result.user
+        } catch (err) {
+          if (CREDENTIAL_IN_USE_CODES.has(err?.code)) {
+            const result = await signInWithEmailAndPassword(auth, normalizedEmail, password)
+            setUser(result.user)
+            return result.user
+          }
+          throw err
+        }
+      }
+
+      try {
+        const result = await createUserWithEmailAndPassword(auth, normalizedEmail, password)
+        setUser(result.user)
+        return result.user
+      } catch (err) {
+        if (CREDENTIAL_IN_USE_CODES.has(err?.code)) {
+          const result = await signInWithEmailAndPassword(auth, normalizedEmail, password)
+          setUser(result.user)
+          return result.user
+        }
+        throw err
+      }
+    },
+    [user],
+  )
+
+  const sendPasswordReset = useCallback(async (email) => {
+    await sendPasswordResetEmail(auth, email.trim())
+    return 'If an account exists for that email, a password reset link has been sent.'
+  }, [])
+
+  const signOut = useCallback(async () => {
+    await firebaseSignOut(auth)
+    setUser(null)
+  }, [])
+
+  const value = useMemo(
+    () => ({
+      user,
+      loading,
+      ensureSignedIn,
+      getIdToken,
+      signInWithGoogle,
+      signInWithEmail,
+      signUpWithEmail,
+      sendPasswordReset,
+      signOut,
+    }),
+    [
+      user,
+      loading,
+      ensureSignedIn,
+      getIdToken,
+      signInWithGoogle,
+      signInWithEmail,
+      signUpWithEmail,
+      sendPasswordReset,
+      signOut,
+    ],
+  )
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export function useAuth() {
+  return useContext(AuthContext)
+}
+
+===== frontend/src/App.jsx =====
+// this first version below is the original structure. but the router unmounts components when used to navigate.
+// so when chat page turns to catalog page, it gets unmounted, message state gets reset.
+// loading history isnt ideal for context, so persisting within a single session only is the ideal.
+// the second version below, checks the location path, and conditionally changes the visibility of the chat page.
+// so router only changes the url, other logic makes the constantly present chat visible. 
+// so messages persist. its just a bit weird and not the cleanest routing, but it works.
+
+
+
+// import { BrowserRouter, Route, Routes } from 'react-router-dom'
+// import TopNav from './components/TopNav.jsx'
+// import { AuthProvider } from './context/AuthContext.jsx'
+// import ChatPage from './pages/ChatPage.jsx'
+// import TablePage from './pages/TablePage.jsx'
+// import { LINKS } from './config/links.js'
+
+// export default function App() {
+//   return (
+//     <AuthProvider>
+//       <BrowserRouter>
+//         <div className="app-shell">
+//           <TopNav />
+//           <Routes>
+//             <Route path="/" element={<ChatPage />} />
+//             <Route path={LINKS.tableRoute} element={<TablePage />} />
+//           </Routes>
+//         </div>
+//       </BrowserRouter>
+//     </AuthProvider>
+//   )
+// }
+
+
+import { useEffect } from "react";
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import TopNav from './components/TopNav.jsx'
+import { AuthProvider } from './context/AuthContext.jsx'
+import ChatPage from './pages/ChatPage.jsx'
+import TablePage from './pages/TablePage.jsx'
+import { LINKS } from './config/links.js'
+
+function AppLayout() {
+  const { pathname } = useLocation()
+  const isChatRoute = pathname === '/'
+  // to wake up the backend in prod if its hosted separately from frontend
+  useEffect(() => {
+    console.log("calling /api/health to wake up api")
+    fetch("/api/health").catch(() => {});
+  }, []);
+
+  return (
+    <div className="app-shell">
+      <TopNav />
+      <div className={isChatRoute ? 'chat-route-visible' : 'chat-route-hidden'}>
+        <ChatPage />
+      </div>
+      <Routes>
+        <Route path="/" element={null} />
+        <Route path={LINKS.tableRoute} element={<TablePage />} />
+      </Routes>
+    </div>
+  )
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <AppLayout />
+      </BrowserRouter>
+    </AuthProvider>
+  )
+}
+===== frontend/src/pages/ChatPage.jsx =====
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import ChatBookCard from '../components/ChatBookCard.jsx'
+import SignInModal from '../components/SignInModal.jsx'
+import { links } from '../config/links.js'
+import { useAuth } from '../context/AuthContext.jsx'
+import ReactMarkdown from 'react-markdown'
+
+export default function ChatPage() {
+  const { user, ensureSignedIn, getIdToken } = useAuth()
+  let welcome_msg = "Welcome to Archive Scout. Guest sessions include 5 messages per day; sign in for a higher daily limit (as a safeguard against expensive overuse). Because this is an early version, leaving or refreshing this page clears the chat, so please save anything you want to keep. Lastly, see the card above for the catalog table, prompt suggestions, and project links."
+  const [messages, setMessages] = useState([{'id':'assistant-0','role':'assistant', 'content':welcome_msg, 'bookCards':[]}])
+  const [input, setInput] = useState('')
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState('')
+  const [quota, setQuota] = useState(null)
+  const [quotaPrompt, setQuotaPrompt] = useState('')
+  const [signInOpen, setSignInOpen] = useState(false)
+  const [sessionId] = useState(() => crypto.randomUUID())
+  const streamEndRef = useRef(null)
+
+  // Silently ensure an anonymous session on `/` so first chat send is fast.
+  // Never fetches prior Firestore chat history in v1.
+  useEffect(() => {
+    let active = true
+    ensureSignedIn().catch(() => {
+      if (active) {
+        // Retry lazily when the user sends a message.
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [ensureSignedIn])
+
+  useEffect(() => { // >1 to avoid scroll when on first load. useEffect runs on mount and change
+    if (messages.length > 1 || sending) { 
+      streamEndRef.current?.scrollIntoView?.({ behavior: 'smooth' })
+    }
+  }, [messages, sending])
+
+  // Repeat the scroll to bottom after switching back into view
+  const { pathname } = useLocation()
+  useEffect(() => {
+    if (pathname === '/' && (messages.length > 1 || sending)) {
+      streamEndRef.current?.scrollIntoView?.({ behavior: 'smooth' })
+    }
+  }, [messages, sending, pathname])
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    const trimmed = input.trim()
+    if (!trimmed || sending) return
+
+    const userMessage = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      content: trimmed,
+    }
+    const nextMessages = [...messages, userMessage]
+    setMessages(nextMessages)
+    setInput('')
+    setError('')
+    setQuotaPrompt('')
+    setSending(true)
+
+    try {
+      const token = await getIdToken()
+      const headers = { 'Content-Type': 'application/json' }
+      if (token) {
+        headers.Authorization = `Bearer ${token}`
+      }
+
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          session_id: sessionId,
+          messages: nextMessages.map(({ role, content }) => ({ role, content })),
+        }),
+      })
+
+      if (response.status === 429) {
+        let detail = 'Daily message limit reached. Sign in to continue chatting.'
+        try {
+          const payload = await response.json()
+          if (payload?.detail) detail = payload.detail
+        } catch {
+          // Keep default friendly message.
+        }
+        setQuotaPrompt(detail)
+        return
+      }
+
+      if (!response.ok) {
+        let detail = `Request failed (${response.status})`
+        try {
+          const payload = await response.json()
+          if (payload?.detail) detail = payload.detail
+        } catch {
+          // Keep fallback status error.
+        }
+        throw new Error(detail)
+      }
+
+      const data = await response.json()
+      if (data.quota) {
+        setQuota(data.quota)
+      }
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `assistant-${Date.now()}`,
+          role: 'assistant',
+          content: data.reply || '',
+          bookCards: Array.isArray(data.book_cards) ? data.book_cards : [],
+        },
+      ])
+    } catch (err) {
+      setError(err?.message || 'Unable to send message. Please try again.')
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    <main className="chat-page">
+      <div className="chat-stream" role="log" aria-live="polite" aria-label="Conversation">
+        <section className="chat-welcome-bubble" aria-labelledby="chat-welcome-heading">
+          <h1 id="chat-welcome-heading">Archive Scout — NYT Bestsellers Recommender</h1>
+          <p className="chat-welcome-desc">
+            Ask for books by mood, pacing, themes, or titles you already loved. Recommendations
+            are grounded in our NYT bestsellers catalog with hybrid search and sequential
+            matching.
+          </p>
+
+          <div className="chat-welcome-actions">
+            <Link to={links.tableRoute} className="btn btn-primary">
+              Explore the 14K Catalog
+            </Link>
+            <a
+              href={links.coffeeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn chat-coffee-btn"
+            >
+              Please consider buying me a cup of coffee if you like this app
+            </a>
+          </div>
+
+          <div className="chat-welcome-links">
+            <a href={links.paperUrl} target="_blank" rel="noopener noreferrer">
+              Related Article
+            </a>
+            <span aria-hidden="true">·</span>
+            <a href={links.notionPromptsUrl} target="_blank" rel="noopener noreferrer">
+              Prompt examples, feedback form, and more
+            </a>
+          </div>
+        </section>
+
+        {messages.map((msg) => (
+          <div
+            key={msg.id}
+            className={`chat-bubble ${msg.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-assistant'}`}
+          >
+            {msg.role === 'assistant' ? (
+              <div className="chat-bubble-text chat-bubble-markdown">
+                <ReactMarkdown
+                  components={{
+                    a: ({ href, children }) => (
+                      <a href={href} target="_blank" rel="noopener noreferrer">
+                        {children}
+                      </a>
+                    ),
+                  }}
+                >
+                  {msg.content}
+                </ReactMarkdown>
+              </div>
+            ) : (
+              <p className="chat-bubble-text">{msg.content}</p>
+            )}
+            {msg.bookCards && msg.bookCards.length > 0 && (
+              <div className="chat-book-list" aria-label="Recommended books">
+                {msg.bookCards.map((book, idx) => (
+                  <ChatBookCard key={book.hpl_index ?? `${book.title}-${idx}`} book={book} />
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+
+        {sending && (
+          <div className="chat-bubble chat-bubble-assistant chat-loading" role="status">
+            Searching the catalog…
+          </div>
+        )}
+
+        {quotaPrompt && (
+          <div className="chat-quota-banner" role="alert">
+            <p>{quotaPrompt}</p>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setSignInOpen(true)}
+            >
+              Sign in for a higher limit
+            </button>
+          </div>
+        )}
+
+        {error && (
+          <div className="chat-error-banner" role="alert">
+            {error}
+          </div>
+        )}
+
+        <div ref={streamEndRef} />
+      </div>
+
+      <form className="chat-composer" onSubmit={handleSubmit}>
+        <div className="chat-composer-inner">
+          <input
+            type="text"
+            className="input chat-input"
+            aria-label="Message"
+            placeholder="Describe a mood, pace, genre, or a book you loved…"
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            disabled={sending}
+          />
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={sending || !input.trim()}
+          >
+            Send
+          </button>
+        </div>
+
+        <div className="chat-status-row">
+          <span className="chat-quota-counter" data-testid="quota-counter">
+            {quota
+              ? `${quota.remaining} of ${quota.limit} daily messages remaining`
+              : user && !user.isAnonymous
+                ? 'Signed in'
+                : 'Guest session — daily limit applies'}
+          </span>
+          {(!user || user.isAnonymous) && (
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => setSignInOpen(true)}
+            >
+              Sign in for a higher daily quota
+            </button>
+          )}
+        </div>
+      </form>
+
+      <SignInModal
+        isOpen={signInOpen}
+        onClose={() => setSignInOpen(false)}
+        reason={
+          quotaPrompt ||
+          'Sign in with Google or Email/Password to unlock a higher daily usage limit. This is just for reducing the risk of abuse/overuse.'
+        }
+      />
+    </main>
+  )
+}
+
+===== frontend/src/pages/TablePage.jsx =====
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  flexRender,
+  rowExpandingFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  tableFeatures,
+  useTable,
+} from '@tanstack/react-table'
+import BookDetailCard from '../components/BookDetailCard.jsx'
+
+const features = tableFeatures({
+  rowSortingFeature,
+  rowPaginationFeature,
+  rowExpandingFeature,
+})
+
+const PAGE_SIZE = 25
+const DEBOUNCE_MS = 300
+const DEFAULT_SORT = [{ id: 'first_list_appearance', desc: true }]
+
+// const CATEGORY_OPTIONS = ['Fiction', 'Non-Fiction']
+const CATEGORY_OPTIONS = [    "Fantasy",
+    "Sci-Fi",
+    "Mystery",
+    "Thriller",
+    "Romance",
+    "Historical",
+    "Horror",
+    "Contemporary/General",
+    "History & Biography",
+    "Society, Politics, & Law",
+    "Economics, Business, & Finance",
+    "Science, Mathematics, & Technology",
+    "Medicine, Health, & Psychology",
+    "Philosophy, Religion, & Mythology",
+    "Arts, Literature, & Media",
+    "Practical Arts, Recreation, & Reference"
+  ]
+const PACE_OPTIONS = ['Slow', 'Medium', 'Fast']
+
+function formatNumber(value) {
+  if (typeof value !== 'number' || Number.isNaN(value)) return '—'
+  return value.toFixed(2)
+}
+
+function topMoods(moodWeights) {
+  if (!moodWeights || typeof moodWeights !== 'object') return []
+  return Object.entries(moodWeights)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([mood]) => mood)
+}
+
+export default function TablePage() {
+  const [searchInput, setSearchInput] = useState('')
+  const [debouncedQuery, setDebouncedQuery] = useState('')
+  const [category, setCategory] = useState('')
+  const [selectedMoods, setSelectedMoods] = useState([])
+  const [moodTrayOpen, setMoodTrayOpen] = useState(false)
+  const [perceivedPace, setPerceivedPace] = useState('')
+  const [plotPace, setPlotPace] = useState('')
+  const [availableMoods, setAvailableMoods] = useState([])
+
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: PAGE_SIZE })
+  const [sorting, setSorting] = useState(DEFAULT_SORT)
+  const [expanded, setExpanded] = useState({})
+
+  const [rows, setRows] = useState([])
+  const [total, setTotal] = useState(0)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  const [detailCache, setDetailCache] = useState({})
+  const [detailLoading, setDetailLoading] = useState({})
+  const [detailError, setDetailError] = useState({})
+
+  const prevQueryRef = useRef('')
+
+  // Debounce keyword search input before hitting GET /api/books
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const nextQuery = searchInput.trim()
+      if (nextQuery === prevQueryRef.current) return
+
+      const hadQuery = Boolean(prevQueryRef.current)
+      const hasQuery = Boolean(nextQuery)
+      prevQueryRef.current = nextQuery
+
+      setDebouncedQuery(nextQuery)
+      setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }))
+
+      if (hasQuery) {
+        // Any new or edited search query switches sorting to relevance.
+        setSorting((prev) => (prev.length === 0 ? prev : []))
+      } else if (hadQuery) {
+        // Leaving search mode: restore default Newest sort from relevance mode.
+        setSorting((prev) => (prev.length === 0 ? DEFAULT_SORT : prev))
+      }
+    }, DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [searchInput])
+
+  // Load distinct mood options for filter dropdown
+  useEffect(() => {
+    let active = true
+    fetch('/api/moods')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data && Array.isArray(data.moods)) {
+          setAvailableMoods(data.moods)
+        }
+      })
+      .catch(() => {
+        // Non-fatal: filter dropdown can still operate cleanly if /api/moods is unavailable
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  // Fetch paginated catalog rows from GET /api/books
+  useEffect(() => {
+    const controller = new AbortController()
+    const params = new URLSearchParams()
+    params.set('page', String(pagination.pageIndex + 1))
+    params.set('page_size', String(pagination.pageSize))
+
+    const activeSort = sorting[0]
+    if (activeSort) {
+      params.set('sort_by', activeSort.id)
+      params.set('sort_dir', activeSort.desc ? 'desc' : 'asc')
+    } else if (debouncedQuery) {
+      params.set('sort_by', 'relevance')
+    } else {
+      params.set('sort_by', DEFAULT_SORT[0].id)
+      params.set('sort_dir', DEFAULT_SORT[0].desc ? 'desc' : 'asc')
+    }
+    if (debouncedQuery) params.set('q', debouncedQuery)
+    if (category) params.set('cat8_single', category)
+    selectedMoods.forEach((m) => params.append('mood', m))
+    if (perceivedPace) params.set('perceived_pace', perceivedPace)
+    if (plotPace) params.set('plot_pace', plotPace)
+
+    setLoading(true)
+    setError('')
+
+    fetch(`/api/books?${params.toString()}`, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return res.json()
+      })
+      .then((data) => {
+        setRows(Array.isArray(data.items) ? data.items : [])
+        setTotal(typeof data.total === 'number' ? data.total : 0)
+        setExpanded({})
+      })
+      .catch((err) => {
+        if (err.name === 'AbortError') return
+        setError(err.message || 'Failed to load catalog')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [
+    pagination.pageIndex,
+    pagination.pageSize,
+    sorting,
+    debouncedQuery,
+    category,
+    selectedMoods,
+    perceivedPace,
+    plotPace,
+  ])
+
+  const loadBookDetail = (bookId) => {
+    if (detailCache[bookId] || detailLoading[bookId]) return
+
+    setDetailLoading((prev) => ({ ...prev, [bookId]: true }))
+    setDetailError((prev) => ({ ...prev, [bookId]: '' }))
+
+    fetch(`/api/books/${bookId}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return res.json()
+      })
+      .then((data) => {
+        setDetailCache((prev) => ({ ...prev, [bookId]: data }))
+      })
+      .catch((err) => {
+        setDetailError((prev) => ({
+          ...prev,
+          [bookId]: err.message || 'Failed to load details',
+        }))
+      })
+      .finally(() => {
+        setDetailLoading((prev) => ({ ...prev, [bookId]: false }))
+      })
+  }
+
+  const columns = useMemo(
+    () => [
+      {
+        accessorKey: 'title',
+        header: 'Title',
+        cell: (info) => <span className="cell-title">{info.getValue()}</span>,
+      },
+      {
+        accessorKey: 'first_author',
+        header: 'Author',
+        cell: (info) => <span className="cell-muted">{info.getValue() || '—'}</span>,
+      },
+      {
+        accessorKey: 'category',
+        header: 'Category',
+        cell: (info) => info.getValue() || '—',
+      },
+      {
+        accessorKey: 'cat8_single',
+        header: 'Genre',
+        cell: (info) => <span className="cell-muted">{info.getValue() || '—'}</span>,
+      },
+      {
+        id: 'mood_weights',
+        header: 'Moods',
+        enableSorting: false,
+        accessorFn: (row) => row.mood_weights,
+        cell: (info) => {
+          const moods = topMoods(info.getValue())
+          if (moods.length === 0) return '—'
+          return (
+            <div className="mood-pills">
+              {moods.map((m) => (
+                <span key={m} className="pill">
+                  {m}
+                </span>
+              ))}
+            </div>
+          )
+        },
+      },
+      {
+        accessorKey: 'perceived_pace',
+        header: 'Perceived Pace',
+        cell: (info) => info.getValue() || '—',
+      },
+      {
+        accessorKey: 'plot_pace',
+        header: 'Plot Pace',
+        cell: (info) => info.getValue() || '—',
+      },
+      {
+        accessorKey: 'valence',
+        header: 'Valence',
+        cell: (info) => <span className="cell-num">{formatNumber(info.getValue())}</span>,
+      },
+      {
+        accessorKey: 'arousal',
+        header: 'Arousal',
+        cell: (info) => <span className="cell-num">{formatNumber(info.getValue())}</span>,
+      },
+      {
+        accessorKey: 'first_list_appearance',
+        header: 'First Listed',
+        cell: (info) => <span className="cell-num">{info.getValue() || '—'}</span>,
+      },
+    ],
+    [],
+  )
+
+  const pageCount = Math.max(1, Math.ceil(total / pagination.pageSize))
+
+  const table = useTable({
+    features,
+    data: rows,
+    columns,
+    getRowId: (row) => String(row.hpl_index),
+    pageCount,
+    manualPagination: true,
+    manualSorting: true,
+    state: {
+      pagination,
+      sorting,
+      expanded,
+    },
+    onPaginationChange: setPagination,
+    onSortingChange: (updater) => {
+      setSorting(updater)
+      setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }))
+    },
+    onExpandedChange: setExpanded,
+  })
+
+  const handleRowToggle = (row) => {
+    const bookId = row.original.hpl_index
+    const nextExpanded = !expanded[row.id]
+    setExpanded((prev) => ({ ...prev, [row.id]: nextExpanded }))
+    if (nextExpanded) {
+      loadBookDetail(bookId)
+    }
+  }
+
+  const updateFilter = (setter) => (e) => {
+    setter(e.target.value)
+    setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }))
+  }
+
+  const toggleMood = (moodName) => {
+    setSelectedMoods((prev) =>
+      prev.includes(moodName) ? prev.filter((m) => m !== moodName) : [...prev, moodName],
+    )
+    setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }))
+  }
+
+  const clearMoods = () => {
+    setSelectedMoods([])
+    setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }))
+  }
+
+  const moodTriggerLabel =
+    selectedMoods.length === 0
+      ? 'All'
+      : selectedMoods.length === 1
+        ? selectedMoods[0]
+        : `${selectedMoods.length} selected`
+
+  const sortDropdownValue =
+    sorting.length === 0
+      ? debouncedQuery
+        ? 'relevance'
+        : 'newest'
+      : sorting[0]?.id === 'first_list_appearance'
+        ? sorting[0].desc
+          ? 'newest'
+          : 'oldest'
+        : ''
+
+  const handleSortDropdownChange = (e) => {
+    const val = e.target.value
+    if (val === 'relevance') {
+      setSorting([])
+    } else if (val === 'newest') {
+      setSorting(DEFAULT_SORT)
+    } else if (val === 'oldest') {
+      setSorting([{ id: 'first_list_appearance', desc: false }])
+    } else {
+      setSorting([{ id: 'title', desc: false }])
+    }
+    setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }))
+  }
+
+  const clearFilters = () => {
+    prevQueryRef.current = ''
+    setSearchInput('')
+    setDebouncedQuery('')
+    setCategory('')
+    setSelectedMoods([])
+    setPerceivedPace('')
+    setPlotPace('')
+    setSorting((prev) => (prev.length === 0 ? DEFAULT_SORT : prev))
+    setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }))
+  }
+
+  const hasFilters = Boolean(searchInput || category || selectedMoods.length > 0 || perceivedPace || plotPace)
+
+  return (
+    <main className="table-page">
+      <div className="table-header">
+        <div>
+          <h1>Bestsellers Catalog</h1>
+        </div>
+        <div className="table-meta" data-testid="catalog-total">
+          {total.toLocaleString()} {total === 1 ? 'book' : 'books'}
+        </div>
+      </div>
+
+      <section className="controls-bar" aria-label="Search and filters">
+        <div className="control-group control-search">
+          <label htmlFor="catalog-search">Search</label>
+          <input
+            id="catalog-search"
+            type="search"
+            className="input"
+            placeholder="Title, author, subject…"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+          />
+        </div>
+
+        <div className="control-group">
+          <label htmlFor="filter-category">Category</label>
+          <select
+            id="filter-category"
+            className="select"
+            value={category}
+            onChange={updateFilter(setCategory)}
+          >
+            <option value="">All</option>
+            {CATEGORY_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="control-group">
+          <label htmlFor="filter-mood-trigger">Mood</label>
+          <button
+            id="filter-mood-trigger"
+            type="button"
+            className="select mood-trigger"
+            aria-expanded={moodTrayOpen}
+            aria-controls={moodTrayOpen || selectedMoods.length > 0 ? 'mood-pill-tray' : undefined}
+            onClick={() => setMoodTrayOpen((open) => !open)}
+          >
+            <span>{moodTriggerLabel}</span>
+            <span aria-hidden="true">{moodTrayOpen ? '▴' : '▾'}</span>
+          </button>
+        </div>
+
+        <div className="control-group">
+          <label htmlFor="filter-perceived-pace">Perceived Pace</label>
+          <select
+            id="filter-perceived-pace"
+            className="select"
+            value={perceivedPace}
+            onChange={updateFilter(setPerceivedPace)}
+          >
+            <option value="">All</option>
+            {PACE_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="control-group">
+          <label htmlFor="filter-plot-pace">Plot Pace</label>
+          <select
+            id="filter-plot-pace"
+            className="select"
+            value={plotPace}
+            onChange={updateFilter(setPlotPace)}
+          >
+            <option value="">All</option>
+            {PACE_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="control-group">
+          <label htmlFor="sort-appearance">Sort by</label>
+          <select
+            id="sort-appearance"
+            className="select"
+            value={sortDropdownValue}
+            onChange={handleSortDropdownChange}
+          >
+            {debouncedQuery && <option value="relevance">Relevance</option>}
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="">Title</option>
+          </select>
+        </div>
+
+        {hasFilters && (
+          <button type="button" className="btn" onClick={clearFilters}>
+            Clear
+          </button>
+        )}
+      </section>
+
+      {(moodTrayOpen || selectedMoods.length > 0) && (
+        <section
+          id="mood-pill-tray"
+          className="mood-tray"
+          aria-label="Mood filter options"
+        >
+          {moodTrayOpen ? (
+            <>
+              <div className="mood-tray-pills">
+                {availableMoods.length === 0 ? (
+                  <span className="cell-muted">No mood options available.</span>
+                ) : (
+                  availableMoods.map((m) => {
+                    const active = selectedMoods.includes(m)
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        className={`pill mood-chip ${active ? 'active' : ''}`}
+                        aria-pressed={active}
+                        onClick={() => toggleMood(m)}
+                      >
+                        {m}
+                        {active && (
+                          <span className="mood-chip-close" aria-hidden="true">
+                            ×
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })
+                )}
+              </div>
+
+              <div className="mood-tray-actions">
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={selectedMoods.length === 0}
+                  onClick={clearMoods}
+                >
+                  {selectedMoods.length > 0 ? `Clear (${selectedMoods.length})` : 'Clear'}
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setMoodTrayOpen(false)}
+                >
+                  Collapse Moods
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="mood-tray-collapsed">
+              <div className="mood-tray-pills">
+                {selectedMoods.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className="pill mood-chip active"
+                    aria-label={`Remove mood ${m}`}
+                    onClick={() => toggleMood(m)}
+                  >
+                    {m}
+                    <span className="mood-chip-close" aria-hidden="true">
+                      ×
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="btn" onClick={clearMoods}>
+                {`Clear (${selectedMoods.length})`}
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      <section className="table-card" aria-label="Catalog table">
+        <div className="table-scroll">
+          <table className="catalog-table">
+            <thead>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => {
+                    const canSort = header.column.getCanSort()
+                    const sorted = header.column.getIsSorted()
+                    return (
+                      <th
+                        key={header.id}
+                        aria-sort={
+                          sorted === 'asc'
+                            ? 'ascending'
+                            : sorted === 'desc'
+                              ? 'descending'
+                              : 'none'
+                        }
+                      >
+                        {canSort ? (
+                          <button
+                            type="button"
+                            className="sort-btn"
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            <span aria-hidden="true">
+                              {sorted === 'asc' ? '↑' : sorted === 'desc' ? '↓' : ''}
+                            </span>
+                          </button>
+                        ) : (
+                          flexRender(header.column.columnDef.header, header.getContext())
+                        )}
+                      </th>
+                    )
+                  })}
+                </tr>
+              ))}
+            </thead>
+            <tbody>
+              {error ? (
+                <tr>
+                  <td colSpan={columns.length} className="table-state table-error" role="alert">
+                    Failed to load catalog: {error}
+                  </td>
+                </tr>
+              ) : loading && rows.length === 0 ? (
+                <tr>
+                  <td colSpan={columns.length} className="table-state" role="status">
+                    Loading catalog…
+                  </td>
+                </tr>
+              ) : rows.length === 0 ? (
+                <tr>
+                  <td colSpan={columns.length} className="table-state">
+                    No books match your filters.
+                  </td>
+                </tr>
+              ) : (
+                table.getRowModel().rows.map((row) => {
+                  const bookId = row.original.hpl_index
+                  const isExpanded = Boolean(expanded[row.id])
+                  return (
+                    <Fragment key={row.id}>
+                      <tr
+                        className={`catalog-row ${isExpanded ? 'expanded' : ''}`}
+                        aria-expanded={isExpanded}
+                        tabIndex={0}
+                        onClick={() => handleRowToggle(row)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            handleRowToggle(row)
+                          }
+                        }}
+                      >
+                        {row.getAllCells().map((cell) => (
+                          <td key={cell.id}>
+                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          </td>
+                        ))}
+                      </tr>
+                      {isExpanded && (
+                        <tr className="detail-row">
+                          <td colSpan={columns.length}>
+                            <BookDetailCard
+                              book={detailCache[bookId]}
+                              loading={Boolean(detailLoading[bookId])}
+                              error={detailError[bookId]}
+                            />
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  )
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="pagination-bar">
+          <div>
+            Page {pagination.pageIndex + 1} of {pageCount}
+          </div>
+          <div className="pagination-controls">
+            <button
+              type="button"
+              className="btn"
+              disabled={pagination.pageIndex === 0 || loading}
+              onClick={() => table.previousPage()}
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={pagination.pageIndex + 1 >= pageCount || loading}
+              onClick={() => table.nextPage()}
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  )
+}
+
+===== .gitignore =====
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+#  Usually these files are written by a python script from a template
+#  before PyInstaller builds the exe, so as to inject date/other infos into it.
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+#   For a library or package, you might want to ignore these files since the code is
+#   intended to run in multiple environments; otherwise, check them in:
+# .python-version
+
+# pipenv
+#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
+#   However, in case of collaboration, if having platform-specific dependencies or dependencies
+#   having no cross-platform support, pipenv may install dependencies that don't work, or not
+#   install all needed dependencies.
+#Pipfile.lock
+
+# UV
+#   Similar to Pipfile.lock, it is generally recommended to include uv.lock in version control.
+#   This is especially recommended for binary packages to ensure reproducibility, and is more
+#   commonly ignored for libraries.
+#uv.lock
+
+# poetry
+#   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
+#   This is especially recommended for binary packages to ensure reproducibility, and is more
+#   commonly ignored for libraries.
+#   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
+#poetry.lock
+
+# pdm
+#   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
+#pdm.lock
+#   pdm stores project-wide configurations in .pdm.toml, but it is recommended to not include it
+#   in version control.
+#   https://pdm.fming.dev/latest/usage/project/#working-with-version-control
+.pdm.toml
+.pdm-python
+.pdm-build/
+
+# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# PyCharm
+#  JetBrains specific template is maintained in a separate JetBrains.gitignore that can
+#  be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
+#  and can be added to the global gitignore or merged into this file.  For a more nuclear
+#  option (not recommended) you can uncomment the following to ignore the entire idea folder.
+#.idea/
+
+# Ruff stuff:
+.ruff_cache/
+
+# PyPI configuration file
+.pypirc
+
+# Cursor  
+#  Cursor is an AI-powered code editor.`.cursorignore` specifies files/directories to 
+#  exclude from AI features like autocomplete and code analysis. Recommended for sensitive data
+#  refer to https://docs.cursor.com/context/ignore-files
+.cursorignore
+.cursorindexingignore
+
+node_modules/
+.env
+.env.local
+serviceAccount.json
+
